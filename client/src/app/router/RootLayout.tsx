@@ -2,10 +2,13 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { ThemeToggle } from '@/features/theme-toggle/ui/ThemeToggle'
 import { Container } from '@/shared/ui/Container'
 import { navItems, siteConfig } from '@/shared/config/site'
+import { useSmoothScroll } from '@/shared/lib/hooks/useSmoothScroll'
 
 // Temporary minimal shell for wiring up routing/redux/theme.
-// Replaced by the animated widgets/header + widgets/footer in the next step.
+// Replaced by the animated widgets/header + widgets/footer in a later step.
 export function RootLayout() {
+  useSmoothScroll()
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-[var(--color-border)]">

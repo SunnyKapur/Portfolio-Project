@@ -74,8 +74,8 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Monorepo scaffold (npm workspaces)
 - [x] Redux store + theme toggle (dark/light, persisted)
 - [x] React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404)
-- [x] Contact API: Express + Zod validation + Resend email + Mongo persistence
-- [ ] Hero section (GSAP + split-type + Lenis smooth scroll)
+- [ ] Contact API: Mongo persistence (Resend email + Zod validation already wired)
+- [x] Hero section (GSAP + split-type + Lenis smooth scroll)
 - [ ] Header / Footer widgets (final design)
 - [ ] Contact form UI (frontend `contact-form` feature)
 - [ ] About section
