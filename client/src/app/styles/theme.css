@@ -1,0 +1,38 @@
+/*
+  Design tokens live here as CSS variables so the color scheme can be
+  swapped later without touching any component. `data-theme` on <html>
+  toggles between the two token sets below (see theme-toggle feature).
+*/
+
+:root,
+[data-theme='dark'] {
+  --color-bg: #08070d;
+  --color-bg-elevated: #0f0e17;
+  --color-surface: #15131f;
+  --color-border: #26232f;
+
+  --color-text: #f4f2fa;
+  --color-text-muted: #9a96ab;
+
+  --color-accent: #8b5cf6;
+  --color-accent-2: #06b6d4;
+  --color-accent-3: #ec4899;
+
+  --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
+}
+
+[data-theme='light'] {
+  --color-bg: #fafafa;
+  --color-bg-elevated: #ffffff;
+  --color-surface: #f2f1f6;
+  --color-border: #e3e1ea;
+
+  --color-text: #14121c;
+  --color-text-muted: #5c5870;
+
+  --color-accent: #7c3aed;
+  --color-accent-2: #0891b2;
+  --color-accent-3: #db2777;
+
+  --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
+}

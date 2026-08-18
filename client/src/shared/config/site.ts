@@ -1,0 +1,18 @@
+export const siteConfig = {
+  name: 'Your Name',
+  role: 'Full-Stack Developer',
+  tagline: 'I build fast, animated, well-engineered web experiences.',
+  email: 'you@example.com',
+  socials: {
+    github: 'https://github.com/your-handle',
+    linkedin: 'https://linkedin.com/in/your-handle',
+    twitter: 'https://x.com/your-handle',
+  },
+} as const
+
+export const navItems = [
+  { label: 'Home', to: '/' },
+  { label: 'Projects', to: '/projects' },
+  { label: 'About', to: '/about' },
+  { label: 'Contact', to: '/contact' },
+] as const

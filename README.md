@@ -1,0 +1,137 @@
+# Portfolio
+
+A personal portfolio site — React + TypeScript on the frontend, Node.js + Express on the backend — built with a feature-based, 4-layer architecture, Redux Toolkit, React Router data routing, and GSAP-driven animation.
+
+> Live links: _frontend (Vercel) — TBD_ · _backend (Render) — TBD_
+
+## Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Frontend | React 19 + TypeScript + Vite | Fast dev server, modern React, full type safety |
+| Routing | React Router v7 (data routers) | Route-level `loader`s fetch data before render |
+| State | Redux Toolkit | Predictable global state (theme, contact form, etc.) |
+| Styling | Tailwind CSS v4 + CSS variables | Utility-first styling with a swappable design-token layer |
+| Animation | GSAP + ScrollTrigger, Lenis, split-type | Scroll-driven reveals, smooth scroll, text-split effects |
+| Backend | Node.js + Express + TypeScript | Small, typed API for the contact form |
+| Email | Resend | Delivers contact-form messages to my inbox |
+| Database | MongoDB (Mongoose) | Local Mongo instance in development; persists contact submissions |
+| Validation | Zod | Shared-shape runtime validation on the API boundary |
+| Deployment | Vercel (client) + Render (server) | Free-tier friendly, simple CI-less deploys |
+
+## Architecture
+
+The frontend follows a **Feature-Sliced Design**-style layout. Every feature/entity/widget folder is split into up to 4 layers:
+
+```
+ui/     → presentational components (no business logic)
+model/  → state: Redux slice, hooks, local state logic
+api/    → data access: HTTP calls, static data sources
+lib/    → types, constants, pure helper functions
+```
+
+A feature only creates the layers it actually needs — not every feature uses all 4.
+
+```
+client/src/
+  app/            # app-wide wiring: providers, router, store, global styles
+  pages/          # route-level compositions, kept thin
+  widgets/        # large composed UI blocks (header, footer, hero, ...)
+  features/       # user actions (contact-form, theme-toggle, ...)
+  entities/       # domain data (project, ...)
+  shared/         # reusable, no business logic (ui kit, hooks, api client, config)
+```
+
+The backend mirrors the same idea with its own natural 4 layers per feature:
+
+```
+server/src/
+  features/
+    contact/
+      contact.route.ts        # Express router
+      contact.controller.ts   # request/response handling
+      contact.service.ts      # business logic (Resend + Mongo)
+      contact.validation.ts   # Zod schema
+      contact.model.ts        # Mongoose schema/model
+  config/                     # env loading, Resend client, DB connection
+  middlewares/                # error handler, rate limiter
+  app.ts
+  server.ts
+```
+
+### Why no auth
+
+The site has a single owner and no private, per-user data. Project content is a typed data file that gets edited and redeployed rather than managed through a live admin panel, so there's no login flow to build or secure. A no-code admin dashboard is a possible future addition — see Roadmap — and would be the point at which auth actually earns its complexity.
+
+### API access from the client
+
+The client never calls the backend by absolute URL. It always requests a relative `/api/...` path:
+- **Dev**: Vite's dev server proxies `/api` → `http://localhost:4000` (see `client/vite.config.ts`).
+- **Prod**: Vercel rewrites `/api/*` to the Render backend URL (see `client/vercel.json`), so the deployed client never hardcodes or exposes the backend host, and there's no CORS friction.
+
+## Roadmap
+
+- [x] Monorepo scaffold (npm workspaces)
+- [x] Redux store + theme toggle (dark/light, persisted)
+- [x] React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404)
+- [x] Contact API: Express + Zod validation + Resend email + Mongo persistence
+- [ ] Hero section (GSAP + split-type + Lenis smooth scroll)
+- [ ] Header / Footer widgets (final design)
+- [ ] Contact form UI (frontend `contact-form` feature)
+- [ ] About section
+- [ ] Projects showcase (grid, filtering)
+- [ ] Experience timeline
+- [ ] Testimonials
+- [ ] Final color palette / visual direction
+- [ ] Deployment (Vercel + Render)
+- [ ] _(future, optional)_ Admin dashboard with auth for editing content without redeploying
+
+## Getting started
+
+### Prerequisites
+- Node.js 20+
+- A local MongoDB instance running (default: `mongodb://127.0.0.1:27017/portfolio`)
+- A [Resend](https://resend.com) API key + verified sender
+
+### Install
+
+```bash
+npm install
+```
+
+This installs both workspaces (`client`, `server`) from the root.
+
+### Environment variables
+
+Copy `server/.env.example` to `server/.env` and fill in:
+
+```
+PORT=4000
+NODE_ENV=development
+CLIENT_ORIGIN=http://localhost:5173
+MONGODB_URI=mongodb://127.0.0.1:27017/portfolio
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+CONTACT_FROM_EMAIL=portfolio@yourdomain.com
+CONTACT_TO_EMAIL=you@example.com
+```
+
+### Run in development
+
+```bash
+npm run dev
+```
+
+Runs the client (`http://localhost:5173`) and server (`http://localhost:4000`) together via `concurrently`.
+
+### Build
+
+```bash
+npm run build
+```
+
+Type-checks and builds both workspaces.
+
+## Deployment
+
+- **Client → Vercel**: import the repo, set the root directory to `client/`, framework preset Vite. `client/vercel.json` rewrites `/api/*` to the Render backend so the client can keep using relative API paths in production.
+- **Server → Render**: new Web Service, root directory `server/`, build command `npm run build`, start command `npm run start`. Set the same env vars as `.env.example`, plus a production `MONGODB_URI` (e.g. MongoDB Atlas) and `CLIENT_ORIGIN` pointed at the deployed Vercel URL.
