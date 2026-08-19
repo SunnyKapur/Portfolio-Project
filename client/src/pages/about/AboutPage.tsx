@@ -3,6 +3,7 @@ import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
 import { HeroStats } from '@/widgets/hero/ui/HeroStats'
 import { ExperienceTimeline } from '@/widgets/experience-timeline/ui/ExperienceTimeline'
 import { SkillsGrid } from '@/widgets/skills-grid/ui/SkillsGrid'
+import { MagneticButton } from '@/shared/ui/MagneticButton'
 import { siteConfig } from '@/shared/config/site'
 import { experience } from '@/entities/experience/api/experience.data'
 import { skills } from '@/entities/skill/api/skills.data'
@@ -16,7 +17,7 @@ export function AboutPage() {
         <div ref={introRef} className="grid gap-10 md:grid-cols-[auto_1fr] md:items-start md:gap-16">
           <div data-reveal className="h-28 w-28 overflow-hidden rounded-full border border-border md:h-36 md:w-36">
             <img
-              src="/avatar.jpg"
+              src={siteConfig.avatarUrl}
               alt={siteConfig.name}
               decoding="async"
               className="h-full w-full object-cover"
@@ -41,6 +42,12 @@ export function AboutPage() {
 
             <div data-reveal className="mt-10">
               <HeroStats />
+            </div>
+
+            <div data-reveal className="mt-10">
+              <MagneticButton href={siteConfig.resumeUrl} download>
+                Download resume
+              </MagneticButton>
             </div>
           </div>
         </div>

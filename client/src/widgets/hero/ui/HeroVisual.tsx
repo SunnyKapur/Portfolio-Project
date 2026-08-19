@@ -76,7 +76,7 @@ export function HeroVisual() {
       >
         <div ref={photoRef} className="relative h-full w-full overflow-hidden rounded-2xl ring-1 ring-white/10">
           <img
-            src="/avatar.jpg"
+            src={siteConfig.avatarUrl}
             alt={siteConfig.name}
             fetchPriority="high"
             decoding="async"

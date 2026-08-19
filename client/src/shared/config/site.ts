@@ -4,10 +4,11 @@ export const siteConfig = {
   tagline: 'I build and ship production-grade MERN stack web apps — from API design to cloud deployment.',
   email: 'kumarsunnykumar678@gmail.com',
   phone: '+91-9304773862',
-  avatarUrl: 'https://github.com/SunnyKapur.png',
+  avatarUrl: '/avatar.jpg',
+  resumeUrl: '/resume.pdf',
   socials: {
     github: 'https://github.com/SunnyKapur',
-    linkedin: 'https://linkedin.com/in/your-handle',
+    linkedin: 'https://www.linkedin.com/in/sunny-kapur-025821261/',
   },
 } as const
 

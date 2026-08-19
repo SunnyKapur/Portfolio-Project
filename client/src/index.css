@@ -41,6 +41,15 @@ body {
   color: white;
 }
 
+/* Keyboard-only focus ring (mouse/touch clicks don't trigger :focus-visible)
+   in the site's own accent color, applied globally so every interactive
+   element gets a consistent, on-brand indicator instead of each browser's
+   own default outline color. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 @keyframes float-blob {
   0%, 100% {
     transform: translate(0, 0) scale(1);

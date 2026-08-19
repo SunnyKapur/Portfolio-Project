@@ -12,7 +12,7 @@ export function AboutTeaser() {
         <div data-reveal>
           <div className="h-24 w-24 overflow-hidden rounded-full border border-border">
             <img
-              src="/avatar.jpg"
+              src={siteConfig.avatarUrl}
               alt={siteConfig.name}
               loading="lazy"
               decoding="async"

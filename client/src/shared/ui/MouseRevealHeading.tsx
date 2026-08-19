@@ -8,17 +8,28 @@ interface MouseRevealHeadingProps {
   as?: ElementType
 }
 
-const MASK_IMAGE = 'radial-gradient(circle, black 0%, black 32%, rgba(0,0,0,0.55) 52%, transparent 72%)'
+const SPOTLIGHT_MASK = 'radial-gradient(circle, black 0%, black 32%, rgba(0,0,0,0.55) 52%, transparent 72%)'
+
+// Same feTurbulence noise as the page's `.bg-grain` overlay (index.css),
+// reused here as a second mask layer so the reveal's edge is a rough,
+// grainy texture instead of a clean gradient circle.
+const GRAIN_MASK =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 const maskStyle: CSSProperties = {
-  WebkitMaskImage: MASK_IMAGE,
-  maskImage: MASK_IMAGE,
-  WebkitMaskRepeat: 'no-repeat',
-  maskRepeat: 'no-repeat',
-  WebkitMaskSize: '340px 340px',
-  maskSize: '340px 340px',
-  WebkitMaskPosition: '-9999px -9999px',
-  maskPosition: '-9999px -9999px',
+  WebkitMaskImage: `${SPOTLIGHT_MASK}, ${GRAIN_MASK}`,
+  maskImage: `${SPOTLIGHT_MASK}, ${GRAIN_MASK}`,
+  WebkitMaskRepeat: 'no-repeat, repeat',
+  maskRepeat: 'no-repeat, repeat',
+  WebkitMaskSize: '340px 340px, 180px 180px',
+  maskSize: '340px 340px, 180px 180px',
+  WebkitMaskPosition: '-9999px -9999px, 0 0',
+  maskPosition: '-9999px -9999px, 0 0',
+  // The spotlight (layer 1) still tracks the cursor as before; intersecting
+  // it with the noise (layer 2) is what gives the reveal its grainy edge —
+  // only pixels both masks agree on stay visible.
+  WebkitMaskComposite: 'source-in',
+  maskComposite: 'intersect',
 }
 
 // Duplicates the heading and reveals the top (accent) copy only in a soft
@@ -32,7 +43,9 @@ export function MouseRevealHeading({ children, className = '', revealClassName =
   function applyMaskPosition() {
     const el = revealRef.current
     if (!el) return
-    const value = `${pos.current.x}px ${pos.current.y}px`
+    // Only the spotlight layer (1st) tracks the cursor — the grain layer
+    // (2nd) stays put, since it's providing a texture, not a position.
+    const value = `${pos.current.x}px ${pos.current.y}px, 0 0`
     el.style.maskPosition = value
     el.style.setProperty('-webkit-mask-position', value)
   }

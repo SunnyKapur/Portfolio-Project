@@ -49,7 +49,7 @@ export function ContactForm() {
           value={values.name}
           onChange={handleChange('name')}
           required
-          className="rounded-lg border border-border bg-transparent px-4 py-3 text-text outline-none transition-colors focus:border-accent"
+          className="rounded-lg border border-border bg-transparent px-4 py-3 text-text transition-colors focus:border-accent"
         />
         {fieldError('name') && <p className="text-sm text-red-400">{fieldError('name')}</p>}
       </div>
@@ -64,7 +64,7 @@ export function ContactForm() {
           value={values.email}
           onChange={handleChange('email')}
           required
-          className="rounded-lg border border-border bg-transparent px-4 py-3 text-text outline-none transition-colors focus:border-accent"
+          className="rounded-lg border border-border bg-transparent px-4 py-3 text-text transition-colors focus:border-accent"
         />
         {fieldError('email') && <p className="text-sm text-red-400">{fieldError('email')}</p>}
       </div>
@@ -79,7 +79,7 @@ export function ContactForm() {
           onChange={handleChange('message')}
           required
           rows={5}
-          className="resize-none rounded-lg border border-border bg-transparent px-4 py-3 text-text outline-none transition-colors focus:border-accent"
+          className="resize-none rounded-lg border border-border bg-transparent px-4 py-3 text-text transition-colors focus:border-accent"
         />
         {fieldError('message') && <p className="text-sm text-red-400">{fieldError('message')}</p>}
       </div>

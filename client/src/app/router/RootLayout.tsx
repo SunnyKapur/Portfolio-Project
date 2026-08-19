@@ -19,6 +19,12 @@ export function RootLayout() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
+      <a
+        href="#main-content"
+        className="sr-only rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-1000"
+      >
+        Skip to content
+      </a>
       {/* Anchored to the top of the page (not the viewport) so it sits behind
           the header too, but still ends after ~one screen height instead of
           following the scroll into later sections. Pinned dark regardless of
@@ -40,7 +46,7 @@ export function RootLayout() {
       <div aria-hidden className="bg-grain pointer-events-none fixed inset-0 z-1 opacity-[0.03] mix-blend-overlay" />
       <CustomCursor />
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Outlet />
       </main>
       <Footer />
