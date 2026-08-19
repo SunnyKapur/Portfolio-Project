@@ -1,0 +1,68 @@
+import { useLayoutEffect, useRef } from 'react'
+import { NavLink } from 'react-router-dom'
+import gsap from 'gsap'
+import { ThemeToggle } from '@/features/theme-toggle/ui/ThemeToggle'
+import { navItems } from '@/shared/config/site'
+
+interface MobileMenuProps {
+  open: boolean
+  onClose: () => void
+}
+
+export function MobileMenu({ open, onClose }: MobileMenuProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+
+    const ctx = gsap.context(() => {
+      if (open) {
+        gsap.set(root, { display: 'flex' })
+        gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' })
+        gsap.fromTo(
+          '[data-mobile-link]',
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, delay: 0.1, ease: 'power3.out' },
+        )
+      } else {
+        gsap.to(root, {
+          opacity: 0,
+          duration: 0.25,
+          ease: 'power2.in',
+          onComplete: () => gsap.set(root, { display: 'none' }),
+        })
+      }
+    }, root)
+
+    return () => ctx.revert()
+  }, [open])
+
+  return (
+    <div
+      ref={rootRef}
+      className="fixed inset-0 z-[998] hidden flex-col items-center justify-center gap-8 bg-[var(--color-bg)] md:hidden"
+      style={{ display: 'none' }}
+    >
+      <nav className="flex flex-col items-center gap-6">
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            data-mobile-link
+            to={item.to}
+            end={item.to === '/'}
+            onClick={onClose}
+            className={({ isActive }) =>
+              `text-3xl font-semibold ${isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-text)]'}`
+            }
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+      <div data-mobile-link>
+        <ThemeToggle />
+      </div>
+    </div>
+  )
+}

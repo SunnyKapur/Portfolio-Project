@@ -79,7 +79,7 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Hero section: GSAP split-type reveal, Lenis smooth scroll, Three.js distorted-blob 3D visual, magnetic CTA, animated stat counters
 - [x] Preloader (percentage counter, syncs into the Hero's entrance animation)
 - [x] Custom cursor (desktop only)
-- [ ] Header / Footer widgets (final design)
+- [x] Header / Footer widgets: scroll-aware hide/reveal header, magnetic nav underline, animated mobile menu, footer CTA + magnetic social links
 - [ ] Contact form UI (frontend `contact-form` feature)
 - [ ] About section
 - [ ] Projects showcase (grid, filtering)

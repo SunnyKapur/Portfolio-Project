@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react'
-import { useMagnetic } from '../lib/useMagnetic'
+import { useMagnetic } from '@/shared/lib/hooks/useMagnetic'
 
 interface MagneticButtonProps {
   href: string
