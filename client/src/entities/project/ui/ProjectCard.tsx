@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { Project } from '../lib/project.types'
 
 interface ProjectCardProps {
@@ -19,8 +20,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
       )}
 
       <div className="p-6">
-        <h3 className="text-xl font-semibold">{project.title}</h3>
-        <p className="mt-2 text-sm text-text-muted">{project.description}</p>
+        <h3 className="text-xl font-semibold">
+          <Link to={`/projects/${project.id}`} className="hover:text-accent">
+            {project.title}
+          </Link>
+        </h3>
+        <p className="mt-2 line-clamp-3 text-sm text-text-muted">{project.description}</p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {project.tags.map((tag) => (
             <li key={tag} className="rounded-full border border-border px-3 py-1 text-xs text-text-muted">

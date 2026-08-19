@@ -6,7 +6,7 @@ import { Container } from '@/shared/ui/Container'
 import { siteConfig } from '@/shared/config/site'
 import { isAppReady, onAppReady } from '@/shared/lib/appReady'
 import { HeroStats } from './HeroStats'
-import { MagneticButton } from './MagneticButton'
+import { MagneticButton } from '@/shared/ui/MagneticButton'
 import { HeroVisual } from './HeroVisual'
 import { HeroBackdrop } from './HeroBackdrop'
 

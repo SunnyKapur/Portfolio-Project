@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ThemeToggle } from '@/features/theme-toggle/ui/ThemeToggle'
-import { MagneticButton } from '@/widgets/hero/ui/MagneticButton'
+import { MagneticButton } from '@/shared/ui/MagneticButton'
 import { Container } from '@/shared/ui/Container'
 import { useScrollDirection } from '@/shared/lib/hooks/useScrollDirection'
 import { navItems, siteConfig } from '@/shared/config/site'

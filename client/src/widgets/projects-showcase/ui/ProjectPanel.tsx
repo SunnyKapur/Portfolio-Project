@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { Project } from '@/entities/project/lib/project.types'
 
 interface ProjectPanelProps {
@@ -14,9 +15,13 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
           {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
 
-        <h3 className="mt-4 text-4xl font-semibold sm:text-6xl">{project.title}</h3>
+        <h3 className="mt-4 text-4xl font-semibold sm:text-6xl">
+          <Link to={`/projects/${project.id}`} className="hover:text-accent">
+            {project.title}
+          </Link>
+        </h3>
 
-        <p className="mt-6 max-w-lg text-lg text-text-muted">{project.description}</p>
+        <p className="mt-6 line-clamp-4 max-w-lg text-lg text-text-muted">{project.description}</p>
 
         <ul className="mt-6 flex flex-wrap gap-2">
           {project.tags.map((tag) => (
@@ -26,7 +31,7 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
           ))}
         </ul>
 
-        <div className="mt-8 flex gap-6 text-sm">
+        <div className="mt-8 flex flex-wrap items-center gap-6 text-sm">
           {project.liveUrl && (
             <a href={project.liveUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">
               View live site →
@@ -37,6 +42,9 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
               Source code
             </a>
           )}
+          <Link to={`/projects/${project.id}`} className="text-text-muted hover:underline">
+            Full details →
+          </Link>
         </div>
       </div>
     </div>

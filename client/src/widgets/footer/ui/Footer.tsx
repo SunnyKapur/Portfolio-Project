@@ -2,7 +2,7 @@ import { Container } from '@/shared/ui/Container'
 import { MouseRevealHeading } from '@/shared/ui/MouseRevealHeading'
 import { useMagnetic } from '@/shared/lib/hooks/useMagnetic'
 import { siteConfig } from '@/shared/config/site'
-import { MagneticButton } from '@/widgets/hero/ui/MagneticButton'
+import { MagneticButton } from '@/shared/ui/MagneticButton'
 
 const socialLinks = [
   { label: 'GitHub', href: siteConfig.socials.github },
