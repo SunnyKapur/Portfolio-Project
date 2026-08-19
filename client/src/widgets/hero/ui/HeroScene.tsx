@@ -1,6 +1,6 @@
 import { useRef, useMemo } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Float, MeshDistortMaterial, Sparkles } from '@react-three/drei'
+import { Environment, Float, MeshDistortMaterial, Sparkles } from '@react-three/drei'
 import type { Mesh } from 'three'
 
 function readCssColor(variable: string, fallback: string) {
@@ -17,6 +17,7 @@ function DistortedBlob() {
     () => ({
       accent: readCssColor('--color-accent', '#8b5cf6'),
       accent2: readCssColor('--color-accent-2', '#06b6d4'),
+      accent3: readCssColor('--color-accent-3', '#ec4899'),
     }),
     [],
   )
@@ -35,21 +36,27 @@ function DistortedBlob() {
   })
 
   return (
-    <Float speed={1.6} rotationIntensity={0.4} floatIntensity={0.9}>
-      <mesh ref={meshRef}>
-        <icosahedronGeometry args={[1.6, 12]} />
-        <MeshDistortMaterial
-          color={colors.accent}
-          attach="material"
-          distort={0.45}
-          speed={2}
-          roughness={0.15}
-          metalness={0.4}
-          emissive={colors.accent2}
-          emissiveIntensity={0.15}
-        />
-      </mesh>
-    </Float>
+    <>
+      <Float speed={1.6} rotationIntensity={0.4} floatIntensity={0.9}>
+        <mesh ref={meshRef}>
+          <icosahedronGeometry args={[1.6, 6]} />
+          <MeshDistortMaterial
+            color={colors.accent}
+            attach="material"
+            distort={0.5}
+            speed={1.6}
+            roughness={0.05}
+            metalness={0.85}
+            envMapIntensity={1.4}
+            emissive={colors.accent2}
+            emissiveIntensity={0.12}
+          />
+        </mesh>
+      </Float>
+      {/* Warm rim light from behind for a glowing edge against the dark background */}
+      <pointLight position={[-3, 1, -3]} intensity={12} color={colors.accent3} />
+      <pointLight position={[3, -1, 2]} intensity={6} color={colors.accent2} />
+    </>
   )
 }
 
@@ -60,11 +67,11 @@ export function HeroScene() {
       camera={{ position: [0, 0, 5.5], fov: 42 }}
       gl={{ antialias: true, alpha: true }}
     >
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[3, 3, 4]} intensity={1.1} />
-      <pointLight position={[-4, -2, -2]} intensity={0.4} />
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[3, 3, 4]} intensity={1} />
       <DistortedBlob />
       <Sparkles count={60} scale={5} size={2} speed={0.3} opacity={0.5} color="#ffffff" />
+      <Environment preset="city" environmentIntensity={0.6} />
     </Canvas>
   )
 }

@@ -73,18 +73,18 @@ export function HeroSection() {
   }, [])
 
   return (
-    <section ref={rootRef} className="relative flex min-h-[calc(100vh-65px)] items-center overflow-hidden">
+    <section ref={rootRef} className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-16 sm:pt-32">
       <div
         aria-hidden
         className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-[32rem] w-[32rem] -translate-y-1/2 rounded-full opacity-20 blur-3xl"
         style={{ background: 'var(--gradient-primary)' }}
       />
 
-      <Container className="relative grid items-center gap-16 py-20 md:grid-cols-[1.1fr_0.9fr]">
+      <Container className="relative grid items-center gap-16 md:grid-cols-[1.1fr_0.9fr]">
         <div>
           <span
             data-hero-fade
-            className="inline-flex items-center rounded-full border border-border px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em]"
+            className="inline-flex items-center rounded-full border border-border bg-bg-elevated px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em]"
           >
             <span className="text-gradient">{siteConfig.role}</span>
           </span>
