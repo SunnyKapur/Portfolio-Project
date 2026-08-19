@@ -104,7 +104,8 @@ The client never calls the backend by absolute URL. It always requests a relativ
 
 **Left to do:**
 - [ ] Final color palette / visual direction
-- [ ] Deployment (Vercel + Render)
+- [ ] Deployment (Vercel + Render) — also needs `og:url`/`og:image` in `index.html` updated to the real domain once live
+- [ ] Sync `entities/skill` and add an Education section against the latest resume (`Sunny_Kumar_Resume_FINAL2.pdf`) — several newer skills (Kubernetes, Netlify, Railway, Hostinger, Dart, Java, C++, TDD/BDD, GenAI, etc.) and education history aren't reflected on the site yet
 - [ ] _(future, optional)_ Admin dashboard with auth for editing content without redeploying
 
 **Workflow note:** changes are committed and pushed only when explicitly told to.
