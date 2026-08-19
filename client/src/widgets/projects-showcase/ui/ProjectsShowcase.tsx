@@ -50,7 +50,10 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
   }, [projects.length])
 
   return (
-    <div ref={sectionRef} className="relative h-screen overflow-hidden">
+    // Pinned dark regardless of the site-wide theme toggle — every panel is
+    // bare text directly on the CrossfadeBackground photo, no opaque card
+    // behind it, so it needs to stay light-on-dark either way.
+    <div ref={sectionRef} data-theme="dark" className="relative h-screen overflow-hidden">
       <CrossfadeBackground
         images={projects.map((project) => project.image)}
         fallbacks={panelBackgrounds}

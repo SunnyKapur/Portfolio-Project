@@ -15,7 +15,7 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
           {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
 
-        <h3 className="mt-4 text-4xl font-semibold sm:text-6xl">
+        <h3 className="mt-4 text-4xl font-semibold text-text sm:text-6xl">
           <Link to={`/projects/${project.id}`} className="hover:text-accent">
             {project.title}
           </Link>

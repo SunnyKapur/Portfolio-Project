@@ -21,9 +21,12 @@ export function RootLayout() {
     <div className="relative flex min-h-screen flex-col">
       {/* Anchored to the top of the page (not the viewport) so it sits behind
           the header too, but still ends after ~one screen height instead of
-          following the scroll into later sections. */}
+          following the scroll into later sections. Pinned dark regardless of
+          the site-wide theme toggle — the "deep space" gradient overlays and
+          Starfield below read `--color-bg`/white, which would wash toward
+          near-white and hide the stars in light theme without this. */}
       {isHome && (
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-screen overflow-hidden">
+        <div aria-hidden data-theme="dark" className="absolute inset-x-0 top-0 -z-10 h-screen overflow-hidden">
           <div
             className={`absolute inset-0 bg-cover bg-center opacity-70 ${prefersReducedMotion ? '' : 'animate-deep-dive'}`}
             style={{ backgroundImage: `url('${HOME_BACKGROUND_IMAGE}')` }}

@@ -61,7 +61,14 @@ export function Preloader() {
   if (!visible) return null
 
   return (
-    <div ref={rootRef} className="fixed inset-0 z-1000 flex items-end justify-between overflow-hidden bg-bg p-8 sm:p-12">
+    <div
+      ref={rootRef}
+      data-theme="dark"
+      className="fixed inset-0 z-1000 flex items-end justify-between overflow-hidden bg-bg p-8 sm:p-12"
+    >
+      {/* Pinned dark regardless of the site-wide theme toggle — same reason
+          as RootLayout's home backdrop: the Starfield here is white dots,
+          which would disappear against light theme's near-white bg. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <Starfield count={60} />
         <div

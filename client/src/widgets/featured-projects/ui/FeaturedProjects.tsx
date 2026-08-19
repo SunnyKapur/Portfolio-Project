@@ -93,8 +93,13 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const [activeIndex, setActiveIndex] = useState(0)
 
   return (
+    // Pinned dark only while the crossfading photo backdrop is actually
+    // showing (desktop, motion allowed) — same reason as ProjectsShowcase.
+    // The mobile/reduced-motion fallback has no backdrop, so it stays
+    // theme-following as normal.
     <section
       ref={rootRef}
+      data-theme={useScrollPin ? 'dark' : undefined}
       className={`relative overflow-hidden ${useScrollPin ? 'flex min-h-screen flex-col justify-center py-24' : 'py-24'}`}
     >
       {useScrollPin && (
@@ -107,7 +112,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
         <div data-reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Selected work</p>
-            <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">Featured projects</h2>
+            <h2 className="mt-3 text-3xl font-semibold text-text sm:text-4xl">Featured projects</h2>
           </div>
           <Link to="/projects" className="text-sm font-medium text-accent underline-offset-4 hover:underline">
             View all projects →

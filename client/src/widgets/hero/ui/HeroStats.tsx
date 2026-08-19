@@ -44,7 +44,7 @@ export function HeroStats() {
       {heroStats.map((stat) => (
         <div key={stat.label}>
           <dt className="text-sm text-text-muted">{stat.label}</dt>
-          <dd className="text-3xl font-semibold">
+          <dd className="text-3xl font-semibold text-text">
             <span data-stat-value={stat.value}>0</span>
             {stat.suffix}
           </dd>

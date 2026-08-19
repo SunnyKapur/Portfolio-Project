@@ -71,7 +71,7 @@ export function HeroVisual() {
         and the sweep animation instead.
       */}
       <div
-        className="relative h-full w-full rounded-2xl shadow-[0_0_0_0_rgba(139,92,246,0)] transition-shadow duration-500 will-change-transform group-hover:shadow-[0_0_60px_18px_rgba(139,92,246,0.45)]"
+        className="relative h-full w-full rounded-2xl shadow-[0_0_0_0_rgba(255,255,255,0)] transition-shadow duration-500 will-change-transform group-hover:shadow-[0_0_50px_14px_rgba(255,255,255,0.28)]"
         style={{ transformStyle: 'preserve-3d' }}
       >
         <div ref={photoRef} className="relative h-full w-full overflow-hidden rounded-2xl ring-1 ring-white/10">

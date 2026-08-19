@@ -9,6 +9,7 @@ import { HeroStats } from './HeroStats'
 import { MagneticButton } from '@/shared/ui/MagneticButton'
 import { HeroVisual } from './HeroVisual'
 import { HeroBackdrop } from './HeroBackdrop'
+import { HeroCurve } from './HeroCurve'
 
 export function HeroSection() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -79,7 +80,18 @@ export function HeroSection() {
   }, [])
 
   return (
-    <section ref={rootRef} className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-16 sm:pt-32">
+    <section
+      ref={rootRef}
+      data-theme="dark"
+      className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-16 sm:pt-32"
+    >
+      {/* Pinned to the dark palette regardless of the site-wide toggle — this
+          section always sits on the dark space-photo backdrop (RootLayout),
+          so its text must stay light-on-dark either way. Every themed color
+          utility below re-reads its CSS variable locally so this cascades
+          correctly, except plain elements that only inherited a color from
+          the page body — those (this h1, HeroStats' dd) needed an explicit
+          text color class added so they pick the local scope up too. */}
       {/* The photo/overlay backdrop lives in RootLayout now, so it can extend
           up behind the floating header too — see HOME_BACKGROUND_IMAGE there. */}
       <HeroBackdrop />
@@ -88,6 +100,7 @@ export function HeroSection() {
         className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-128 w-128 -translate-y-1/2 rounded-full opacity-20 blur-3xl"
         style={{ background: 'var(--gradient-primary)' }}
       />
+      <HeroCurve />
 
       <Container className="relative grid items-center gap-16 md:grid-cols-[1.1fr_0.9fr]">
         <div>
@@ -97,7 +110,7 @@ export function HeroSection() {
 
           <h1
             ref={headlineRef}
-            className="mt-6 text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl"
+            className="mt-6 text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-text sm:text-5xl md:text-6xl"
           >
             I build web experiences that <em className="text-accent not-italic">feel as good</em> as they look.
           </h1>
