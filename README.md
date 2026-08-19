@@ -83,6 +83,8 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - Hero's background photo now actually animates (slow Ken Burns zoom, `animate-ken-burns`) instead of sitting static; `shared/ui/MagneticButton` (Header/Footer/Hero CTA) redesigned with a continuously flowing animated gradient, a hover glow, and a diagonal shine sweep on hover, instead of a flat, static-colored fill
 - Cleanup pass: removed several empty/orphaned folders (`shared/types`, `src/assets`, `widgets/preloader/lib`, unused `public/uploads`) and the leftover generic Vite scaffold `client/README.md` — confirmed via a full grep-based pass that every remaining source file in both `client/` and `server/` is actually imported somewhere
 - Structure audit pass: confirmed every dependency in both `package.json`s is genuinely used, promoted cross-widget pieces (`MagneticButton`, `useMagnetic`) into `shared/`, fixed the orphaned `/projects/:id` route, uniform-height project cards
+- Moved the Home background (photo + overlays) from inside `HeroSection` up to `RootLayout`, anchored to the top of the *page* rather than the viewport — it now shows behind the floating header too (the header is a separate sibling element, not nested inside Hero, so Hero's own background couldn't reach behind it), while still ending after one screen height instead of following the scroll into later sections
+- The Hero photo now has a light that spreads out from wherever the cursor is on hover (same cursor-tracked radial-gradient technique as the footer's mouse-reveal headline)
 
 **Left to do:**
 - [ ] Final color palette / visual direction

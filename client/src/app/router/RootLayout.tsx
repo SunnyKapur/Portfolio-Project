@@ -1,14 +1,32 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from '@/widgets/header/ui/Header'
 import { Footer } from '@/widgets/footer/ui/Footer'
 import { CustomCursor } from '@/shared/ui/CustomCursor'
 import { useSmoothScroll } from '@/shared/lib/hooks/useSmoothScroll'
 
+const HOME_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80'
+
 export function RootLayout() {
   useSmoothScroll()
+  const { pathname } = useLocation()
+  const isHome = pathname === '/'
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
+      {/* Anchored to the top of the page (not the viewport) so it sits behind
+          the header too, but still ends after ~one screen height instead of
+          following the scroll into later sections. */}
+      {isHome && (
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-screen overflow-hidden">
+          <div
+            className="animate-ken-burns absolute inset-0 bg-cover bg-center opacity-45"
+            style={{ backgroundImage: `url('${HOME_BACKGROUND_IMAGE}')` }}
+          />
+          <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/60 to-bg/20" />
+          <div className="absolute inset-0 bg-linear-to-b from-bg/40 via-transparent to-bg" />
+        </div>
+      )}
+
       <div aria-hidden className="bg-grain pointer-events-none fixed inset-0 z-1 opacity-[0.03] mix-blend-overlay" />
       <CustomCursor />
       <Header />

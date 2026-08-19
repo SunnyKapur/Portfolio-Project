@@ -80,14 +80,8 @@ export function HeroSection() {
 
   return (
     <section ref={rootRef} className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-16 sm:pt-32">
-      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-        <div
-          className="animate-ken-burns absolute inset-0 bg-cover bg-center opacity-45"
-          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80')" }}
-        />
-      </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-bg via-bg/60 to-bg/20" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-bg/40 via-transparent to-bg" />
+      {/* The photo/overlay backdrop lives in RootLayout now, so it can extend
+          up behind the floating header too — see HOME_BACKGROUND_IMAGE there. */}
       <HeroBackdrop />
       <div
         aria-hidden

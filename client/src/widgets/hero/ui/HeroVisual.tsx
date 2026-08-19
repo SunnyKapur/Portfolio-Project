@@ -5,36 +5,47 @@ import { siteConfig } from '@/shared/config/site'
 export function HeroVisual() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const photoRef = useRef<HTMLDivElement>(null)
-  const quick = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null)
+  const glowRef = useRef<HTMLDivElement>(null)
+  const tilt = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null)
+  const glowPos = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null)
 
   function ensureQuick() {
-    const el = photoRef.current
-    if (!quick.current && el) {
-      quick.current = {
-        x: gsap.quickTo(el, 'rotateY', { duration: 0.6, ease: 'power3.out' }),
-        y: gsap.quickTo(el, 'rotateX', { duration: 0.6, ease: 'power3.out' }),
+    const photo = photoRef.current
+    const glow = glowRef.current
+    if (!tilt.current && photo) {
+      tilt.current = {
+        x: gsap.quickTo(photo, 'rotateY', { duration: 0.6, ease: 'power3.out' }),
+        y: gsap.quickTo(photo, 'rotateX', { duration: 0.6, ease: 'power3.out' }),
       }
     }
-    return quick.current
+    if (!glowPos.current && glow) {
+      glowPos.current = {
+        x: gsap.quickTo(glow, '--mx', { duration: 0.35, ease: 'power3.out' }),
+        y: gsap.quickTo(glow, '--my', { duration: 0.35, ease: 'power3.out' }),
+      }
+    }
+    return { tilt: tilt.current, glowPos: glowPos.current }
   }
 
   function handleMouseMove(event: React.MouseEvent<HTMLDivElement>) {
     const wrap = wrapRef.current
-    const setter = ensureQuick()
-    if (!wrap || !setter) return
+    const { tilt: tiltSetter, glowPos: glowSetter } = ensureQuick()
+    if (!wrap) return
 
     const rect = wrap.getBoundingClientRect()
     const relX = (event.clientX - rect.left) / rect.width - 0.5
     const relY = (event.clientY - rect.top) / rect.height - 0.5
 
-    setter.x(relX * 16)
-    setter.y(relY * -16)
+    tiltSetter?.x(relX * 16)
+    tiltSetter?.y(relY * -16)
+    glowSetter?.x(((event.clientX - rect.left) / rect.width) * 100)
+    glowSetter?.y(((event.clientY - rect.top) / rect.height) * 100)
   }
 
   function handleMouseLeave() {
-    const setter = ensureQuick()
-    setter?.x(0)
-    setter?.y(0)
+    const { tilt: tiltSetter } = ensureQuick()
+    tiltSetter?.x(0)
+    tiltSetter?.y(0)
   }
 
   return (
@@ -42,7 +53,7 @@ export function HeroVisual() {
       ref={wrapRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative mx-auto aspect-square w-full max-w-sm"
+      className="group relative mx-auto aspect-square w-full max-w-sm"
       style={{ perspective: '900px' }}
     >
       {/* Soft ambient glow behind the image — the image already carries its own neon ring, so no extra frame on top of it */}
@@ -54,6 +65,20 @@ export function HeroVisual() {
 
       <div ref={photoRef} className="relative h-full w-full will-change-transform" style={{ transformStyle: 'preserve-3d' }}>
         <img src="/avatar.jpg" alt={siteConfig.name} className="h-full w-full rounded-2xl object-cover" />
+
+        {/* Light that spreads out from wherever the cursor is, on hover */}
+        <div
+          ref={glowRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 mix-blend-overlay transition-opacity duration-500 group-hover:opacity-100"
+          style={
+            {
+              background: 'radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.9), transparent 45%)',
+              '--mx': '50%',
+              '--my': '50%',
+            } as React.CSSProperties
+          }
+        />
       </div>
     </div>
   )
