@@ -18,6 +18,7 @@ export function AboutPage() {
             <img
               src="/avatar.jpg"
               alt={siteConfig.name}
+              decoding="async"
               className="h-full w-full object-cover"
               style={{ transform: 'scale(2.6)', transformOrigin: '50% 38%' }}
             />

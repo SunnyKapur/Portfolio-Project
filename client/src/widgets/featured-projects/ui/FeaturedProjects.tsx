@@ -16,7 +16,7 @@ interface FeaturedProjectsProps {
   projects: Project[]
 }
 
-const CARD_WIDTH = 380
+const CARD_WIDTH = 440
 
 interface DesktopScrollRowProps extends FeaturedProjectsProps {
   onActiveIndexChange: (index: number) => void
@@ -77,7 +77,7 @@ function MobileScrollRow({ projects }: FeaturedProjectsProps) {
   return (
     <div className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2">
       {projects.map((project) => (
-        <div key={project.id} style={{ width: 300 }} className="shrink-0 snap-start">
+        <div key={project.id} style={{ width: 340 }} className="shrink-0 snap-start">
           <ProjectCard project={project} />
         </div>
       ))}

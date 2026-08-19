@@ -63,36 +63,46 @@ export function HeroVisual() {
         style={{ background: 'var(--gradient-primary)' }}
       />
 
+      {/*
+        The outward glow lives on THIS wrapper (no overflow-hidden here) —
+        putting box-shadow and overflow-hidden on the same element clips the
+        shadow to the box, so it can only ever look like it's spreading
+        inward. photoRef (below) owns overflow-hidden for clipping the image
+        and the sweep animation instead.
+      */}
       <div
-        ref={photoRef}
-        className="relative h-full w-full overflow-hidden rounded-2xl ring-1 ring-white/10 transition-shadow duration-500 will-change-transform group-hover:shadow-[0_0_50px_10px_rgba(139,92,246,0.35)]"
+        className="relative h-full w-full rounded-2xl shadow-[0_0_0_0_rgba(139,92,246,0)] transition-shadow duration-500 will-change-transform group-hover:shadow-[0_0_60px_18px_rgba(139,92,246,0.45)]"
         style={{ transformStyle: 'preserve-3d' }}
       >
-        <img
-          src="/avatar.jpg"
-          alt={siteConfig.name}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-        />
+        <div ref={photoRef} className="relative h-full w-full overflow-hidden rounded-2xl ring-1 ring-white/10">
+          <img
+            src="/avatar.jpg"
+            alt={siteConfig.name}
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
 
-        {/* Light that spreads out from wherever the cursor is, on hover */}
-        <div
-          ref={glowRef}
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-0 mix-blend-overlay transition-opacity duration-500 group-hover:opacity-100"
-          style={
-            {
-              background: 'radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.9), transparent 45%)',
-              '--mx': '50%',
-              '--my': '50%',
-            } as React.CSSProperties
-          }
-        />
+          {/* Light that spreads out from wherever the cursor is, on hover */}
+          <div
+            ref={glowRef}
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-0 mix-blend-overlay transition-opacity duration-500 group-hover:opacity-100"
+            style={
+              {
+                background: 'radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.9), transparent 45%)',
+                '--mx': '50%',
+                '--my': '50%',
+              } as React.CSSProperties
+            }
+          />
 
-        {/* A light band that sweeps side to side across the card on hover */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 transition-[transform,opacity] duration-1000 ease-out group-hover:translate-x-[250%] group-hover:opacity-100"
-        />
+          {/* A light band that sweeps side to side across the card on hover */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 transition-[transform,opacity] duration-1000 ease-out group-hover:translate-x-[250%] group-hover:opacity-100"
+          />
+        </div>
       </div>
     </div>
   )

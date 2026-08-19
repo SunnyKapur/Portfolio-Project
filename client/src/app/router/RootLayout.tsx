@@ -5,12 +5,17 @@ import { CustomCursor } from '@/shared/ui/CustomCursor'
 import { Starfield } from '@/shared/ui/Starfield'
 import { useSmoothScroll } from '@/shared/lib/hooks/useSmoothScroll'
 
-const HOME_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80'
+// Sits behind a starfield, two gradient overlays, and a fixed 0.7 opacity —
+// its own detail is mostly obscured, so a lower JPEG quality here is a
+// meaningful byte saving with no visible cost.
+const HOME_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=60'
 
 export function RootLayout() {
   useSmoothScroll()
   const { pathname } = useLocation()
   const isHome = pathname === '/'
+  const prefersReducedMotion =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   return (
     <div className="relative flex min-h-screen flex-col">
@@ -20,7 +25,7 @@ export function RootLayout() {
       {isHome && (
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-screen overflow-hidden">
           <div
-            className="animate-ken-burns absolute inset-0 bg-cover bg-center opacity-70"
+            className={`absolute inset-0 bg-cover bg-center opacity-70 ${prefersReducedMotion ? '' : 'animate-deep-dive'}`}
             style={{ backgroundImage: `url('${HOME_BACKGROUND_IMAGE}')` }}
           />
           <Starfield />

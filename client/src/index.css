@@ -81,17 +81,68 @@ body {
   animation: gradient-flow 6s ease-in-out infinite;
 }
 
-@keyframes ken-burns {
+@keyframes deep-dive-zoom {
   0%, 100% {
-    transform: scale(1) translate(0, 0);
+    transform: scale(1);
   }
   50% {
-    transform: scale(1.15) translate(-1%, -1%);
+    transform: scale(1.55);
   }
 }
 
-.animate-ken-burns {
-  animation: ken-burns 24s ease-in-out infinite;
+.animate-deep-dive {
+  animation: deep-dive-zoom 18s ease-in-out infinite;
+}
+
+@keyframes warp-star {
+  0% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+    opacity: 0;
+  }
+}
+
+.animate-warp-star {
+  animation-name: warp-star;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Percentage transforms are resolved against the track's actual width at
+   animation time, by the browser's own layout/compositor — not a pixel
+   value computed once in JS and then locked in. That makes this immune
+   by construction to font-load races, rounding error, or any measurement
+   being slightly wrong: -100%/copies always means "exactly one copy's
+   width", whatever that width currently is. `--marquee-copies` is set
+   per-instance (Marquee.tsx) because a short item list on a wide screen
+   needs more than 2 copies tiled — otherwise the track runs out of
+   content past the last copy's edge before the loop point, showing blank
+   space. */
+@keyframes marquee-left {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(calc(-100% / var(--marquee-copies, 2)));
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translateX(calc(-100% / var(--marquee-copies, 2)));
+  }
+  to {
+    transform: translateX(0%);
+  }
 }
 
 .text-gradient {

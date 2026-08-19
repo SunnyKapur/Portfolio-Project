@@ -28,7 +28,7 @@ export function Preloader() {
       onComplete: () => {
         gsap.to(root, {
           yPercent: -100,
-          duration: 0.7,
+          duration: 0.5,
           ease: 'power4.inOut',
           onComplete: () => {
             markAppReady()
@@ -38,9 +38,13 @@ export function Preloader() {
       },
     })
 
+    // Purely decorative — not tied to real asset-load progress — so it's a
+    // flat ~1.3s minimum delay before the site is usable on every visit.
+    // Kept short enough to still read as a deliberate reveal rather than
+    // a fake stall.
     tl.to(counter, {
       value: 100,
-      duration: 1.4,
+      duration: 0.8,
       ease: 'power2.inOut',
       onUpdate: () => {
         const rounded = Math.round(counter.value)
