@@ -86,6 +86,7 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - Moved the Home background (photo + overlays) from inside `HeroSection` up to `RootLayout`, anchored to the top of the *page* rather than the viewport — it now shows behind the floating header too (the header is a separate sibling element, not nested inside Hero, so Hero's own background couldn't reach behind it), while still ending after one screen height instead of following the scroll into later sections
 - The Hero photo now has a light that spreads out from wherever the cursor is on hover (same cursor-tracked radial-gradient technique as the footer's mouse-reveal headline)
 - Home background photo opacity raised (45%→70%) and given a genuinely moving `shared/ui/Starfield` layer on top — a lightweight, pure-CSS twinkling/drifting star field (no video file, no external asset — deliberately, since a real autoplay video adds real reliability/mobile-fallback complexity for a similar visual payoff to what CSS motion already gives)
+- Preloader was completely flat/empty (just plain text on solid black) — now reuses `Starfield`, a soft gradient glow, and a large centered gradient-text name, with the counter/progress bar restyled to match
 
 **Left to do:**
 - [ ] Final color palette / visual direction
