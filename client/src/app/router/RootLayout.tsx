@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { ThemeToggle } from '@/features/theme-toggle/ui/ThemeToggle'
 import { Container } from '@/shared/ui/Container'
+import { CustomCursor } from '@/shared/ui/CustomCursor'
 import { navItems, siteConfig } from '@/shared/config/site'
 import { useSmoothScroll } from '@/shared/lib/hooks/useSmoothScroll'
 
@@ -11,6 +12,8 @@ export function RootLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <div aria-hidden className="bg-grain pointer-events-none fixed inset-0 z-[1] opacity-[0.03] mix-blend-overlay" />
+      <CustomCursor />
       <header className="border-b border-[var(--color-border)]">
         <Container className="flex items-center justify-between py-4">
           <Link to="/" className="font-semibold">

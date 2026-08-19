@@ -13,6 +13,7 @@ A personal portfolio site — React + TypeScript on the frontend, Node.js + Expr
 | State | Redux Toolkit | Predictable global state (theme, contact form, etc.) |
 | Styling | Tailwind CSS v4 + CSS variables | Utility-first styling with a swappable design-token layer |
 | Animation | GSAP + ScrollTrigger, Lenis, split-type | Scroll-driven reveals, smooth scroll, text-split effects |
+| 3D | Three.js + React Three Fiber + drei | Interactive distorted-blob hero visual, desktop-only (code-split, never loaded on mobile) |
 | Backend | Node.js + Express + TypeScript | Small, typed API for the contact form |
 | Email | Resend | Delivers contact-form messages to my inbox |
 | Database | MongoDB (Mongoose) | Local Mongo instance in development; persists contact submissions |
@@ -74,8 +75,10 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Monorepo scaffold (npm workspaces)
 - [x] Redux store + theme toggle (dark/light, persisted)
 - [x] React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404)
-- [ ] Contact API: Mongo persistence (Resend email + Zod validation already wired)
-- [x] Hero section (GSAP + split-type + Lenis smooth scroll)
+- [x] Contact API: Express + Zod validation + Resend email + Mongo persistence
+- [x] Hero section: GSAP split-type reveal, Lenis smooth scroll, Three.js distorted-blob 3D visual, magnetic CTA, animated stat counters
+- [x] Preloader (percentage counter, syncs into the Hero's entrance animation)
+- [x] Custom cursor (desktop only)
 - [ ] Header / Footer widgets (final design)
 - [ ] Contact form UI (frontend `contact-form` feature)
 - [ ] About section
