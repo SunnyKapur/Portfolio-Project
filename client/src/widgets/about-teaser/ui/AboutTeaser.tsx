@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { Section } from '@/shared/ui/Section'
-import { InitialsAvatar } from '@/shared/ui/InitialsAvatar'
 import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
 import { siteConfig } from '@/shared/config/site'
 
@@ -11,11 +10,14 @@ export function AboutTeaser() {
     <Section>
       <div ref={rootRef} className="grid gap-10 md:grid-cols-[0.4fr_0.6fr] md:gap-16">
         <div data-reveal>
-          <InitialsAvatar
-            name={siteConfig.name}
-            className="h-24 w-24 rounded-full border border-border"
-            textClassName="text-2xl"
-          />
+          <div className="h-24 w-24 overflow-hidden rounded-full border border-border">
+            <img
+              src="/avatar.jpg"
+              alt={siteConfig.name}
+              className="h-full w-full object-cover"
+              style={{ transform: 'scale(2.6)', transformOrigin: '50% 38%' }}
+            />
+          </div>
           <p className="mt-4 text-sm uppercase tracking-[0.3em] text-text-muted">About</p>
         </div>
 

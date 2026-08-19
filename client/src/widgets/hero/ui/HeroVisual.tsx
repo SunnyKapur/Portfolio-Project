@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { siteConfig } from '@/shared/config/site'
-import { InitialsAvatar } from '@/shared/ui/InitialsAvatar'
 
 export function HeroVisual() {
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -46,30 +45,15 @@ export function HeroVisual() {
       className="relative mx-auto aspect-square w-full max-w-sm"
       style={{ perspective: '900px' }}
     >
-      {/* Layered backdrop: two offset glows + a slow-rotating dashed orbit ring with accent dots */}
+      {/* Soft ambient glow behind the image — the image already carries its own neon ring, so no extra frame on top of it */}
       <div
         aria-hidden
-        className="animate-float-blob absolute -inset-4 rounded-full opacity-50 blur-3xl"
+        className="animate-float-blob absolute -inset-6 rounded-full opacity-30 blur-3xl"
         style={{ background: 'var(--gradient-primary)' }}
       />
-      <div
-        aria-hidden
-        className="animate-float-blob absolute inset-8 rounded-full opacity-40 blur-2xl"
-        style={{ background: 'var(--color-accent-3)', animationDelay: '-8s' }}
-      />
-      <div aria-hidden className="animate-spin-slow absolute -inset-6 rounded-full border border-dashed border-border">
-        <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" />
-        <span className="absolute bottom-0 right-1/4 h-1.5 w-1.5 translate-y-1/2 rounded-full bg-accent-2" />
-        <span className="absolute left-[10%] top-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-accent-3" />
-      </div>
 
-      <div
-        ref={photoRef}
-        className="relative h-full w-full overflow-hidden rounded-full border border-border will-change-transform"
-        style={{ transformStyle: 'preserve-3d' }}
-      >
-        <InitialsAvatar name={siteConfig.name} className="h-full w-full" textClassName="text-8xl" />
-        <div className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/10" />
+      <div ref={photoRef} className="relative h-full w-full will-change-transform" style={{ transformStyle: 'preserve-3d' }}>
+        <img src="/avatar.jpg" alt={siteConfig.name} className="h-full w-full rounded-2xl object-cover" />
       </div>
     </div>
   )
