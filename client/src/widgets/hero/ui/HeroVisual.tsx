@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { siteConfig } from '@/shared/config/site'
+import { InitialsAvatar } from '@/shared/ui/InitialsAvatar'
 
 export function HeroVisual() {
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -67,12 +68,7 @@ export function HeroVisual() {
         className="relative h-full w-full overflow-hidden rounded-full border border-border will-change-transform"
         style={{ transformStyle: 'preserve-3d' }}
       >
-        <img
-          src={siteConfig.avatarUrl}
-          alt={siteConfig.name}
-          className="h-full w-full object-cover"
-          style={{ transform: 'scale(2.3)', transformOrigin: '50% 22%' }}
-        />
+        <InitialsAvatar name={siteConfig.name} className="h-full w-full" textClassName="text-8xl" />
         <div className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/10" />
       </div>
     </div>

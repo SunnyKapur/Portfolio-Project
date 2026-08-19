@@ -86,13 +86,12 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - `shared/ui/CrossfadeBackground`: reusable Ken Burns crossfade, used by both the Projects showcase and Featured Projects
 - Real project data: 6 live projects (GramSabha India, HariShanti Institute of Medical Sciences, Personal Twilio Dialer, BidNaam, Sher Tax, Highleap Media) in place of the placeholder "Project One/Two/Three"
 - Light theme retuned for contrast; every internal link uses React Router's `Link` (an earlier pass had several as plain `<a href>`, causing full page reloads instead of client-side navigation)
-
-**Known limitation:** the avatar photo (pulled from the GitHub profile picture) has a rough background-removal cutout with a visible white halo around the silhouette against a flat ID-photo-style backdrop. It's cropped in tight to stay inside the subject and avoid showing the fringe, but a cleaner headshot would fix this properly — no CSS treatment fully hides a bad cutout.
+- Fixed `Inter` (the font specified everywhere in the CSS) never actually being loaded — no `<link>`/`@font-face` existed for it, so the whole site was silently rendering in the OS's system font instead. Added a Google Fonts `<link>` in `index.html`.
+- `shared/ui/InitialsAvatar`: replaces the profile-photo avatar everywhere (Hero, About teaser, About page) — gradient + grain + initials, with a soft light that spreads out from the cursor on hover. The GitHub avatar photo had a rough background-removal cutout (visible white halo) that no amount of cropping/filtering fully resolved, so it's been swapped for something the design fully controls; drop a real photo back in later if you get a cleaner headshot
 
 **Left to do:**
 - [ ] Final color palette / visual direction
 - [ ] Real bio/name/socials content (project links are now real; the person-level details are still placeholders)
-- [ ] A cleaner avatar photo (see limitation above)
 - [ ] Deployment (Vercel + Render)
 - [ ] _(future, optional)_ Admin dashboard with auth for editing content without redeploying
 

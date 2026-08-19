@@ -1,4 +1,5 @@
 import { Section } from '@/shared/ui/Section'
+import { InitialsAvatar } from '@/shared/ui/InitialsAvatar'
 import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
 import { HeroStats } from '@/widgets/hero/ui/HeroStats'
 import { ExperienceTimeline } from '@/widgets/experience-timeline/ui/ExperienceTimeline'
@@ -14,14 +15,12 @@ export function AboutPage() {
     <>
       <Section>
         <div ref={introRef} className="grid gap-10 md:grid-cols-[auto_1fr] md:items-start md:gap-16">
-          <div data-reveal className="relative h-28 w-28 overflow-hidden rounded-full border border-border md:h-36 md:w-36">
-            <img
-              src={siteConfig.avatarUrl}
-              alt={siteConfig.name}
-              className="h-full w-full object-cover"
-              style={{ transform: 'scale(2.3)', transformOrigin: '50% 22%' }}
-            />
-          </div>
+          <InitialsAvatar
+            data-reveal
+            name={siteConfig.name}
+            className="h-28 w-28 rounded-full border border-border md:h-36 md:w-36"
+            textClassName="text-3xl md:text-4xl"
+          />
 
           <div>
             <p data-reveal className="text-sm uppercase tracking-[0.3em] text-text-muted">
