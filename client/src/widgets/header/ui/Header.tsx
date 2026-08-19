@@ -45,7 +45,7 @@ export function Header() {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className="relative z-[999] flex h-9 w-9 flex-col items-center justify-center gap-1.5 md:hidden"
+              className="relative z-999 flex h-9 w-9 flex-col items-center justify-center gap-1.5 md:hidden"
             >
               <span
                 className="h-px w-5 bg-text transition-transform duration-300"

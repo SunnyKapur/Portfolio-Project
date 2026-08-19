@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: 'Your Name',
   role: 'Full-Stack Developer',
-  tagline: 'I build fast, animated, well-engineered web experiences.',
+  tagline: 'I design and build fast, animated web experiences — engineered to feel as good as they look.',
   email: 'you@example.com',
   avatarUrl: 'https://github.com/SunnyKapur.png',
   socials: {

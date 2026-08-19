@@ -27,31 +27,40 @@ export function CustomCursor() {
       moveRingY(event.clientY)
     }
 
-    const onEnterInteractive = () => gsap.to(ring, { scale: 1.8, opacity: 0.5, duration: 0.3 })
-    const onLeaveInteractive = () => gsap.to(ring, { scale: 1, opacity: 1, duration: 0.3 })
+    // Delegated on document (pointerover/out bubble, unlike pointerenter/leave)
+    // so newly-routed-in pages' links/buttons are covered without re-querying
+    // the DOM — a fixed querySelectorAll snapshot would miss anything that
+    // appears after client-side navigation.
+    const onPointerOver = (event: PointerEvent) => {
+      if ((event.target as HTMLElement | null)?.closest(INTERACTIVE_SELECTOR)) {
+        gsap.to(ring, { scale: 1.8, opacity: 0.5, duration: 0.3 })
+      }
+    }
+
+    const onPointerOut = (event: PointerEvent) => {
+      const related = event.relatedTarget as HTMLElement | null
+      if (related?.closest(INTERACTIVE_SELECTOR)) return
+      if ((event.target as HTMLElement | null)?.closest(INTERACTIVE_SELECTOR)) {
+        gsap.to(ring, { scale: 1, opacity: 1, duration: 0.3 })
+      }
+    }
 
     window.addEventListener('pointermove', onMove)
-
-    const interactiveEls = document.querySelectorAll(INTERACTIVE_SELECTOR)
-    interactiveEls.forEach((el) => {
-      el.addEventListener('pointerenter', onEnterInteractive)
-      el.addEventListener('pointerleave', onLeaveInteractive)
-    })
+    document.addEventListener('pointerover', onPointerOver)
+    document.addEventListener('pointerout', onPointerOut)
 
     document.documentElement.classList.add('cursor-none-custom')
 
     return () => {
       window.removeEventListener('pointermove', onMove)
-      interactiveEls.forEach((el) => {
-        el.removeEventListener('pointerenter', onEnterInteractive)
-        el.removeEventListener('pointerleave', onLeaveInteractive)
-      })
+      document.removeEventListener('pointerover', onPointerOver)
+      document.removeEventListener('pointerout', onPointerOut)
       document.documentElement.classList.remove('cursor-none-custom')
     }
   }, [])
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[999] hidden md:block">
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-999 hidden md:block">
       <div
         ref={ringRef}
         className="fixed left-0 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent"

@@ -15,11 +15,15 @@ export async function homeLoader() {
   return { featuredProjects: projects }
 }
 
+// Computed once at module scope (not per-render) so the array references
+// passed to Marquee stay stable — Marquee restarts its scroll position
+// whenever its `items` reference changes, so a fresh array on every render
+// would visibly reset it.
+const frontendSkills = skills.filter((skill) => skill.category === 'Frontend').map((skill) => skill.name)
+const otherSkills = skills.filter((skill) => skill.category !== 'Frontend').map((skill) => skill.name)
+
 export function HomePage() {
   const { featuredProjects } = useLoaderData() as { featuredProjects: Project[] }
-
-  const frontendSkills = skills.filter((skill) => skill.category === 'Frontend').map((skill) => skill.name)
-  const otherSkills = skills.filter((skill) => skill.category !== 'Frontend').map((skill) => skill.name)
 
   return (
     <>

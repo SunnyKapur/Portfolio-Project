@@ -72,44 +72,31 @@ The client never calls the backend by absolute URL. It always requests a relativ
 
 ## Roadmap
 
-- [x] Project scaffold (independent `client/` + `server/` npm projects)
-- [x] Redux store + theme toggle (dark/light, persisted)
-- [x] React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404)
-- [x] Contact API: Express + Zod validation + Resend email + Mongo persistence
-- [x] Hero section: GSAP split-type reveal, Lenis smooth scroll, Three.js distorted-blob 3D visual, magnetic CTA, animated stat counters
-- [x] Preloader (percentage counter, syncs into the Hero's entrance animation)
-- [x] Custom cursor (desktop only)
-- [x] Header / Footer widgets: scroll-aware hide/reveal header, magnetic nav underline, animated mobile menu, footer CTA + magnetic social links
-- [x] Contact form UI: Redux-backed, field + general error states, success/reset handling
-- [x] Floating pill nav header (magnetic links, "Let's talk" CTA)
-- [x] Home page fleshed out: GSAP marquee of skills, featured-projects preview, about teaser (all scroll-revealed)
-- [x] About page: intro + avatar + stats, experience timeline, categorized skills grid
-- [x] Projects showcase: desktop GSAP horizontal scroll-pin with per-project background crossfade + progress-dot rail; mobile falls back to a stacked grid
-- [x] Mouse-reveal spotlight text effect (footer CTA headline)
-- [x] Preloader progress bar
-- [x] Home page's Featured Projects also uses the horizontal scroll-pin pattern (compact cards) with a full-bleed crossfading + Ken Burns background, sharing `shared/ui/CrossfadeBackground` with the Projects page
-- [x] `Project.image` support: showcase/featured backgrounds use the real image when set, gradient fallback otherwise
-- [x] Sample projects now carry real placeholder photos (Unsplash) instead of flat gradients; `ProjectCard` shows a thumbnail; backgrounds get a brand-color-blend + legibility gradient over the photo; Featured Projects section is now full-viewport height on desktop so the background actually reads
-- [x] Home page grown out further: `ProcessSection` (full-bleed background photo + numbered "how I work" steps) and `TestimonialsSection` added between Featured Projects and the About teaser
-- [x] Fixed Hero content overlapping the floating header (was relying on a fragile `calc(100vh-65px)` height match; now uses generous fixed top padding instead) and fixed the 3D blob's geometry detail being absurdly high (12 → 6 subdivisions), which was both a performance issue and the reason it looked like a flat smooth ball; added environment reflections + rim lighting for a glassier, more premium look
-- [x] Light theme retuned (richer contrast, warmer surface tones, a `--shadow-soft` token for depth on light backgrounds)
-- [x] Marquee redesigned: two rows scrolling opposite directions, styled as bordered chips instead of plain giant text (fixes a low-contrast readability issue in light mode)
-- [x] More breathing room between project cards across Featured Projects and the mobile project list
-- [x] Fixed a real reliability bug: the 3D scene used `<Environment preset="city">`, which fetches its lighting data from a remote CDN outside any inner Suspense boundary — a failed/slow fetch could crash the whole Canvas (and cascade into breaking other on-page effects). Replaced with a procedural, fully local `<Environment>` built from `<Lightformer>`s — same glossy reflections, zero network dependency
-- [x] Fixed the dual-row marquee's loop snap: distance was computed as `scrollWidth / 2`, which is off by half a gap-unit whenever items have a CSS `gap` between them; now measures the exact DOM offset between the two content copies and uses GSAP's modulo-wrap `modifiers` technique for a truly seamless loop instead of a hard reset
-- [x] Hero stat counters now trigger reliably even when already inside the initial viewport (loosened the ScrollTrigger threshold from `top 85%` to `top bottom`)
-- [x] 3D blob no longer looks like a faceted low-poly gem: the "facets" were 3 flat, high-metalness Lightformer reflections showing as hard-edged color patches — lowered metalness/raised roughness so lighting blends smoothly, and widened/softened the Lightformers
-- [x] Process section background swapped for a more dramatic/premium photo; `CrossfadeBackground`'s brand-color tint dialed back from 70% to 30% so real photos keep their own mood instead of being flattened toward the brand palette
+**Done:**
+- Project scaffold (independent `client/` + `server/` npm projects), Redux store, theme toggle
+- React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404)
+- Contact API: Express + Zod validation + Resend email + Mongo persistence, wired to a Redux-backed form
+- Hero: split-type headline reveal (editorial mixed-style headline with an accent phrase), Lenis smooth scroll, circular avatar photo with mouse-tilt parallax + layered glow/orbit-ring backdrop, magnetic CTA, animated stat counters, flowing-line SVG backdrop
+- Preloader with a percentage counter + progress bar, handing off into the Hero's entrance animation
+- Header/Footer: scroll-aware header, magnetic nav links with a vertical hover-slide, animated mobile menu, footer CTA
+- Custom cursor (desktop only, event-delegated so it keeps working across client-side route changes)
+- Home page: dual-row skills marquee (opposite directions, frame-accumulator driven — no loop snap), featured-projects horizontal scroll-pin with a crossfading Ken Burns background, process section, testimonials, about teaser
+- About page: intro + stats, experience timeline, categorized skills grid
+- Projects page: desktop horizontal scroll-pin showcase with per-project background crossfade + progress dots; mobile/reduced-motion falls back to a stacked grid
+- `shared/ui/CrossfadeBackground`: reusable Ken Burns crossfade, used by both the Projects showcase and Featured Projects
+- Real project data: 6 live projects (GramSabha India, HariShanti Institute of Medical Sciences, Personal Twilio Dialer, BidNaam, Sher Tax, Highleap Media) in place of the placeholder "Project One/Two/Three"
+- Light theme retuned for contrast; every internal link uses React Router's `Link` (an earlier pass had several as plain `<a href>`, causing full page reloads instead of client-side navigation)
 
-- [x] Replaced the Hero's 3D blob with a circular photo (real avatar) with a subtle mouse-tilt parallax — more reliably "premium" than continued WebGL material tuning, and removed ~350KB of gzipped Three.js/R3F/drei from the bundle entirely since nothing else used it
-- [x] Nav links now do a two-line vertical slide/color-swap on hover instead of a plain color transition
+**Known limitation:** the avatar photo (pulled from the GitHub profile picture) has a rough background-removal cutout with a visible white halo around the silhouette against a flat ID-photo-style backdrop. It's cropped in tight to stay inside the subject and avoid showing the fringe, but a cleaner headshot would fix this properly — no CSS treatment fully hides a bad cutout.
 
-**Workflow note:** from this point on, changes are committed locally after each working batch but only pushed to GitHub when explicitly told to push.
-- [ ] Experience timeline
-- [ ] Testimonials
+**Left to do:**
 - [ ] Final color palette / visual direction
+- [ ] Real bio/name/socials content (project links are now real; the person-level details are still placeholders)
+- [ ] A cleaner avatar photo (see limitation above)
 - [ ] Deployment (Vercel + Render)
 - [ ] _(future, optional)_ Admin dashboard with auth for editing content without redeploying
+
+**Workflow note:** changes are committed locally after each working batch but only pushed to GitHub when explicitly told to push.
 
 ## Getting started
 

@@ -14,14 +14,14 @@ export function AboutPage() {
     <>
       <Section>
         <div ref={introRef} className="grid gap-10 md:grid-cols-[auto_1fr] md:items-start md:gap-16">
-          <img
-            data-reveal
-            src={siteConfig.avatarUrl}
-            alt={siteConfig.name}
-            width={140}
-            height={140}
-            className="h-28 w-28 rounded-full border border-border object-cover md:h-36 md:w-36"
-          />
+          <div data-reveal className="relative h-28 w-28 overflow-hidden rounded-full border border-border md:h-36 md:w-36">
+            <img
+              src={siteConfig.avatarUrl}
+              alt={siteConfig.name}
+              className="h-full w-full object-cover"
+              style={{ transform: 'scale(2.3)', transformOrigin: '50% 22%' }}
+            />
+          </div>
 
           <div>
             <p data-reveal className="text-sm uppercase tracking-[0.3em] text-text-muted">
@@ -32,9 +32,10 @@ export function AboutPage() {
             </h1>
             <p data-reveal className="mt-2 text-text-muted">{siteConfig.role}</p>
             <p data-reveal className="mt-6 max-w-2xl text-lg text-text-muted">
-              {siteConfig.tagline} I care about clean architecture, smooth motion, and shipping things that actually
-              work — not just look good in a screenshot. Whether it's wiring up a data layer or polishing the last
-              10% of an animation, I like getting the details right.
+              {siteConfig.tagline} I like the parts of the job most people rush through — naming things well,
+              handling the empty and error states nobody asks for, tuning an animation until the timing feels
+              inevitable rather than added on. Good software is mostly a lot of small decisions made carefully, and
+              that's the part I actually enjoy.
             </p>
 
             <div data-reveal className="mt-10">

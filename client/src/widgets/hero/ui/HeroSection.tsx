@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import SplitType from 'split-type'
 import { Container } from '@/shared/ui/Container'
@@ -7,6 +8,7 @@ import { isAppReady, onAppReady } from '@/shared/lib/appReady'
 import { HeroStats } from './HeroStats'
 import { MagneticButton } from './MagneticButton'
 import { HeroVisual } from './HeroVisual'
+import { HeroBackdrop } from './HeroBackdrop'
 
 export function HeroSection() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -21,7 +23,11 @@ export function HeroSection() {
     let cleanupReadyListener: (() => void) | undefined
 
     const ctx = gsap.context(() => {
-      const split = new SplitType(headline, { types: 'chars', tagName: 'span' })
+      // "words, chars" (not just "chars") keeps each word's characters
+      // wrapped together so the browser still wraps at word boundaries —
+      // char-only splitting lets individual letters end up on either side
+      // of a line break.
+      const split = new SplitType(headline, { types: 'words,chars', tagName: 'span' })
 
       if (prefersReducedMotion) {
         gsap.set([split.chars, '[data-hero-fade]'], { opacity: 1, y: 0 })
@@ -38,7 +44,7 @@ export function HeroSection() {
             yPercent: 0,
             opacity: 1,
             duration: 1,
-            stagger: 0.025,
+            stagger: 0.02,
           })
           .to(
             '[data-hero-fade]',
@@ -74,40 +80,36 @@ export function HeroSection() {
 
   return (
     <section ref={rootRef} className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-16 sm:pt-32">
+      <HeroBackdrop />
       <div
         aria-hidden
-        className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-[32rem] w-[32rem] -translate-y-1/2 rounded-full opacity-20 blur-3xl"
+        className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-128 w-128 -translate-y-1/2 rounded-full opacity-20 blur-3xl"
         style={{ background: 'var(--gradient-primary)' }}
       />
 
       <Container className="relative grid items-center gap-16 md:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <span
-            data-hero-fade
-            className="inline-flex items-center rounded-full border border-border bg-bg-elevated px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em]"
-          >
-            <span className="text-gradient">{siteConfig.role}</span>
-          </span>
+          <p data-hero-fade className="text-sm uppercase tracking-[0.3em] text-text-muted">
+            Hi, I'm {siteConfig.name} — {siteConfig.role}
+          </p>
 
           <h1
             ref={headlineRef}
-            className="mt-6 text-balance text-6xl font-semibold leading-[0.98] tracking-tight sm:text-7xl md:text-8xl"
+            className="mt-6 text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl"
           >
-            {siteConfig.name}
+            I build web experiences that <em className="text-accent not-italic">feel as good</em> as they look.
           </h1>
 
           <p data-hero-fade className="mt-7 max-w-lg text-lg text-text-muted">
-            {siteConfig.tagline}
+            From data model to pixel: clean architecture, typed end-to-end, and animation that earns its place
+            instead of just decorating the page.
           </p>
 
           <div data-hero-fade className="mt-10 flex flex-wrap items-center gap-6">
             <MagneticButton href="/projects">View my work</MagneticButton>
-            <a
-              href="/contact"
-              className="text-sm font-medium text-text underline-offset-4 hover:underline"
-            >
+            <Link to="/contact" className="text-sm font-medium text-text underline-offset-4 hover:underline">
               Get in touch →
-            </a>
+            </Link>
           </div>
 
           <div data-hero-fade className="mt-16">

@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react'
+import { Link } from 'react-router-dom'
 import { useMagnetic } from '@/shared/lib/hooks/useMagnetic'
 
 interface MagneticButtonProps {
@@ -10,15 +11,15 @@ export function MagneticButton({ href, className = '', children }: PropsWithChil
   const { ref, onMouseMove, onMouseLeave } = useMagnetic<HTMLAnchorElement>()
 
   return (
-    <a
+    <Link
       ref={ref}
-      href={href}
+      to={href}
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
       className={`inline-flex items-center justify-center rounded-full px-8 py-3.5 text-sm font-medium text-white will-change-transform ${className}`}
       style={{ background: 'var(--gradient-primary)' }}
     >
       {children}
-    </a>
+    </Link>
   )
 }

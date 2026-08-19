@@ -9,7 +9,7 @@ interface MarqueeProps {
 
 export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps) {
   const trackRef = useRef<HTMLDivElement>(null)
-  const tweenRef = useRef<gsap.core.Tween>(null)
+  const pausedRef = useRef(false)
 
   useLayoutEffect(() => {
     const track = trackRef.current
@@ -18,32 +18,33 @@ export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps)
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
 
-    const ctx = gsap.context(() => {
-      // Exact DOM distance between the first item of the first copy and the
-      // first item of the second copy — avoids the half-gap rounding error
-      // you get from assuming distance === scrollWidth / 2.
-      const secondCopyStart = track.children[items.length] as HTMLElement | undefined
-      const distance = secondCopyStart?.offsetLeft ?? track.scrollWidth / 2
-      if (!distance) return
+    // Exact DOM distance between the first item of the first copy and the
+    // first item of the second copy — avoids the half-gap rounding error
+    // you get from assuming distance === scrollWidth / 2.
+    const secondCopyStart = track.children[items.length] as HTMLElement | undefined
+    const distance = secondCopyStart?.offsetLeft ?? track.scrollWidth / 2
+    if (!distance) return
 
-      gsap.set(track, { x: direction === 'left' ? 0 : -distance })
+    // A raw per-frame accumulator wrapped by modulo, rather than a GSAP
+    // repeat()'d tween — a repeating tween's value resets to its start at
+    // each cycle boundary, which is exactly the kind of thing that can
+    // produce a visible snap; this way there is no "cycle boundary" at all,
+    // just a number that grows forever and gets wrapped into range on every
+    // single frame.
+    let x = 0
+    const sign = direction === 'left' ? -1 : 1
 
-      tweenRef.current = gsap.to(track, {
-        x: direction === 'left' ? `-=${distance}` : `+=${distance}`,
-        duration: distance / speed,
-        ease: 'none',
-        repeat: -1,
-        modifiers: {
-          x: (x) => {
-            const value = parseFloat(x)
-            const wrapped = direction === 'left' ? gsap.utils.wrap(-distance, 0, value) : gsap.utils.wrap(0, distance, value)
-            return `${wrapped}px`
-          },
-        },
-      })
-    })
+    const onTick = (_time: number, deltaMs: number) => {
+      if (pausedRef.current) return
+      x += sign * speed * (deltaMs / 1000)
+      const wrapped = gsap.utils.wrap(-distance, 0, x)
+      track.style.transform = `translate3d(${direction === 'left' ? wrapped : wrapped + distance}px, 0, 0)`
+    }
 
-    return () => ctx.revert()
+    gsap.ticker.add(onTick)
+    return () => {
+      gsap.ticker.remove(onTick)
+    }
   }, [items, speed, direction])
 
   const doubled = [...items, ...items]
@@ -51,8 +52,12 @@ export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps)
   return (
     <div
       className="overflow-hidden"
-      onMouseEnter={() => tweenRef.current?.pause()}
-      onMouseLeave={() => tweenRef.current?.resume()}
+      onMouseEnter={() => {
+        pausedRef.current = true
+      }}
+      onMouseLeave={() => {
+        pausedRef.current = false
+      }}
     >
       <div ref={trackRef} className="flex w-max items-center gap-4 will-change-transform">
         {doubled.map((item, index) => (

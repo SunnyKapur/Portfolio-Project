@@ -55,6 +55,16 @@ body {
   animation: float-blob 16s ease-in-out infinite;
 }
 
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 40s linear infinite;
+}
+
 .text-gradient {
   background: var(--gradient-primary);
   background-clip: text;

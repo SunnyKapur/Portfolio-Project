@@ -88,14 +88,16 @@ function MobileScrollRow({ projects }: FeaturedProjectsProps) {
 export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const rootRef = useScrollReveal<HTMLElement>()
   const isDesktop = useMediaQuery('(min-width: 768px)')
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const useScrollPin = isDesktop && !prefersReducedMotion
   const [activeIndex, setActiveIndex] = useState(0)
 
   return (
     <section
       ref={rootRef}
-      className={`relative overflow-hidden ${isDesktop ? 'flex min-h-screen flex-col justify-center py-24' : 'py-24'}`}
+      className={`relative overflow-hidden ${useScrollPin ? 'flex min-h-screen flex-col justify-center py-24' : 'py-24'}`}
     >
-      {isDesktop && (
+      {useScrollPin && (
         <div className="pointer-events-none absolute inset-0 -z-10">
           <CrossfadeBackground images={projects.map((p) => p.image)} fallbacks={panelBackgrounds} activeIndex={activeIndex} />
         </div>
@@ -114,7 +116,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
       </Container>
 
       <div className="relative mt-10">
-        {isDesktop ? (
+        {useScrollPin ? (
           <Container>
             <DesktopScrollRow projects={projects} onActiveIndexChange={setActiveIndex} />
           </Container>
