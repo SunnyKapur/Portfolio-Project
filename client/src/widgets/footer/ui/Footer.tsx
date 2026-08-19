@@ -20,7 +20,7 @@ function SocialLink({ label, href }: { label: string; href: string }) {
       rel="noreferrer"
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
-      className="inline-block text-sm text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)]"
+      className="inline-block text-sm text-text-muted transition-colors hover:text-text"
     >
       {label}
     </a>
@@ -29,9 +29,9 @@ function SocialLink({ label, href }: { label: string; href: string }) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--color-border)]">
+    <footer className="border-t border-border">
       <Container className="py-24">
-        <p className="text-sm uppercase tracking-[0.3em] text-[var(--color-text-muted)]">Got a project in mind?</p>
+        <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Got a project in mind?</p>
         <div className="mt-6 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <h2 className="max-w-xl text-4xl font-semibold leading-tight sm:text-5xl">
             Let's build something worth shipping.
@@ -42,7 +42,7 @@ export function Footer() {
         </div>
       </Container>
 
-      <Container className="flex flex-col items-center justify-between gap-4 border-t border-[var(--color-border)] py-6 text-sm text-[var(--color-text-muted)] sm:flex-row">
+      <Container className="flex flex-col items-center justify-between gap-4 border-t border-border py-6 text-sm text-text-muted sm:flex-row">
         <span>
           © {new Date().getFullYear()} {siteConfig.name}
         </span>

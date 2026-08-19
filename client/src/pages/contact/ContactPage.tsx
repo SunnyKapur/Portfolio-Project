@@ -1,10 +1,22 @@
 import { Section } from '@/shared/ui/Section'
+import { ContactForm } from '@/features/contact-form/ui/ContactForm'
+import { siteConfig } from '@/shared/config/site'
 
 export function ContactPage() {
   return (
     <Section>
-      <h1 className="text-4xl font-semibold">Contact</h1>
-      <p className="mt-2 text-[var(--color-text-muted)]">Contact form lands here next.</p>
+      <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Contact</p>
+      <h1 className="mt-4 text-4xl font-semibold sm:text-5xl">Let's talk about your project.</h1>
+      <p className="mt-4 max-w-lg text-text-muted">
+        Fill out the form and I'll get back to you within a couple of days, or email me directly at{' '}
+        <a href={`mailto:${siteConfig.email}`} className="text-accent hover:underline">
+          {siteConfig.email}
+        </a>
+        .
+      </p>
+      <div className="mt-10">
+        <ContactForm />
+      </div>
     </Section>
   )
 }

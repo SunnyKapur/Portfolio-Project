@@ -72,7 +72,7 @@ The client never calls the backend by absolute URL. It always requests a relativ
 
 ## Roadmap
 
-- [x] Monorepo scaffold (npm workspaces)
+- [x] Project scaffold (independent `client/` + `server/` npm projects)
 - [x] Redux store + theme toggle (dark/light, persisted)
 - [x] React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404)
 - [x] Contact API: Express + Zod validation + Resend email + Mongo persistence
@@ -99,10 +99,10 @@ The client never calls the backend by absolute URL. It always requests a relativ
 ### Install
 
 ```bash
-npm install
+npm run install:all
 ```
 
-This installs both workspaces (`client`, `server`) from the root.
+`client/` and `server/` are independent npm projects (their own `package.json`, `node_modules`, and lockfile) — this just runs `npm install` in each, plus the root's own tiny devDependency (`concurrently`, used only to run both dev servers together). Root itself carries no app dependencies.
 
 ### Environment variables
 
@@ -132,7 +132,7 @@ Runs the client (`http://localhost:5173`) and server (`http://localhost:4000`) t
 npm run build
 ```
 
-Type-checks and builds both workspaces.
+Type-checks and builds both `client/` and `server/`.
 
 ## Deployment
 

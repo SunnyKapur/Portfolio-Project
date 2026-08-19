@@ -18,7 +18,7 @@ export function MagneticNavLink({ item }: MagneticNavLinkProps) {
       onMouseLeave={onMouseLeave}
       className={({ isActive }) =>
         `relative inline-block text-sm font-medium transition-colors will-change-transform ${
-          isActive ? 'text-[var(--color-text)]' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+          isActive ? 'text-text' : 'text-text-muted hover:text-text'
         }`
       }
     >
@@ -27,7 +27,7 @@ export function MagneticNavLink({ item }: MagneticNavLinkProps) {
           {item.label}
           <span
             aria-hidden
-            className="absolute -bottom-1 left-0 h-px w-full origin-left bg-[var(--color-accent)] transition-transform duration-300"
+            className="absolute -bottom-1 left-0 h-px w-full origin-left bg-accent transition-transform duration-300"
             style={{ transform: isActive ? 'scaleX(1)' : 'scaleX(0)' }}
           />
         </>

@@ -54,11 +54,11 @@ export function CustomCursor() {
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[999] hidden md:block">
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--color-accent)]"
+        className="fixed left-0 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent"
       />
       <div
         ref={dotRef}
-        className="fixed left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-accent)]"
+        className="fixed left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
       />
     </div>
   )

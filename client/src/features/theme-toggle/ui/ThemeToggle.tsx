@@ -11,7 +11,7 @@ export function ThemeToggle() {
       type="button"
       onClick={() => dispatch(toggleTheme())}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-text transition-colors hover:border-accent hover:text-accent"
     >
       {isDark ? (
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4">

@@ -42,7 +42,7 @@ export function HeroStats() {
     <dl ref={rootRef} className="flex flex-wrap gap-x-10 gap-y-4">
       {heroStats.map((stat) => (
         <div key={stat.label}>
-          <dt className="text-sm text-[var(--color-text-muted)]">{stat.label}</dt>
+          <dt className="text-sm text-text-muted">{stat.label}</dt>
           <dd className="text-3xl font-semibold">
             <span data-stat-value={stat.value}>0</span>
             {stat.suffix}

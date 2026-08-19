@@ -84,7 +84,7 @@ export function HeroSection() {
         <div>
           <span
             data-hero-fade
-            className="inline-flex items-center rounded-full border border-[var(--color-border)] px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em]"
+            className="inline-flex items-center rounded-full border border-border px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em]"
           >
             <span className="text-gradient">{siteConfig.role}</span>
           </span>
@@ -96,7 +96,7 @@ export function HeroSection() {
             {siteConfig.name}
           </h1>
 
-          <p data-hero-fade className="mt-7 max-w-lg text-lg text-[var(--color-text-muted)]">
+          <p data-hero-fade className="mt-7 max-w-lg text-lg text-text-muted">
             {siteConfig.tagline}
           </p>
 
@@ -104,7 +104,7 @@ export function HeroSection() {
             <MagneticButton href="/projects">View my work</MagneticButton>
             <a
               href="/contact"
-              className="text-sm font-medium text-[var(--color-text)] underline-offset-4 hover:underline"
+              className="text-sm font-medium text-text underline-offset-4 hover:underline"
             >
               Get in touch →
             </a>
@@ -120,9 +120,9 @@ export function HeroSection() {
 
       <div
         aria-hidden
-        className="absolute bottom-8 left-1/2 h-10 w-6 -translate-x-1/2 rounded-full border border-[var(--color-border)]"
+        className="absolute bottom-8 left-1/2 h-10 w-6 -translate-x-1/2 rounded-full border border-border"
       >
-        <span className="absolute left-1/2 top-2 h-1.5 w-1 -translate-x-1/2 animate-bounce rounded-full bg-[var(--color-text-muted)]" />
+        <span className="absolute left-1/2 top-2 h-1.5 w-1 -translate-x-1/2 animate-bounce rounded-full bg-text-muted" />
       </div>
     </section>
   )

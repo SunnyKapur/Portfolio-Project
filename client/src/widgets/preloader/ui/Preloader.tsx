@@ -53,9 +53,9 @@ export function Preloader() {
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-[1000] flex items-end justify-between bg-[var(--color-bg)] p-8 sm:p-12"
+      className="fixed inset-0 z-[1000] flex items-end justify-between bg-bg p-8 sm:p-12"
     >
-      <span className="text-sm uppercase tracking-[0.3em] text-[var(--color-text-muted)]">Loading</span>
+      <span className="text-sm uppercase tracking-[0.3em] text-text-muted">Loading</span>
       <span
         ref={countRef}
         className="font-mono text-6xl font-semibold tabular-nums sm:text-8xl"

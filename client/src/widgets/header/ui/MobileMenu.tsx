@@ -41,7 +41,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-[998] hidden flex-col items-center justify-center gap-8 bg-[var(--color-bg)] md:hidden"
+      className="fixed inset-0 z-[998] hidden flex-col items-center justify-center gap-8 bg-bg md:hidden"
       style={{ display: 'none' }}
     >
       <nav className="flex flex-col items-center gap-6">
@@ -53,7 +53,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             end={item.to === '/'}
             onClick={onClose}
             className={({ isActive }) =>
-              `text-3xl font-semibold ${isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-text)]'}`
+              `text-3xl font-semibold ${isActive ? 'text-accent' : 'text-text'}`
             }
           >
             {item.label}

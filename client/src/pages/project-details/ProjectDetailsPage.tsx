@@ -17,7 +17,7 @@ export function ProjectDetailsPage() {
   return (
     <Section>
       <h1 className="text-4xl font-semibold">{project.title}</h1>
-      <p className="mt-4 max-w-2xl text-[var(--color-text-muted)]">{project.description}</p>
+      <p className="mt-4 max-w-2xl text-text-muted">{project.description}</p>
     </Section>
   )
 }

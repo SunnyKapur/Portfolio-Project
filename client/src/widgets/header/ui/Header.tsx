@@ -15,7 +15,7 @@ export function Header() {
     <>
       <header
         className={`sticky top-0 z-50 transition-[transform,background-color,border-color] duration-500 ${
-          scrolled ? 'border-b border-[var(--color-border)] bg-[var(--color-bg)]/80 backdrop-blur-md' : 'border-b border-transparent'
+          scrolled ? 'border-b border-border bg-bg/80 backdrop-blur-md' : 'border-b border-transparent'
         } ${hidden ? '-translate-y-full' : 'translate-y-0'}`}
       >
         <Container className="flex items-center justify-between py-4">
@@ -38,11 +38,11 @@ export function Header() {
             className="relative z-[999] flex h-9 w-9 flex-col items-center justify-center gap-1.5 md:hidden"
           >
             <span
-              className="h-px w-5 bg-[var(--color-text)] transition-transform duration-300"
+              className="h-px w-5 bg-text transition-transform duration-300"
               style={menuOpen ? { transform: 'translateY(3.5px) rotate(45deg)' } : undefined}
             />
             <span
-              className="h-px w-5 bg-[var(--color-text)] transition-transform duration-300"
+              className="h-px w-5 bg-text transition-transform duration-300"
               style={menuOpen ? { transform: 'translateY(-3.5px) rotate(-45deg)' } : undefined}
             />
           </button>
