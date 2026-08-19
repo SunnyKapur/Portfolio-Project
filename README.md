@@ -146,5 +146,63 @@ Type-checks and builds both `client/` and `server/`.
 
 ## Deployment
 
-- **Client → Vercel**: import the repo, set the root directory to `client/`, framework preset Vite. `client/vercel.json` rewrites `/api/*` to the Render backend so the client can keep using relative API paths in production.
-- **Server → Render**: new Web Service, root directory `server/`, build command `npm run build`, start command `npm run start`. Set the same env vars as `.env.example`, plus a production `MONGODB_URI` (e.g. MongoDB Atlas) and `CLIENT_ORIGIN` pointed at the deployed Vercel URL.
+Deploy the **server first** (you need its live URL before the client's rewrite config is correct), then the **client**. Both read from this same GitHub repo (`SunnyKapur/Portfolio-Project`), so push your latest commits before starting.
+
+### 1. Get a production database — MongoDB Atlas
+
+The local `mongodb://127.0.0.1:27017/...` connection only works on your own machine; Render can't reach it.
+
+1. Create a free account at [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas) and create a free **M0** cluster.
+2. **Database Access** → add a database user (username + password — save these, you'll need them in the connection string).
+3. **Network Access** → add IP address `0.0.0.0/0` (allow from anywhere). Render's outbound IPs aren't static on the free plan, so this is the practical option — Atlas still requires the correct username/password to connect, so this isn't the same as leaving the database itself open.
+4. **Connect** → "Drivers" → copy the connection string. It looks like:
+   `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/portfolio?retryWrites=true&w=majority`
+   Replace `<user>`/`<password>` with what you created, and make sure the database name (`portfolio`) is in the path.
+
+### 2. Get a verified sender — Resend
+
+Resend won't send email `from` an address on a domain you haven't verified (so you can't put your Gmail address in `CONTACT_FROM_EMAIL`).
+
+- **Quick path (testing only):** use `onboarding@resend.dev` as `CONTACT_FROM_EMAIL`. Resend only lets this deliver to *your own* Resend account email in this mode — fine for confirming the pipeline works, not for real visitors.
+- **Real path:** in the Resend dashboard, add and verify a domain you own (DNS records they give you, added at your registrar). Once verified, `CONTACT_FROM_EMAIL` can be `hello@yourdomain.com` (or similar) and mail delivers to anyone.
+
+### 3. Deploy the server → Render
+
+1. [render.com](https://render.com) → New → Web Service → connect the `SunnyKapur/Portfolio-Project` GitHub repo.
+2. **Root Directory:** `server`
+3. **Build Command:** `npm install && npm run build`
+4. **Start Command:** `npm run start`
+5. **Environment variables** (Render's dashboard, not committed anywhere):
+   ```
+   NODE_ENV=production
+   CLIENT_ORIGIN=https://<your-project>.vercel.app   (placeholder for now — you don't have this URL yet; come back and update it after step 4)
+   MONGODB_URI=<the Atlas connection string from step 1>
+   RESEND_API_KEY=<your real Resend API key>
+   CONTACT_FROM_EMAIL=<from step 2>
+   CONTACT_TO_EMAIL=kumarsunnykumar678@gmail.com
+   ```
+   (`PORT` doesn't need to be set — Render injects its own and `server.ts` already reads `process.env.PORT`.)
+6. Deploy. Once live, copy the service's URL (`https://your-service.onrender.com`) — you need it in the next step.
+7. Sanity check: visit `https://your-service.onrender.com/api/health` — should return `{"status":"ok"}`.
+
+### 4. Point the client at it, then deploy → Vercel
+
+1. Open `client/vercel.json` and replace the placeholder destination with your real Render URL from step 3:
+   ```json
+   { "rewrites": [{ "source": "/api/:path*", "destination": "https://your-service.onrender.com/api/:path*" }] }
+   ```
+   Commit and push this change.
+2. [vercel.com](https://vercel.com) → Add New → Project → import the same GitHub repo.
+3. **Root Directory:** `client` (Vercel auto-detects the Vite preset)
+4. Deploy. No environment variables needed on the client — it only ever calls the relative `/api/...` path, which `vercel.json`'s rewrite forwards to Render.
+5. Copy the resulting Vercel URL (`https://your-project.vercel.app`).
+
+### 5. Close the loop
+
+Go back to Render → your service's environment variables → update `CLIENT_ORIGIN` to the real Vercel URL from step 4, and redeploy the server (Render redeploys automatically on env var changes, or trigger it manually). This matters because the server's CORS config only allows requests from `CLIENT_ORIGIN` — until this is set correctly, the deployed client's contact form will fail with a CORS error even though everything else works.
+
+### 6. Verify end-to-end
+
+- Open the Vercel URL, click through Home/Projects/About.
+- Submit the contact form for real — confirm you receive the email, and check the MongoDB Atlas cluster (Collections → `portfolio` → `contactmessages`) to confirm the submission was saved.
+- If the contact form fails, check the Render service logs first (`Logs` tab) — most issues at this stage are a missing/mistyped env var.
