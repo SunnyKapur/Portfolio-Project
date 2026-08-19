@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from '@/widgets/header/ui/Header'
 import { Footer } from '@/widgets/footer/ui/Footer'
 import { CustomCursor } from '@/shared/ui/CustomCursor'
+import { Starfield } from '@/shared/ui/Starfield'
 import { useSmoothScroll } from '@/shared/lib/hooks/useSmoothScroll'
 
 const HOME_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80'
@@ -19,11 +20,12 @@ export function RootLayout() {
       {isHome && (
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-screen overflow-hidden">
           <div
-            className="animate-ken-burns absolute inset-0 bg-cover bg-center opacity-45"
+            className="animate-ken-burns absolute inset-0 bg-cover bg-center opacity-70"
             style={{ backgroundImage: `url('${HOME_BACKGROUND_IMAGE}')` }}
           />
-          <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/60 to-bg/20" />
-          <div className="absolute inset-0 bg-linear-to-b from-bg/40 via-transparent to-bg" />
+          <Starfield />
+          <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/45 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-b from-bg/30 via-transparent to-bg" />
         </div>
       )}
 

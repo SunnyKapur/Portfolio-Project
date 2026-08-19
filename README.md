@@ -85,6 +85,7 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - Structure audit pass: confirmed every dependency in both `package.json`s is genuinely used, promoted cross-widget pieces (`MagneticButton`, `useMagnetic`) into `shared/`, fixed the orphaned `/projects/:id` route, uniform-height project cards
 - Moved the Home background (photo + overlays) from inside `HeroSection` up to `RootLayout`, anchored to the top of the *page* rather than the viewport — it now shows behind the floating header too (the header is a separate sibling element, not nested inside Hero, so Hero's own background couldn't reach behind it), while still ending after one screen height instead of following the scroll into later sections
 - The Hero photo now has a light that spreads out from wherever the cursor is on hover (same cursor-tracked radial-gradient technique as the footer's mouse-reveal headline)
+- Home background photo opacity raised (45%→70%) and given a genuinely moving `shared/ui/Starfield` layer on top — a lightweight, pure-CSS twinkling/drifting star field (no video file, no external asset — deliberately, since a real autoplay video adds real reliability/mobile-fallback complexity for a similar visual payoff to what CSS motion already gives)
 
 **Left to do:**
 - [ ] Final color palette / visual direction
