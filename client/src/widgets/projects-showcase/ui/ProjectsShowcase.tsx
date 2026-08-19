@@ -3,7 +3,8 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ProjectPanel } from './ProjectPanel'
 import { ProgressDots } from './ProgressDots'
-import { getPanelBackground } from '../lib/panelColors'
+import { CrossfadeBackground } from '@/shared/ui/CrossfadeBackground'
+import { panelBackgrounds } from '../lib/panelColors'
 import type { Project } from '@/entities/project/lib/project.types'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -15,7 +16,6 @@ interface ProjectsShowcaseProps {
 export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
   const sectionRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
-  const bgRefs = useRef<(HTMLDivElement | null)[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
 
   useLayoutEffect(() => {
@@ -49,27 +49,13 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
     return () => ctx.revert()
   }, [projects.length])
 
-  useLayoutEffect(() => {
-    bgRefs.current.forEach((el, index) => {
-      if (!el) return
-      gsap.to(el, { opacity: index === activeIndex ? 1 : 0, duration: 0.6, ease: 'power2.out' })
-    })
-  }, [activeIndex])
-
   return (
     <div ref={sectionRef} className="relative h-screen overflow-hidden">
-      <div className="absolute inset-0">
-        {projects.map((project, index) => (
-          <div
-            key={project.id}
-            ref={(el) => {
-              bgRefs.current[index] = el
-            }}
-            className="absolute inset-0"
-            style={{ background: getPanelBackground(index), opacity: index === 0 ? 1 : 0 }}
-          />
-        ))}
-      </div>
+      <CrossfadeBackground
+        images={projects.map((project) => project.image)}
+        fallbacks={panelBackgrounds}
+        activeIndex={activeIndex}
+      />
 
       <div ref={trackRef} className="relative flex h-full will-change-transform">
         {projects.map((project, index) => (

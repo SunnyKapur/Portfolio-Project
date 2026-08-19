@@ -9,7 +9,7 @@ import type { Project } from '@/entities/project/lib/project.types'
 
 export async function homeLoader() {
   const projects = await getProjects()
-  return { featuredProjects: projects.slice(0, 3) }
+  return { featuredProjects: projects }
 }
 
 export function HomePage() {

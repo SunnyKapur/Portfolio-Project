@@ -6,7 +6,3 @@ export const panelBackgrounds = [
   'radial-gradient(circle at 40% 70%, #4a1a3a 0%, #08070d 60%)',
   'radial-gradient(circle at 60% 60%, #1a3a2a 0%, #08070d 60%)',
 ]
-
-export function getPanelBackground(index: number): string {
-  return panelBackgrounds[index % panelBackgrounds.length]
-}

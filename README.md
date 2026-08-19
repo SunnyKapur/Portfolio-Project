@@ -83,10 +83,12 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Contact form UI: Redux-backed, field + general error states, success/reset handling
 - [x] Floating pill nav header (magnetic links, "Let's talk" CTA)
 - [x] Home page fleshed out: GSAP marquee of skills, featured-projects preview, about teaser (all scroll-revealed)
-- [ ] About section (dedicated page)
+- [x] About page: intro + avatar + stats, experience timeline, categorized skills grid
 - [x] Projects showcase: desktop GSAP horizontal scroll-pin with per-project background crossfade + progress-dot rail; mobile falls back to a stacked grid
 - [x] Mouse-reveal spotlight text effect (footer CTA headline)
 - [x] Preloader progress bar
+- [x] Home page's Featured Projects also uses the horizontal scroll-pin pattern (compact cards) with a full-bleed crossfading + Ken Burns background, sharing `shared/ui/CrossfadeBackground` with the Projects page
+- [x] `Project.image` support: showcase/featured backgrounds use the real image when set, gradient fallback otherwise
 - [ ] Experience timeline
 - [ ] Testimonials
 - [ ] Final color palette / visual direction
