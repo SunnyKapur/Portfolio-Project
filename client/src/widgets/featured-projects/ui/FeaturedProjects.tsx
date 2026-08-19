@@ -91,7 +91,16 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const [activeIndex, setActiveIndex] = useState(0)
 
   return (
-    <section ref={rootRef} className="py-24">
+    <section
+      ref={rootRef}
+      className={`relative overflow-hidden ${isDesktop ? 'flex min-h-screen flex-col justify-center py-24' : 'py-24'}`}
+    >
+      {isDesktop && (
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <CrossfadeBackground images={projects.map((p) => p.image)} fallbacks={panelBackgrounds} activeIndex={activeIndex} />
+        </div>
+      )}
+
       <Container>
         <div data-reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -106,14 +115,9 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
 
       <div className="relative mt-10">
         {isDesktop ? (
-          <>
-            <div className="pointer-events-none absolute inset-0 -z-10">
-              <CrossfadeBackground images={projects.map((p) => p.image)} fallbacks={panelBackgrounds} activeIndex={activeIndex} />
-            </div>
-            <Container>
-              <DesktopScrollRow projects={projects} onActiveIndexChange={setActiveIndex} />
-            </Container>
-          </>
+          <Container>
+            <DesktopScrollRow projects={projects} onActiveIndexChange={setActiveIndex} />
+          </Container>
         ) : (
           <MobileScrollRow projects={projects} />
         )}

@@ -2,9 +2,12 @@ import { useLoaderData } from 'react-router-dom'
 import { HeroSection } from '@/widgets/hero/ui/HeroSection'
 import { Marquee } from '@/widgets/marquee/ui/Marquee'
 import { FeaturedProjects } from '@/widgets/featured-projects/ui/FeaturedProjects'
+import { ProcessSection } from '@/widgets/process/ui/ProcessSection'
+import { TestimonialsSection } from '@/widgets/testimonials/ui/TestimonialsSection'
 import { AboutTeaser } from '@/widgets/about-teaser/ui/AboutTeaser'
 import { getProjects } from '@/entities/project/api/projects.api'
 import { skills } from '@/entities/skill/api/skills.data'
+import { testimonials } from '@/entities/testimonial/api/testimonials.data'
 import type { Project } from '@/entities/project/lib/project.types'
 
 export async function homeLoader() {
@@ -22,6 +25,8 @@ export function HomePage() {
         <Marquee items={skills.map((skill) => skill.name)} />
       </div>
       <FeaturedProjects projects={featuredProjects} />
+      <ProcessSection />
+      <TestimonialsSection testimonials={testimonials} />
       <AboutTeaser />
     </>
   )

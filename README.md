@@ -89,6 +89,8 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Preloader progress bar
 - [x] Home page's Featured Projects also uses the horizontal scroll-pin pattern (compact cards) with a full-bleed crossfading + Ken Burns background, sharing `shared/ui/CrossfadeBackground` with the Projects page
 - [x] `Project.image` support: showcase/featured backgrounds use the real image when set, gradient fallback otherwise
+- [x] Sample projects now carry real placeholder photos (Unsplash) instead of flat gradients; `ProjectCard` shows a thumbnail; backgrounds get a brand-color-blend + legibility gradient over the photo; Featured Projects section is now full-viewport height on desktop so the background actually reads
+- [x] Home page grown out further: `ProcessSection` (full-bleed background photo + numbered "how I work" steps) and `TestimonialsSection` added between Featured Projects and the About teaser
 - [ ] Experience timeline
 - [ ] Testimonials
 - [ ] Final color palette / visual direction
