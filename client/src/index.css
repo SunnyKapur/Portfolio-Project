@@ -65,6 +65,33 @@ body {
   animation: spin-slow 40s linear infinite;
 }
 
+@keyframes gradient-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient-flow {
+  background-size: 220% 220%;
+  animation: gradient-flow 6s ease-in-out infinite;
+}
+
+@keyframes ken-burns {
+  0%, 100% {
+    transform: scale(1) translate(0, 0);
+  }
+  50% {
+    transform: scale(1.15) translate(-1%, -1%);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns 24s ease-in-out infinite;
+}
+
 .text-gradient {
   background: var(--gradient-primary);
   background-clip: text;
