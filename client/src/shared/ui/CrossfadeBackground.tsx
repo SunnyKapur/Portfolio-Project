@@ -59,9 +59,10 @@ export function CrossfadeBackground({ images, fallbacks, activeIndex, className 
           />
           {image ? (
             <>
-              {/* Recolors the photo toward the brand gradient so stock imagery reads as part of the palette. */}
-              <div className="absolute inset-0 mix-blend-color opacity-70" style={{ background: 'var(--gradient-primary)' }} />
-              <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/60 to-bg/25" />
+              {/* A light brand tint ties the photo into the palette without flattening its own mood/drama. */}
+              <div className="absolute inset-0 mix-blend-color opacity-30" style={{ background: 'var(--gradient-primary)' }} />
+              <div className="absolute inset-0 bg-bg/25" />
+              <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/45 to-transparent" />
             </>
           ) : (
             <div className="absolute inset-0 bg-bg/40" />

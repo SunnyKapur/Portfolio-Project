@@ -17,14 +17,24 @@ export function MagneticNavLink({ item }: MagneticNavLinkProps) {
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
       className={({ isActive }) =>
-        `relative inline-block text-sm font-medium transition-colors will-change-transform ${
-          isActive ? 'text-text' : 'text-text-muted hover:text-text'
+        `group relative inline-block text-sm font-medium will-change-transform ${
+          isActive ? 'text-text' : 'text-text-muted'
         }`
       }
     >
       {({ isActive }) => (
         <>
-          {item.label}
+          <span className="relative block h-[1.1em] overflow-hidden">
+            <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">
+              {item.label}
+            </span>
+            <span
+              aria-hidden
+              className="absolute left-0 top-full block text-accent transition-transform duration-300 ease-out group-hover:-translate-y-full"
+            >
+              {item.label}
+            </span>
+          </span>
           <span
             aria-hidden
             className="absolute -bottom-1 left-0 h-px w-full origin-left bg-accent transition-transform duration-300"

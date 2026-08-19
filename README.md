@@ -98,6 +98,13 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Fixed a real reliability bug: the 3D scene used `<Environment preset="city">`, which fetches its lighting data from a remote CDN outside any inner Suspense boundary — a failed/slow fetch could crash the whole Canvas (and cascade into breaking other on-page effects). Replaced with a procedural, fully local `<Environment>` built from `<Lightformer>`s — same glossy reflections, zero network dependency
 - [x] Fixed the dual-row marquee's loop snap: distance was computed as `scrollWidth / 2`, which is off by half a gap-unit whenever items have a CSS `gap` between them; now measures the exact DOM offset between the two content copies and uses GSAP's modulo-wrap `modifiers` technique for a truly seamless loop instead of a hard reset
 - [x] Hero stat counters now trigger reliably even when already inside the initial viewport (loosened the ScrollTrigger threshold from `top 85%` to `top bottom`)
+- [x] 3D blob no longer looks like a faceted low-poly gem: the "facets" were 3 flat, high-metalness Lightformer reflections showing as hard-edged color patches — lowered metalness/raised roughness so lighting blends smoothly, and widened/softened the Lightformers
+- [x] Process section background swapped for a more dramatic/premium photo; `CrossfadeBackground`'s brand-color tint dialed back from 70% to 30% so real photos keep their own mood instead of being flattened toward the brand palette
+
+- [x] Replaced the Hero's 3D blob with a circular photo (real avatar) with a subtle mouse-tilt parallax — more reliably "premium" than continued WebGL material tuning, and removed ~350KB of gzipped Three.js/R3F/drei from the bundle entirely since nothing else used it
+- [x] Nav links now do a two-line vertical slide/color-swap on hover instead of a plain color transition
+
+**Workflow note:** from this point on, changes are committed locally after each working batch but only pushed to GitHub when explicitly told to push.
 - [ ] Experience timeline
 - [ ] Testimonials
 - [ ] Final color palette / visual direction

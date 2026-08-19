@@ -4,7 +4,7 @@ import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
 import { panelBackgrounds } from '@/widgets/projects-showcase/lib/panelColors'
 import { processSteps } from '../lib/process.data'
 
-const BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80'
+const BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80'
 
 export function ProcessSection() {
   const rootRef = useScrollReveal<HTMLElement>()
