@@ -7,7 +7,7 @@ import { MagneticButton } from '@/widgets/hero/ui/MagneticButton'
 const socialLinks = [
   { label: 'GitHub', href: siteConfig.socials.github },
   { label: 'LinkedIn', href: siteConfig.socials.linkedin },
-  { label: 'Twitter', href: siteConfig.socials.twitter },
+  { label: 'Email', href: `mailto:${siteConfig.email}` },
 ]
 
 function SocialLink({ label, href }: { label: string; href: string }) {

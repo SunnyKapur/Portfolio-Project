@@ -1,13 +1,13 @@
 export const siteConfig = {
-  name: 'Your Name',
-  role: 'Full-Stack Developer',
-  tagline: 'I design and build fast, animated web experiences — engineered to feel as good as they look.',
-  email: 'you@example.com',
+  name: 'Sunny Kumar',
+  role: 'Full-Stack Developer (MERN)',
+  tagline: 'I build and ship production-grade MERN stack web apps — from API design to cloud deployment.',
+  email: 'kumarsunnykumar678@gmail.com',
+  phone: '+91-9304773862',
   avatarUrl: 'https://github.com/SunnyKapur.png',
   socials: {
     github: 'https://github.com/SunnyKapur',
     linkedin: 'https://linkedin.com/in/your-handle',
-    twitter: 'https://x.com/your-handle',
   },
 } as const
 

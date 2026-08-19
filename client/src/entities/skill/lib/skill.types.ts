@@ -1,4 +1,4 @@
-export type SkillCategory = 'Frontend' | 'Backend' | 'Tools'
+export type SkillCategory = 'Frontend' | 'Backend' | 'Database' | 'DevOps'
 
 export interface Skill {
   name: string

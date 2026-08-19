@@ -88,10 +88,11 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - Light theme retuned for contrast; every internal link uses React Router's `Link` (an earlier pass had several as plain `<a href>`, causing full page reloads instead of client-side navigation)
 - Fixed `Inter` (the font specified everywhere in the CSS) never actually being loaded — no `<link>`/`@font-face` existed for it, so the whole site was silently rendering in the OS's system font instead. Added a Google Fonts `<link>` in `index.html`.
 - `shared/ui/InitialsAvatar`: replaces the profile-photo avatar everywhere (Hero, About teaser, About page) — gradient + grain + initials, with a soft light that spreads out from the cursor on hover. The GitHub avatar photo had a rough background-removal cutout (visible white halo) that no amount of cropping/filtering fully resolved, so it's been swapped for something the design fully controls; drop a real photo back in later if you get a cleaner headshot
+- **Real content, from the actual resume**: name, role, tagline, email/phone, and social links now reflect Sunny Kumar (Full-Stack Developer, MERN); real work experience (HighLeap Media, Tulsiyan Jewellery); a real 20-skill set across Frontend/Backend/Database/DevOps; and 6 real projects with actual metrics pulled from the resume (GramSabha News CMS: Lighthouse 26→80, LCP 13s→3.8s; HariShanti: split-subdomain architecture + the specific production bugs fixed; Live Cricket platform: Socket.io at <100ms for 200+ concurrent users). Removed "Highleap Media" from the projects list — that's the employer's own site, not something built as a personal/freelance project, so listing it as "my project" would have been inaccurate.
 
 **Left to do:**
 - [ ] Final color palette / visual direction
-- [ ] Real bio/name/socials content (project links are now real; the person-level details are still placeholders)
+- [ ] Real LinkedIn URL (currently still a placeholder — resume only had the link text, not the URL)
 - [ ] Deployment (Vercel + Render)
 - [ ] _(future, optional)_ Admin dashboard with auth for editing content without redeploying
 

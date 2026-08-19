@@ -31,10 +31,10 @@ export function AboutPage() {
             </h1>
             <p data-reveal className="mt-2 text-text-muted">{siteConfig.role}</p>
             <p data-reveal className="mt-6 max-w-2xl text-lg text-text-muted">
-              {siteConfig.tagline} I like the parts of the job most people rush through — naming things well,
-              handling the empty and error states nobody asks for, tuning an animation until the timing feels
-              inevitable rather than added on. Good software is mostly a lot of small decisions made carefully, and
-              that's the part I actually enjoy.
+              {siteConfig.tagline} I've delivered live client projects end-to-end — RESTful API design, JWT
+              authentication, CI/CD pipelines, and cloud deployment on client-owned production domains — and I build
+              cross-platform mobile apps with Flutter alongside the web work. Comfortable in Agile/Scrum teams, and I
+              care as much about the empty states and error handling nobody asks for as I do about the feature itself.
             </p>
 
             <div data-reveal className="mt-10">

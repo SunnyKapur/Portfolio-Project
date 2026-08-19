@@ -5,7 +5,7 @@ export interface HeroStat {
 }
 
 export const heroStats: HeroStat[] = [
-  { label: 'Years building', value: 3, suffix: '+' },
-  { label: 'Projects shipped', value: 20, suffix: '+' },
-  { label: 'Technologies', value: 15, suffix: '+' },
+  { label: 'Years experience', value: 1.5, suffix: '+' },
+  { label: 'Production apps shipped', value: 8, suffix: '+' },
+  { label: 'Technologies', value: 20, suffix: '+' },
 ]

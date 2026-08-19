@@ -21,8 +21,8 @@ export function AboutTeaser() {
 
         <div>
           <p data-reveal className="text-balance text-2xl font-medium leading-snug sm:text-3xl">
-            {siteConfig.tagline} Most of my time goes into the boring-sounding stuff that actually matters: data
-            models, typed APIs, and interfaces that don't fall apart under real use.
+            {siteConfig.tagline} Currently building production MERN apps at HighLeap Media, plus Flutter mobile apps
+            on the side.
           </p>
           <Link
             data-reveal

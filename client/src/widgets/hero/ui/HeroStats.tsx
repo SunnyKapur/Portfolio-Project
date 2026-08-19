@@ -17,6 +17,7 @@ export function HeroStats() {
 
       numberEls.forEach((el) => {
         const target = Number(el.dataset.statValue)
+        const decimals = el.dataset.statValue?.includes('.') ? 1 : 0
         const counter = { value: 0 }
 
         gsap.to(counter, {
@@ -29,7 +30,7 @@ export function HeroStats() {
             once: true,
           },
           onUpdate: () => {
-            el.textContent = Math.round(counter.value).toString()
+            el.textContent = counter.value.toFixed(decimals)
           },
         })
       })
