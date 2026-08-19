@@ -13,7 +13,6 @@ A personal portfolio site — React + TypeScript on the frontend, Node.js + Expr
 | State | Redux Toolkit | Predictable global state (theme, contact form, etc.) |
 | Styling | Tailwind CSS v4 + CSS variables | Utility-first styling with a swappable design-token layer |
 | Animation | GSAP + ScrollTrigger, Lenis, split-type | Scroll-driven reveals, smooth scroll, text-split effects |
-| 3D | Three.js + React Three Fiber + drei | Interactive distorted-blob hero visual, desktop-only (code-split, never loaded on mobile) |
 | Backend | Node.js + Express + TypeScript | Small, typed API for the contact form |
 | Email | Resend | Delivers contact-form messages to my inbox |
 | Database | MongoDB (Mongoose) | Local Mongo instance in development; persists contact submissions |
@@ -73,24 +72,15 @@ The client never calls the backend by absolute URL. It always requests a relativ
 ## Roadmap
 
 **Done:**
-- Project scaffold (independent `client/` + `server/` npm projects), Redux store, theme toggle
-- React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404)
+- Project scaffold (independent `client/` + `server/` npm projects), Redux store, theme toggle (dark/light, retuned for contrast), React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404) — every internal link uses `Link`, never a plain `<a href>`
 - Contact API: Express + Zod validation + Resend email + Mongo persistence, wired to a Redux-backed form
-- Hero: split-type headline reveal (editorial mixed-style headline with an accent phrase), Lenis smooth scroll, circular avatar photo with mouse-tilt parallax + layered glow/orbit-ring backdrop, magnetic CTA, animated stat counters, flowing-line SVG backdrop
-- Preloader with a percentage counter + progress bar, handing off into the Hero's entrance animation
-- Header/Footer: scroll-aware header, magnetic nav links with a vertical hover-slide, animated mobile menu, footer CTA
-- Custom cursor (desktop only, event-delegated so it keeps working across client-side route changes)
-- Home page: dual-row skills marquee (opposite directions, frame-accumulator driven — no loop snap), featured-projects horizontal scroll-pin with a crossfading Ken Burns background, process section, testimonials, about teaser
-- About page: intro + stats, experience timeline, categorized skills grid
-- Projects page: desktop horizontal scroll-pin showcase with per-project background crossfade + progress dots; mobile/reduced-motion falls back to a stacked grid
-- `shared/ui/CrossfadeBackground`: reusable Ken Burns crossfade, used by both the Projects showcase and Featured Projects
-- Real project data: 6 live projects (GramSabha India, HariShanti Institute of Medical Sciences, Personal Twilio Dialer, BidNaam, Sher Tax, Highleap Media) in place of the placeholder "Project One/Two/Three"
-- Light theme retuned for contrast; every internal link uses React Router's `Link` (an earlier pass had several as plain `<a href>`, causing full page reloads instead of client-side navigation)
-- Fixed `Inter` (the font specified everywhere in the CSS) never actually being loaded — no `<link>`/`@font-face` existed for it, so the whole site was silently rendering in the OS's system font instead. Added a Google Fonts `<link>` in `index.html`.
-- A real profile photo is now in place (`client/public/avatar.jpg`) — a custom neon-ring graphic, resized/compressed from 1.8MB down to 78KB (800×800 JPEG) since the original was far larger than needed for the display size. Shown as-is (no extra decorative ring) in the Hero since the image already carries its own; cropped in tight on just the face for the smaller About-page/teaser circles. Superseded the earlier `shared/ui/InitialsAvatar` fallback (gradient + initials), which has been removed now that a real photo exists.
-- Every project now has an atmospheric background photo (verified-resolving Unsplash images, tinted toward the site's palette via the existing `CrossfadeBackground` treatment) instead of the plain gradient fallback
-- **Real content, from the actual resume**: name, role, tagline, email/phone, and social links now reflect Sunny Kumar (Full-Stack Developer, MERN); real work experience (HighLeap Media, Tulsiyan Jewellery); a real 20-skill set across Frontend/Backend/Database/DevOps; and 6 real projects with actual metrics pulled from the resume (GramSabha News CMS: Lighthouse 26→80, LCP 13s→3.8s; HariShanti: split-subdomain architecture + the specific production bugs fixed; Live Cricket platform: Socket.io at <100ms for 200+ concurrent users). Removed "Highleap Media" from the projects list — that's the employer's own site, not something built as a personal/freelance project, so listing it as "my project" would have been inaccurate.
-- **Structure audit**: confirmed every dependency in both `client/package.json` and `server/package.json` is genuinely imported somewhere (nothing unused to prune). Promoted `MagneticButton` from `widgets/hero/ui` to `shared/ui` — it's used by Header, Footer, and Hero, three different widgets, the same reasoning already applied to `useMagnetic` earlier. Fixed `/projects/:id`: the route existed but nothing in the UI ever linked to it, and the page itself was missing the tags/live-link info the card already showed — project titles are now links, and the detail page shows the full picture. Project card descriptions are now `line-clamp`ed so the longer, resume-detail-rich text doesn't blow out card height inconsistently.
+- Preloader (percentage counter + progress bar) handing off into the Hero's entrance animation; Hero itself: split-type headline reveal with an accent phrase, a real photo with mouse-tilt parallax, flowing-line SVG + photo backdrop, magnetic CTA, animated stat counters
+- Header/Footer: scroll-aware header, magnetic nav links with a vertical hover-slide, animated mobile menu, footer CTA; custom cursor (desktop only, event-delegated so it survives client-side route changes)
+- Home page: dual-row skills marquee (opposite directions, frame-accumulator driven — no loop snap, and now waits for web fonts to finish loading before measuring its loop distance), featured-projects horizontal scroll-pin with a crossfading Ken Burns background, process section, testimonials, about teaser
+- About page: intro + stats, experience timeline, categorized skills grid (Frontend/Backend/Database/DevOps)
+- Projects page: desktop horizontal scroll-pin showcase with per-project background crossfade + progress dots (mobile/reduced-motion falls back to a stacked grid); `/projects/:id` detail pages, linked from every project title; `shared/ui/CrossfadeBackground` (Ken Burns crossfade) shared between this and Featured Projects
+- **Real content throughout**, sourced from the actual resume: identity (Sunny Kumar, Full-Stack Developer/MERN), work experience, a real 20-skill set, and 6 real projects with actual shipped metrics (GramSabha News CMS: Lighthouse 26→80, LCP 13s→3.8s; HariShanti: the specific production bugs fixed; Live Cricket platform: Socket.io at <100ms for 200+ concurrent users) — plus a real profile photo (`client/public/avatar.jpg`, resized 1.8MB→78KB) and a verified-resolving background photo per project
+- Structure audit pass: confirmed every dependency in both `package.json`s is genuinely used, promoted cross-widget pieces (`MagneticButton`, `useMagnetic`) into `shared/`, fixed the orphaned `/projects/:id` route, uniform-height project cards
 
 **Left to do:**
 - [ ] Final color palette / visual direction
