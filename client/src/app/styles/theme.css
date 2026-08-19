@@ -17,6 +17,8 @@
   --color-accent: #8b5cf6;
   --color-accent-2: #06b6d4;
   --color-accent-3: #ec4899;
+  --color-accent-deep: #5b21b6;
+  --color-accent-deep-hover: #6d28d9;
 
   --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
   --shadow-soft: 0 8px 30px -8px rgba(0, 0, 0, 0.5);
@@ -34,6 +36,8 @@
   --color-accent: #7c3aed;
   --color-accent-2: #0ea5c4;
   --color-accent-3: #db2777;
+  --color-accent-deep: #5b21b6;
+  --color-accent-deep-hover: #6d28d9;
 
   --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
   --shadow-soft: 0 8px 30px -8px rgba(30, 20, 60, 0.18);

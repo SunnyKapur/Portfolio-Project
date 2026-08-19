@@ -87,6 +87,8 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - The Hero photo now has a light that spreads out from wherever the cursor is on hover (same cursor-tracked radial-gradient technique as the footer's mouse-reveal headline)
 - Home background photo opacity raised (45%→70%) and given a genuinely moving `shared/ui/Starfield` layer on top — a lightweight, pure-CSS twinkling/drifting star field (no video file, no external asset — deliberately, since a real autoplay video adds real reliability/mobile-fallback complexity for a similar visual payoff to what CSS motion already gives)
 - Preloader was completely flat/empty (just plain text on solid black) — now reuses `Starfield`, a soft gradient glow, and a large centered gradient-text name, with the counter/progress bar restyled to match
+- Hero photo card: added a diagonal light-sweep on hover (alongside the existing cursor-tracked glow), plus a hover glow shadow and subtle zoom
+- `MagneticButton` (Header/Footer/Hero CTA) moved off the animated multi-color gradient to a solid deep-violet fill (`--color-accent-deep` / `--color-accent-deep-hover`, new theme tokens) — kept the hover glow and shine-sweep, dropped the gradient-flow animation
 
 **Left to do:**
 - [ ] Final color palette / visual direction
