@@ -1,6 +1,6 @@
 import { useRef, useMemo } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Environment, Float, MeshDistortMaterial, Sparkles } from '@react-three/drei'
+import { Environment, Float, Lightformer, MeshDistortMaterial, Sparkles } from '@react-three/drei'
 import type { Mesh } from 'three'
 
 function readCssColor(variable: string, fallback: string) {
@@ -56,6 +56,13 @@ function DistortedBlob() {
       {/* Warm rim light from behind for a glowing edge against the dark background */}
       <pointLight position={[-3, 1, -3]} intensity={12} color={colors.accent3} />
       <pointLight position={[3, -1, 2]} intensity={6} color={colors.accent2} />
+
+      {/* Procedural (fully local, no network) environment for glossy reflections */}
+      <Environment resolution={256}>
+        <Lightformer intensity={4} color="white" position={[0, 4, -4]} scale={[8, 8, 1]} />
+        <Lightformer intensity={2} color={colors.accent} position={[-4, -2, 3]} scale={[6, 6, 1]} rotation={[0, Math.PI / 2, 0]} />
+        <Lightformer intensity={2} color={colors.accent2} position={[4, 2, 3]} scale={[6, 6, 1]} rotation={[0, -Math.PI / 2, 0]} />
+      </Environment>
     </>
   )
 }
@@ -71,7 +78,6 @@ export function HeroScene() {
       <directionalLight position={[3, 3, 4]} intensity={1} />
       <DistortedBlob />
       <Sparkles count={60} scale={5} size={2} speed={0.3} opacity={0.5} color="#ffffff" />
-      <Environment preset="city" environmentIntensity={0.6} />
     </Canvas>
   )
 }

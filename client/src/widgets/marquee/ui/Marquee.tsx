@@ -19,16 +19,27 @@ export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps)
     if (prefersReducedMotion) return
 
     const ctx = gsap.context(() => {
-      const distance = track.scrollWidth / 2
-      const from = direction === 'left' ? 0 : -distance
-      const to = direction === 'left' ? -distance : 0
+      // Exact DOM distance between the first item of the first copy and the
+      // first item of the second copy — avoids the half-gap rounding error
+      // you get from assuming distance === scrollWidth / 2.
+      const secondCopyStart = track.children[items.length] as HTMLElement | undefined
+      const distance = secondCopyStart?.offsetLeft ?? track.scrollWidth / 2
+      if (!distance) return
 
-      gsap.set(track, { x: from })
+      gsap.set(track, { x: direction === 'left' ? 0 : -distance })
+
       tweenRef.current = gsap.to(track, {
-        x: to,
+        x: direction === 'left' ? `-=${distance}` : `+=${distance}`,
         duration: distance / speed,
         ease: 'none',
         repeat: -1,
+        modifiers: {
+          x: (x) => {
+            const value = parseFloat(x)
+            const wrapped = direction === 'left' ? gsap.utils.wrap(-distance, 0, value) : gsap.utils.wrap(0, distance, value)
+            return `${wrapped}px`
+          },
+        },
       })
     })
 

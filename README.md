@@ -95,6 +95,9 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Light theme retuned (richer contrast, warmer surface tones, a `--shadow-soft` token for depth on light backgrounds)
 - [x] Marquee redesigned: two rows scrolling opposite directions, styled as bordered chips instead of plain giant text (fixes a low-contrast readability issue in light mode)
 - [x] More breathing room between project cards across Featured Projects and the mobile project list
+- [x] Fixed a real reliability bug: the 3D scene used `<Environment preset="city">`, which fetches its lighting data from a remote CDN outside any inner Suspense boundary — a failed/slow fetch could crash the whole Canvas (and cascade into breaking other on-page effects). Replaced with a procedural, fully local `<Environment>` built from `<Lightformer>`s — same glossy reflections, zero network dependency
+- [x] Fixed the dual-row marquee's loop snap: distance was computed as `scrollWidth / 2`, which is off by half a gap-unit whenever items have a CSS `gap` between them; now measures the exact DOM offset between the two content copies and uses GSAP's modulo-wrap `modifiers` technique for a truly seamless loop instead of a hard reset
+- [x] Hero stat counters now trigger reliably even when already inside the initial viewport (loosened the ScrollTrigger threshold from `top 85%` to `top bottom`)
 - [ ] Experience timeline
 - [ ] Testimonials
 - [ ] Final color palette / visual direction

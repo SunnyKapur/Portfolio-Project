@@ -25,7 +25,7 @@ export function HeroStats() {
           ease: 'power2.out',
           scrollTrigger: {
             trigger: root,
-            start: 'top 85%',
+            start: 'top bottom',
             once: true,
           },
           onUpdate: () => {
