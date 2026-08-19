@@ -3,8 +3,9 @@ export const siteConfig = {
   role: 'Full-Stack Developer',
   tagline: 'I build fast, animated, well-engineered web experiences.',
   email: 'you@example.com',
+  avatarUrl: 'https://github.com/SunnyKapur.png',
   socials: {
-    github: 'https://github.com/your-handle',
+    github: 'https://github.com/SunnyKapur',
     linkedin: 'https://linkedin.com/in/your-handle',
     twitter: 'https://x.com/your-handle',
   },

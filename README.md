@@ -84,7 +84,9 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Floating pill nav header (magnetic links, "Let's talk" CTA)
 - [x] Home page fleshed out: GSAP marquee of skills, featured-projects preview, about teaser (all scroll-revealed)
 - [ ] About section (dedicated page)
-- [ ] Projects showcase (grid, filtering, horizontal scroll + background crossfade)
+- [x] Projects showcase: desktop GSAP horizontal scroll-pin with per-project background crossfade + progress-dot rail; mobile falls back to a stacked grid
+- [x] Mouse-reveal spotlight text effect (footer CTA headline)
+- [x] Preloader progress bar
 - [ ] Experience timeline
 - [ ] Testimonials
 - [ ] Final color palette / visual direction

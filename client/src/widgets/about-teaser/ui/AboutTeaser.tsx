@@ -9,9 +9,17 @@ export function AboutTeaser() {
   return (
     <Section>
       <div ref={rootRef} className="grid gap-10 md:grid-cols-[0.4fr_0.6fr] md:gap-16">
-        <p data-reveal className="text-sm uppercase tracking-[0.3em] text-text-muted">
-          About
-        </p>
+        <div data-reveal>
+          <img
+            src={siteConfig.avatarUrl}
+            alt={siteConfig.name}
+            width={96}
+            height={96}
+            loading="lazy"
+            className="h-24 w-24 rounded-full border border-border object-cover"
+          />
+          <p className="mt-4 text-sm uppercase tracking-[0.3em] text-text-muted">About</p>
+        </div>
 
         <div>
           <p data-reveal className="text-balance text-2xl font-medium leading-snug sm:text-3xl">

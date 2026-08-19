@@ -1,4 +1,5 @@
 import { Container } from '@/shared/ui/Container'
+import { MouseRevealHeading } from '@/shared/ui/MouseRevealHeading'
 import { useMagnetic } from '@/shared/lib/hooks/useMagnetic'
 import { siteConfig } from '@/shared/config/site'
 import { MagneticButton } from '@/widgets/hero/ui/MagneticButton'
@@ -33,9 +34,13 @@ export function Footer() {
       <Container className="py-24">
         <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Got a project in mind?</p>
         <div className="mt-6 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-          <h2 className="max-w-xl text-4xl font-semibold leading-tight sm:text-5xl">
+          <MouseRevealHeading
+            as="h2"
+            className="max-w-xl text-4xl font-semibold leading-tight text-text-muted sm:text-5xl"
+            revealClassName="max-w-xl text-4xl font-semibold leading-tight text-gradient sm:text-5xl"
+          >
             Let's build something worth shipping.
-          </h2>
+          </MouseRevealHeading>
           <MagneticButton href="/contact" className="shrink-0">
             Start a conversation
           </MagneticButton>
