@@ -9,8 +9,8 @@ export const router = createBrowserRouter([
       {
         index: true,
         lazy: async () => {
-          const { HomePage } = await import('@/pages/home/HomePage')
-          return { Component: HomePage }
+          const { HomePage, homeLoader } = await import('@/pages/home/HomePage')
+          return { Component: HomePage, loader: homeLoader }
         },
       },
       {

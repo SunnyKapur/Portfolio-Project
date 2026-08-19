@@ -80,9 +80,11 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Preloader (percentage counter, syncs into the Hero's entrance animation)
 - [x] Custom cursor (desktop only)
 - [x] Header / Footer widgets: scroll-aware hide/reveal header, magnetic nav underline, animated mobile menu, footer CTA + magnetic social links
-- [ ] Contact form UI (frontend `contact-form` feature)
-- [ ] About section
-- [ ] Projects showcase (grid, filtering)
+- [x] Contact form UI: Redux-backed, field + general error states, success/reset handling
+- [x] Floating pill nav header (magnetic links, "Let's talk" CTA)
+- [x] Home page fleshed out: GSAP marquee of skills, featured-projects preview, about teaser (all scroll-revealed)
+- [ ] About section (dedicated page)
+- [ ] Projects showcase (grid, filtering, horizontal scroll + background crossfade)
 - [ ] Experience timeline
 - [ ] Testimonials
 - [ ] Final color palette / visual direction
