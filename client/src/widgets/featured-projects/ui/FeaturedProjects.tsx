@@ -62,7 +62,7 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
 
   return (
     <div ref={pinRef} className="relative overflow-hidden">
-      <div ref={trackRef} className="flex w-max gap-6 py-10 will-change-transform">
+      <div ref={trackRef} className="flex w-max gap-12 py-10 will-change-transform">
         {projects.map((project) => (
           <div key={project.id} style={{ width: CARD_WIDTH }} className="shrink-0">
             <ProjectCard project={project} />
@@ -75,7 +75,7 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
 
 function MobileScrollRow({ projects }: FeaturedProjectsProps) {
   return (
-    <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2">
+    <div className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2">
       {projects.map((project) => (
         <div key={project.id} style={{ width: 300 }} className="shrink-0 snap-start">
           <ProjectCard project={project} />

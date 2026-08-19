@@ -4,9 +4,10 @@ import gsap from 'gsap'
 interface MarqueeProps {
   items: string[]
   speed?: number
+  direction?: 'left' | 'right'
 }
 
-export function Marquee({ items, speed = 40 }: MarqueeProps) {
+export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps) {
   const trackRef = useRef<HTMLDivElement>(null)
   const tweenRef = useRef<gsap.core.Tween>(null)
 
@@ -19,8 +20,12 @@ export function Marquee({ items, speed = 40 }: MarqueeProps) {
 
     const ctx = gsap.context(() => {
       const distance = track.scrollWidth / 2
+      const from = direction === 'left' ? 0 : -distance
+      const to = direction === 'left' ? -distance : 0
+
+      gsap.set(track, { x: from })
       tweenRef.current = gsap.to(track, {
-        x: -distance,
+        x: to,
         duration: distance / speed,
         ease: 'none',
         repeat: -1,
@@ -28,7 +33,7 @@ export function Marquee({ items, speed = 40 }: MarqueeProps) {
     })
 
     return () => ctx.revert()
-  }, [items, speed])
+  }, [items, speed, direction])
 
   const doubled = [...items, ...items]
 
@@ -38,12 +43,13 @@ export function Marquee({ items, speed = 40 }: MarqueeProps) {
       onMouseEnter={() => tweenRef.current?.pause()}
       onMouseLeave={() => tweenRef.current?.resume()}
     >
-      <div ref={trackRef} className="flex w-max items-center gap-12 will-change-transform">
+      <div ref={trackRef} className="flex w-max items-center gap-4 will-change-transform">
         {doubled.map((item, index) => (
           <span
             key={`${item}-${index}`}
-            className="text-4xl font-semibold text-text-muted/40 sm:text-5xl"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-medium text-text shadow-(--shadow-soft)"
           >
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             {item}
           </span>
         ))}

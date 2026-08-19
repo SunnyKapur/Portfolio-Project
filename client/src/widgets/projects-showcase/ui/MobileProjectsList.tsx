@@ -9,7 +9,7 @@ interface MobileProjectsListProps {
 export function MobileProjectsList({ projects }: MobileProjectsListProps) {
   return (
     <Container className="py-16 md:hidden">
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-10">
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}

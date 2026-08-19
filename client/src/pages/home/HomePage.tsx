@@ -18,11 +18,15 @@ export async function homeLoader() {
 export function HomePage() {
   const { featuredProjects } = useLoaderData() as { featuredProjects: Project[] }
 
+  const frontendSkills = skills.filter((skill) => skill.category === 'Frontend').map((skill) => skill.name)
+  const otherSkills = skills.filter((skill) => skill.category !== 'Frontend').map((skill) => skill.name)
+
   return (
     <>
       <HeroSection />
-      <div className="border-y border-border py-10">
-        <Marquee items={skills.map((skill) => skill.name)} />
+      <div className="flex flex-col gap-4 border-y border-border py-10">
+        <Marquee items={frontendSkills} direction="left" />
+        <Marquee items={otherSkills} direction="right" speed={32} />
       </div>
       <FeaturedProjects projects={featuredProjects} />
       <ProcessSection />

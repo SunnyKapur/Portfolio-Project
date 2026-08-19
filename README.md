@@ -92,6 +92,9 @@ The client never calls the backend by absolute URL. It always requests a relativ
 - [x] Sample projects now carry real placeholder photos (Unsplash) instead of flat gradients; `ProjectCard` shows a thumbnail; backgrounds get a brand-color-blend + legibility gradient over the photo; Featured Projects section is now full-viewport height on desktop so the background actually reads
 - [x] Home page grown out further: `ProcessSection` (full-bleed background photo + numbered "how I work" steps) and `TestimonialsSection` added between Featured Projects and the About teaser
 - [x] Fixed Hero content overlapping the floating header (was relying on a fragile `calc(100vh-65px)` height match; now uses generous fixed top padding instead) and fixed the 3D blob's geometry detail being absurdly high (12 → 6 subdivisions), which was both a performance issue and the reason it looked like a flat smooth ball; added environment reflections + rim lighting for a glassier, more premium look
+- [x] Light theme retuned (richer contrast, warmer surface tones, a `--shadow-soft` token for depth on light backgrounds)
+- [x] Marquee redesigned: two rows scrolling opposite directions, styled as bordered chips instead of plain giant text (fixes a low-contrast readability issue in light mode)
+- [x] More breathing room between project cards across Featured Projects and the mobile project list
 - [ ] Experience timeline
 - [ ] Testimonials
 - [ ] Final color palette / visual direction
