@@ -95,30 +95,23 @@ export function Preloader() {
           which would disappear against light theme's near-white bg. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <Starfield count={60} />
-        <div
-          className="animate-float-blob absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 blur-3xl"
-          style={{ background: 'var(--gradient-primary)' }}
-        />
+        <div className="animate-float-blob absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-deep opacity-30 blur-3xl" />
       </div>
 
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        {/* Solid color, not `text-gradient` — SplitType wraps each
-            character in its own span, and a background-clip:text gradient
-            on the outer element can't clip through nested children (same
-            invisible-text bug the Hero headline hit earlier). */}
         <span ref={nameRef} className="text-4xl font-semibold tracking-tight text-accent sm:text-6xl">
           {siteConfig.name}
         </span>
       </div>
 
       <div className="absolute inset-x-8 bottom-24 h-px bg-border sm:inset-x-12 sm:bottom-32">
-        <div ref={barRef} className="h-full w-full origin-left scale-x-0" style={{ background: 'var(--gradient-primary)' }} />
+        <div ref={barRef} className="h-full w-full origin-left scale-x-0 bg-accent-deep" />
       </div>
 
       <span ref={loadingRef} className="relative text-sm uppercase tracking-[0.3em] text-text-muted">
         Loading
       </span>
-      <span ref={countRef} className="text-gradient relative font-mono text-6xl font-semibold tabular-nums sm:text-8xl">
+      <span ref={countRef} className="relative font-mono text-6xl font-semibold tabular-nums text-accent-deep sm:text-8xl">
         000
       </span>
     </div>

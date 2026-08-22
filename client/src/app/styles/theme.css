@@ -24,7 +24,6 @@
   --color-accent-deep-hover: #6d28d9;
   --color-highlight: #15803d;
 
-  --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
   --shadow-soft: 0 8px 30px -8px rgba(30, 20, 60, 0.18);
 }
 
@@ -47,6 +46,5 @@
      violet accent family used everywhere else. */
   --color-highlight: #9aff3d;
 
-  --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
   --shadow-soft: 0 8px 30px -8px rgba(0, 0, 0, 0.5);
 }

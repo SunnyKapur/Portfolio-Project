@@ -99,10 +99,7 @@ export function ConvergenceSection() {
   return (
     <section ref={sectionRef} data-theme="dark" className="relative overflow-hidden py-28">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-bg">
-        <div
-          className="absolute left-1/2 top-1/2 h-[36rem] w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl"
-          style={{ background: 'var(--gradient-primary)' }}
-        />
+        <div className="absolute left-1/2 top-1/2 h-144 w-xl -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-deep opacity-25 blur-3xl" />
       </div>
 
       <Container>
@@ -119,11 +116,7 @@ export function ConvergenceSection() {
 
         <div className="relative mx-auto mt-16 flex h-24 max-w-md items-center justify-between sm:h-32 sm:max-w-lg">
           <div ref={leftRef} className="relative h-20 w-20 shrink-0 sm:h-28 sm:w-28">
-            <div
-              aria-hidden
-              className="absolute -inset-3 rounded-full opacity-50 blur-xl"
-              style={{ background: 'var(--gradient-primary)' }}
-            />
+            <div aria-hidden className="absolute -inset-3 rounded-full bg-accent-deep opacity-50 blur-xl" />
             <img
               src={siteConfig.avatarUrl}
               alt={siteConfig.name}
@@ -149,11 +142,7 @@ export function ConvergenceSection() {
             ref={rightRef}
             className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-surface sm:h-28 sm:w-28"
           >
-            <div
-              aria-hidden
-              className="absolute -inset-3 -z-10 rounded-full opacity-50 blur-xl"
-              style={{ background: 'var(--gradient-primary)' }}
-            />
+            <div aria-hidden className="absolute -inset-3 -z-10 rounded-full bg-accent-deep opacity-50 blur-xl" />
             <span className="relative font-mono text-2xl font-bold text-accent sm:text-3xl">{'</>'}</span>
           </div>
         </div>
@@ -166,10 +155,7 @@ export function ConvergenceSection() {
           <div className="flex items-start justify-between gap-4">
             {CONNECTED_SKILLS.map((skill) => (
               <div key={skill.label} data-reveal className="flex max-w-40 flex-col items-center gap-4 text-center">
-                <span
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_0_28px_-6px_var(--color-accent)] sm:h-18 sm:w-18"
-                  style={{ background: 'var(--gradient-primary)' }}
-                >
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-accent-deep text-white shadow-[0_0_28px_-6px_var(--color-accent)] sm:h-18 sm:w-18">
                   {skill.icon}
                 </span>
                 <div>

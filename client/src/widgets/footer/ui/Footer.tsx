@@ -37,7 +37,7 @@ export function Footer() {
           <MouseRevealHeading
             as="h2"
             className="max-w-xl text-4xl font-semibold leading-tight text-text-muted sm:text-5xl"
-            revealClassName="max-w-xl text-4xl font-semibold leading-tight text-gradient sm:text-5xl"
+            revealClassName="max-w-xl text-4xl font-semibold leading-tight text-accent-deep sm:text-5xl"
           >
             Let's build something worth shipping.
           </MouseRevealHeading>

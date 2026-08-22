@@ -57,11 +57,7 @@ export function HeroVisual() {
       style={{ perspective: '900px' }}
     >
       {/* Soft ambient glow behind the image — the image already carries its own neon ring, so no extra frame on top of it */}
-      <div
-        aria-hidden
-        className="animate-float-blob absolute -inset-6 rounded-full opacity-30 blur-3xl"
-        style={{ background: 'var(--gradient-primary)' }}
-      />
+      <div aria-hidden className="animate-float-blob absolute -inset-6 rounded-full bg-accent-deep opacity-30 blur-3xl" />
 
       {/*
         The outward glow lives on THIS wrapper (no overflow-hidden here) —

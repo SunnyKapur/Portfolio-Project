@@ -97,8 +97,7 @@ export function HeroSection() {
       <HeroBackdrop />
       <div
         aria-hidden
-        className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-128 w-128 -translate-y-1/2 rounded-full opacity-20 blur-3xl"
-        style={{ background: 'var(--gradient-primary)' }}
+        className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-128 w-128 -translate-y-1/2 rounded-full bg-accent-deep opacity-20 blur-3xl"
       />
       <HeroCurve />
 
