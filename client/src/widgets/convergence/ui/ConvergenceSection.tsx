@@ -3,9 +3,17 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Container } from '@/shared/ui/Container'
 import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
-import { siteConfig } from '@/shared/config/site'
 
 gsap.registerPlugin(ScrollTrigger)
+
+// Two real hand renders (self-hosted in public/images, already lit in the
+// site's own violet on a pure-black backdrop) instead of one flattened
+// photo — each is its own element so it can slide in independently on
+// scroll. `mix-blend-lighten` drops their black background out against
+// the section's own near-black bg (lighten keeps the max of each
+// channel, so black contributes nothing and the backdrop shows through).
+const HUMAN_HAND_IMAGE = '/images/hand-human.jpg'
+const ROBOT_HAND_IMAGE = '/images/hand-robot.jpg'
 
 const CONNECTED_SKILLS = [
   {
@@ -53,9 +61,10 @@ const CONNECTED_SKILLS = [
 
 export function ConvergenceSection() {
   const sectionRef = useRef<HTMLDivElement>(null)
-  const leftRef = useRef<HTMLDivElement>(null)
-  const rightRef = useRef<HTMLDivElement>(null)
+  const leftRef = useRef<HTMLImageElement>(null)
+  const rightRef = useRef<HTMLImageElement>(null)
   const sparkRef = useRef<HTMLDivElement>(null)
+  const fillRef = useRef<HTMLDivElement>(null)
   const skillsRef = useScrollReveal<HTMLDivElement>()
 
   useLayoutEffect(() => {
@@ -63,29 +72,39 @@ export function ConvergenceSection() {
     const left = leftRef.current
     const right = rightRef.current
     const spark = sparkRef.current
-    if (!section || !left || !right || !spark) return
+    const fill = fillRef.current
+    if (!section || !left || !right || !spark || !fill) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) {
       gsap.set([left, right], { x: 0, opacity: 1 })
       gsap.set(spark, { opacity: 1, scale: 1 })
+      gsap.set(fill, { scaleX: 1 })
       return
     }
 
+    gsap.set([left, right], { opacity: 0.4 })
     gsap.set(spark, { opacity: 0, scale: 0.5 })
+    gsap.set(fill, { scaleX: 0 })
 
     const ctx = gsap.context(() => {
+      // One scroll-scrubbed timeline drives all of it: the two hands
+      // sliding in from off-frame, the glow igniting where the fingers
+      // nearly touch, and the skill-connector line filling in underneath
+      // — so everything reads as one continuous "connecting" motion as
+      // you scroll through the section, not several unrelated animations.
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 75%',
-          end: 'center 55%',
+          start: 'top 70%',
+          end: 'bottom 65%',
           scrub: 1,
         },
       })
-      tl.fromTo(left, { x: -90, opacity: 0.5 }, { x: 0, opacity: 1, ease: 'none' }, 0)
-        .fromTo(right, { x: 90, opacity: 0.5 }, { x: 0, opacity: 1, ease: 'none' }, 0)
-        .to(spark, { opacity: 1, scale: 1, ease: 'none' }, 0.65)
+      tl.fromTo(left, { x: -60 }, { x: 0, opacity: 1, ease: 'none' }, 0)
+        .fromTo(right, { x: 60 }, { x: 0, opacity: 1, ease: 'none' }, 0)
+        .to(spark, { opacity: 1, scale: 1, ease: 'none' }, 0.5)
+        .to(fill, { scaleX: 1, ease: 'none' }, 0)
 
       return () => {
         tl.scrollTrigger?.kill()
@@ -113,45 +132,49 @@ export function ConvergenceSection() {
             From a rough idea to a shipped, production-grade product — every step happens right here.
           </p>
         </div>
+      </Container>
 
-        <div className="relative mx-auto mt-16 flex h-24 max-w-md items-center justify-between sm:h-32 sm:max-w-lg">
-          <div ref={leftRef} className="relative h-20 w-20 shrink-0 sm:h-28 sm:w-28">
-            <div aria-hidden className="absolute -inset-3 rounded-full bg-accent-deep opacity-50 blur-xl" />
-            <img
-              src={siteConfig.avatarUrl}
-              alt={siteConfig.name}
-              loading="lazy"
-              decoding="async"
-              className="relative h-full w-full rounded-full object-cover ring-2 ring-accent/60"
-            />
-          </div>
-
+      {/* Full-bleed, not boxed in a Container — this is meant to dominate
+          the screen the way the rest of the site's photo backdrops do. */}
+      <div className="relative mt-14 h-[70vh] min-h-96 w-full">
+        <img
+          ref={leftRef}
+          src={HUMAN_HAND_IMAGE}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          className="absolute bottom-0 left-0 h-full w-[55%] object-contain object-bottom-left mix-blend-lighten"
+        />
+        <img
+          ref={rightRef}
+          src={ROBOT_HAND_IMAGE}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          className="absolute bottom-0 right-0 h-full w-[55%] object-contain object-bottom-right mix-blend-lighten"
+        />
+        {/* Positioned at roughly where the two fingertips almost meet. */}
+        <div
+          ref={sparkRef}
+          aria-hidden
+          className="pointer-events-none absolute flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:h-48 sm:w-48"
+          style={{ left: '50%', top: '28%' }}
+        >
           <div
-            ref={sparkRef}
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-1/2 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:h-40 sm:w-40"
-          >
-            <div
-              className="absolute inset-0 rounded-full"
-              style={{ background: 'radial-gradient(circle, var(--color-highlight) 0%, transparent 65%)', filter: 'blur(14px)' }}
-            />
-            <div className="relative h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_20px_6px_var(--color-highlight)]" />
-          </div>
-
-          <div
-            ref={rightRef}
-            className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-surface sm:h-28 sm:w-28"
-          >
-            <div aria-hidden className="absolute -inset-3 -z-10 rounded-full bg-accent-deep opacity-50 blur-xl" />
-            <span className="relative font-mono text-2xl font-bold text-accent sm:text-3xl">{'</>'}</span>
-          </div>
-        </div>
-
-        <div ref={skillsRef} className="relative mx-auto mt-24 max-w-4xl">
-          <div
-            aria-hidden
-            className="absolute left-0 right-0 top-8 -z-10 h-px bg-linear-to-r from-transparent via-accent/40 to-transparent sm:top-9"
+            className="absolute inset-0 rounded-full"
+            style={{ background: 'radial-gradient(circle, var(--color-highlight) 0%, transparent 65%)', filter: 'blur(18px)' }}
           />
+          <div className="relative h-3 w-3 rounded-full bg-white shadow-[0_0_24px_8px_var(--color-highlight)]" />
+        </div>
+      </div>
+
+      <Container>
+        <div ref={skillsRef} className="relative mx-auto mt-24 max-w-4xl">
+          <div aria-hidden className="absolute left-0 right-0 top-8 -z-10 h-px overflow-hidden rounded-full bg-border sm:top-9">
+            <div ref={fillRef} className="h-full w-full origin-left bg-accent-deep" />
+          </div>
           <div className="flex items-start justify-between gap-4">
             {CONNECTED_SKILLS.map((skill) => (
               <div key={skill.label} data-reveal className="flex max-w-40 flex-col items-center gap-4 text-center">
