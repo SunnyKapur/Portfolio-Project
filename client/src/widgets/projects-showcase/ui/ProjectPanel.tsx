@@ -12,7 +12,7 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
     <div className="flex h-screen w-screen shrink-0 items-center px-10 md:px-24">
       <div className="max-w-2xl">
         <span className="font-mono text-sm text-text-muted">
-          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+          <span className="text-highlight">{String(index + 1).padStart(2, '0')}</span> / {String(total).padStart(2, '0')}
         </span>
 
         <h3 className="mt-4 text-4xl font-semibold text-text sm:text-6xl">

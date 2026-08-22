@@ -44,6 +44,16 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
       className="fixed inset-0 z-998 hidden flex-col items-center justify-center gap-8 bg-bg md:hidden"
       style={{ display: 'none' }}
     >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close menu"
+        className="absolute right-6 top-6 flex h-9 w-9 items-center justify-center"
+      >
+        <span className="absolute h-px w-5 rotate-45 bg-text" />
+        <span className="absolute h-px w-5 -rotate-45 bg-text" />
+      </button>
+
       <nav className="flex flex-col items-center gap-6">
         {navItems.map((item) => (
           <NavLink

@@ -6,7 +6,10 @@ export function ContactPage() {
   return (
     <Section>
       <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Contact</p>
-      <h1 className="mt-4 text-4xl font-semibold sm:text-5xl">Let's talk about your project.</h1>
+      <h1 className="mt-4 text-4xl font-semibold sm:text-5xl">
+        Let's talk about your{' '}
+        <span className="text-highlight [text-shadow:0_0_20px_var(--color-highlight)]">project</span>.
+      </h1>
       <p className="mt-4 max-w-lg text-text-muted">
         Fill out the form and I'll get back to you within a couple of days, or reach me directly at{' '}
         <a href={`mailto:${siteConfig.email}`} className="text-accent hover:underline">

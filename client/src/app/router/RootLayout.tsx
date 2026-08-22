@@ -43,7 +43,13 @@ export function RootLayout() {
         </div>
       )}
 
-      <div aria-hidden className="bg-grain pointer-events-none fixed inset-0 z-1 opacity-[0.03] mix-blend-overlay" />
+      {/* No mix-blend-mode: a fixed, full-viewport blended layer forces the
+          browser to re-flatten/repaint against everything scrolling
+          beneath it on every frame, which is exactly the kind of
+          always-on, sitewide cost that shows up as general scroll jank.
+          Plain low-opacity texture reads almost identically at this
+          opacity without that cost. */}
+      <div aria-hidden className="bg-grain pointer-events-none fixed inset-0 z-1 opacity-[0.05]" />
       <CustomCursor />
       <Header />
       <main id="main-content" className="flex-1">

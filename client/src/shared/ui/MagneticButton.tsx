@@ -13,7 +13,7 @@ interface MagneticButtonProps {
 
 export function MagneticButton({ href, className = '', download, children }: PropsWithChildren<MagneticButtonProps>) {
   const { ref, onMouseMove, onMouseLeave } = useMagnetic<HTMLAnchorElement>()
-  const sharedClassName = `group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-accent-deep px-8 py-3.5 text-sm font-medium text-white shadow-[0_0_0_0_rgba(91,33,182,0)] transition-[background-color,box-shadow] duration-500 will-change-transform hover:bg-accent-deep-hover hover:shadow-[0_0_36px_6px_rgba(91,33,182,0.5)] ${className}`
+  const sharedClassName = `group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-accent-deep px-8 py-3.5 text-sm font-medium text-white shadow-[0_0_22px_2px_rgba(91,33,182,0.4)] transition-[background-color,box-shadow] duration-500 will-change-transform hover:bg-accent-deep-hover hover:shadow-[0_0_40px_8px_rgba(91,33,182,0.65)] ${className}`
 
   const content = (
     <>

@@ -13,6 +13,7 @@
   --color-accent-3: var(--color-accent-3);
   --color-accent-deep: var(--color-accent-deep);
   --color-accent-deep-hover: var(--color-accent-deep-hover);
+  --color-highlight: var(--color-highlight);
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 

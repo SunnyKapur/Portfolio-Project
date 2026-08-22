@@ -87,7 +87,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={isLoading}
-        className="inline-flex w-fit items-center justify-center rounded-full px-8 py-3.5 text-sm font-medium text-white transition-opacity disabled:opacity-60"
+        className="inline-flex w-fit items-center justify-center rounded-full px-8 py-3.5 text-sm font-medium text-white shadow-[0_0_22px_2px_rgba(139,92,246,0.4)] transition-[opacity,box-shadow] hover:shadow-[0_0_36px_6px_rgba(139,92,246,0.6)] disabled:opacity-60"
         style={{ background: 'var(--gradient-primary)' }}
       >
         {isLoading ? 'Sending…' : 'Send message'}

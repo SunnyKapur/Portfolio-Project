@@ -2,6 +2,7 @@ import { useLoaderData } from 'react-router-dom'
 import { HeroSection } from '@/widgets/hero/ui/HeroSection'
 import { Marquee } from '@/widgets/marquee/ui/Marquee'
 import { FeaturedProjects } from '@/widgets/featured-projects/ui/FeaturedProjects'
+import { ConvergenceSection } from '@/widgets/convergence/ui/ConvergenceSection'
 import { ProcessSection } from '@/widgets/process/ui/ProcessSection'
 import { TestimonialsSection } from '@/widgets/testimonials/ui/TestimonialsSection'
 import { AboutTeaser } from '@/widgets/about-teaser/ui/AboutTeaser'
@@ -33,6 +34,7 @@ export function HomePage() {
         <Marquee items={otherSkills} direction="right" speed={32} />
       </div>
       <FeaturedProjects projects={featuredProjects} />
+      <ConvergenceSection />
       <ProcessSection />
       <TestimonialsSection testimonials={testimonials} />
       <AboutTeaser />

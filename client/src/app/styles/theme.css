@@ -19,6 +19,10 @@
   --color-accent-3: #ec4899;
   --color-accent-deep: #5b21b6;
   --color-accent-deep-hover: #6d28d9;
+  /* A sparingly-used neon highlight for a single emphasized word/phrase
+     (e.g. ConvergenceSection's headline) — not a replacement for the
+     violet accent family used everywhere else. */
+  --color-highlight: #9aff3d;
 
   --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
   --shadow-soft: 0 8px 30px -8px rgba(0, 0, 0, 0.5);
@@ -38,6 +42,9 @@
   --color-accent-3: #db2777;
   --color-accent-deep: #5b21b6;
   --color-accent-deep-hover: #6d28d9;
+  /* Deeper than the dark theme's neon lime so it stays legible on a
+     light background — same accent role, tuned for contrast. */
+  --color-highlight: #15803d;
 
   --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
   --shadow-soft: 0 8px 30px -8px rgba(30, 20, 60, 0.18);

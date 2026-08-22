@@ -18,6 +18,12 @@ interface FeaturedProjectsProps {
 
 const CARD_WIDTH = 440
 
+// A dedicated ambient backdrop for the mobile fallback (same photo
+// ProcessSection uses) — deliberately not one of the project photos, since
+// that would just be the card's own image duplicated as its blurred
+// backdrop directly behind it.
+const AMBIENT_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80'
+
 interface DesktopScrollRowProps extends FeaturedProjectsProps {
   onActiveIndexChange: (index: number) => void
 }
@@ -75,9 +81,9 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
 
 function MobileScrollRow({ projects }: FeaturedProjectsProps) {
   return (
-    <div className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2">
+    <div className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2">
       {projects.map((project) => (
-        <div key={project.id} style={{ width: 340 }} className="shrink-0 snap-start">
+        <div key={project.id} data-reveal style={{ width: 340 }} className="shrink-0 snap-start">
           <ProjectCard project={project} />
         </div>
       ))}
@@ -90,21 +96,30 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const useScrollPin = isDesktop && !prefersReducedMotion
+  // The horizontal scroll-jack pin is desktop-only (bad UX on touch), but
+  // the dark cinematic backdrop + Ken Burns photo it sits on is worth
+  // having on mobile too — only reduced-motion users skip it entirely.
+  const showBackground = !prefersReducedMotion
   const [activeIndex, setActiveIndex] = useState(0)
 
   return (
-    // Pinned dark only while the crossfading photo backdrop is actually
-    // showing (desktop, motion allowed) — same reason as ProjectsShowcase.
-    // The mobile/reduced-motion fallback has no backdrop, so it stays
-    // theme-following as normal.
     <section
       ref={rootRef}
-      data-theme={useScrollPin ? 'dark' : undefined}
+      data-theme={showBackground ? 'dark' : undefined}
       className={`relative overflow-hidden ${useScrollPin ? 'flex min-h-screen flex-col justify-center py-24' : 'py-24'}`}
     >
-      {useScrollPin && (
+      {showBackground && (
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <CrossfadeBackground images={projects.map((p) => p.image)} fallbacks={panelBackgrounds} activeIndex={activeIndex} />
+          <CrossfadeBackground
+            images={useScrollPin ? projects.map((p) => p.image) : [AMBIENT_BACKGROUND_IMAGE]}
+            fallbacks={panelBackgrounds}
+            activeIndex={useScrollPin ? activeIndex : 0}
+          />
+          {/* CrossfadeBackground's own overlay is tuned for bottom-anchored
+              panel text (ProjectPanel) — it's nearly transparent at the top.
+              This section's heading sits at the top, so it needs its own
+              flat darkening on top of that or the photo fights with it. */}
+          <div className="absolute inset-0 bg-bg/45" />
         </div>
       )}
 

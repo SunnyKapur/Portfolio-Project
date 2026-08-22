@@ -45,15 +45,19 @@ export function Header() {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className="relative z-999 flex h-9 w-9 flex-col items-center justify-center gap-1.5 md:hidden"
+              className="relative z-999 inline-flex h-9 w-9 flex-col items-center justify-center gap-1.5 rounded-full border border-border text-text transition-colors hover:border-accent hover:text-accent md:hidden"
             >
               <span
-                className="h-px w-5 bg-text transition-transform duration-300"
-                style={menuOpen ? { transform: 'translateY(3.5px) rotate(45deg)' } : undefined}
+                className="h-0.5 w-5 rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                style={menuOpen ? { transform: 'translateY(8px) rotate(45deg)' } : undefined}
               />
               <span
-                className="h-px w-5 bg-text transition-transform duration-300"
-                style={menuOpen ? { transform: 'translateY(-3.5px) rotate(-45deg)' } : undefined}
+                className="h-0.5 w-5 rounded-full bg-current transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                style={menuOpen ? { opacity: 0, transform: 'scaleX(0)' } : undefined}
+              />
+              <span
+                className="h-0.5 w-5 rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                style={menuOpen ? { transform: 'translateY(-8px) rotate(-45deg)' } : undefined}
               />
             </button>
           </div>
