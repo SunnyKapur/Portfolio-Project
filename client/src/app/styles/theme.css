@@ -1,10 +1,33 @@
 /*
   Design tokens live here as CSS variables so the color scheme can be
-  swapped later without touching any component. `data-theme` on <html>
-  toggles between the two token sets below (see theme-toggle feature).
+  swapped later without touching any component. The site is light-only —
+  no toggle, no system-preference detection. `[data-theme='dark']` still
+  exists and is applied locally by a handful of deliberately "cinematic"
+  sections (Preloader, Home hero's space backdrop, Featured Projects /
+  Projects showcase panels, ConvergenceSection) that are built around a
+  dark photo/neon-glow look regardless of the rest of the site.
 */
 
-:root,
+:root {
+  --color-bg: #f7f6fb;
+  --color-bg-elevated: #ffffff;
+  --color-surface: #eeecf6;
+  --color-border: #ded9ec;
+
+  --color-text: #150f24;
+  --color-text-muted: #4a4560;
+
+  --color-accent: #7c3aed;
+  --color-accent-2: #0ea5c4;
+  --color-accent-3: #db2777;
+  --color-accent-deep: #5b21b6;
+  --color-accent-deep-hover: #6d28d9;
+  --color-highlight: #15803d;
+
+  --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
+  --shadow-soft: 0 8px 30px -8px rgba(30, 20, 60, 0.18);
+}
+
 [data-theme='dark'] {
   --color-bg: #08070d;
   --color-bg-elevated: #0f0e17;
@@ -26,26 +49,4 @@
 
   --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
   --shadow-soft: 0 8px 30px -8px rgba(0, 0, 0, 0.5);
-}
-
-[data-theme='light'] {
-  --color-bg: #f7f6fb;
-  --color-bg-elevated: #ffffff;
-  --color-surface: #eeecf6;
-  --color-border: #ded9ec;
-
-  --color-text: #150f24;
-  --color-text-muted: #4a4560;
-
-  --color-accent: #7c3aed;
-  --color-accent-2: #0ea5c4;
-  --color-accent-3: #db2777;
-  --color-accent-deep: #5b21b6;
-  --color-accent-deep-hover: #6d28d9;
-  /* Deeper than the dark theme's neon lime so it stays legible on a
-     light background — same accent role, tuned for contrast. */
-  --color-highlight: #15803d;
-
-  --gradient-primary: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 50%, var(--color-accent-3) 100%);
-  --shadow-soft: 0 8px 30px -8px rgba(30, 20, 60, 0.18);
 }

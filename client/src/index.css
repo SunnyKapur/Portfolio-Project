@@ -19,11 +19,11 @@
 
 html {
   scroll-behavior: auto;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-[data-theme='light'] {
-  color-scheme: light;
+[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 body {
@@ -160,11 +160,6 @@ body {
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
-}
-
-html.cursor-none-custom,
-html.cursor-none-custom * {
-  cursor: none;
 }
 
 .bg-grain {

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ThemeToggle } from '@/features/theme-toggle/ui/ThemeToggle'
 import { MagneticButton } from '@/shared/ui/MagneticButton'
 import { Container } from '@/shared/ui/Container'
 import { useScrollDirection } from '@/shared/lib/hooks/useScrollDirection'
@@ -34,7 +33,6 @@ export function Header() {
             </nav>
 
             <div className="hidden items-center gap-3 md:flex">
-              <ThemeToggle />
               <MagneticButton href="/contact" className="px-5 py-2 text-xs">
                 Let's talk
               </MagneticButton>

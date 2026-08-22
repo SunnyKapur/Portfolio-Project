@@ -7,7 +7,7 @@ export function AboutTeaser() {
   const rootRef = useScrollReveal<HTMLDivElement>()
 
   return (
-    <Section>
+    <Section data-theme="dark" className="bg-bg">
       <div ref={rootRef} className="grid gap-10 md:grid-cols-[0.4fr_0.6fr] md:gap-16">
         <div data-reveal>
           <div className="h-24 w-24 overflow-hidden rounded-full border border-border">
@@ -24,7 +24,7 @@ export function AboutTeaser() {
         </div>
 
         <div>
-          <p data-reveal className="text-balance text-2xl font-medium leading-snug sm:text-3xl">
+          <p data-reveal className="text-balance text-2xl font-medium leading-snug text-text sm:text-3xl">
             {siteConfig.tagline} Currently building production MERN apps at HighLeap Media, plus Flutter mobile apps
             on the side.
           </p>

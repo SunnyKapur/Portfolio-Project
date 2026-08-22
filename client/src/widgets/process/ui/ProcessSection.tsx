@@ -10,7 +10,7 @@ export function ProcessSection() {
   const rootRef = useScrollReveal<HTMLElement>()
 
   return (
-    <section ref={rootRef} className="relative flex min-h-screen items-center overflow-hidden py-24">
+    <section ref={rootRef} data-theme="dark" className="relative flex min-h-screen items-center overflow-hidden py-24">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <CrossfadeBackground images={[BACKGROUND_IMAGE]} fallbacks={panelBackgrounds} activeIndex={0} />
       </div>
@@ -19,7 +19,7 @@ export function ProcessSection() {
         <p data-reveal className="text-sm uppercase tracking-[0.3em] text-text-muted">
           How I work
         </p>
-        <h2 data-reveal className="mt-3 max-w-lg text-3xl font-semibold sm:text-4xl">
+        <h2 data-reveal className="mt-3 max-w-lg text-3xl font-semibold text-text sm:text-4xl">
           A straightforward process, every project.
         </h2>
 
@@ -27,7 +27,7 @@ export function ProcessSection() {
           {processSteps.map((step) => (
             <div key={step.number} data-reveal>
               <span className="font-mono text-sm text-accent">{step.number}</span>
-              <h3 className="mt-3 text-xl font-semibold">{step.title}</h3>
+              <h3 className="mt-3 text-xl font-semibold text-text">{step.title}</h3>
               <p className="mt-2 max-w-sm text-text-muted">{step.description}</p>
             </div>
           ))}

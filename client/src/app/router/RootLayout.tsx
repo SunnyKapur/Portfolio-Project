@@ -1,7 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from '@/widgets/header/ui/Header'
 import { Footer } from '@/widgets/footer/ui/Footer'
-import { CustomCursor } from '@/shared/ui/CustomCursor'
 import { Starfield } from '@/shared/ui/Starfield'
 import { useSmoothScroll } from '@/shared/lib/hooks/useSmoothScroll'
 
@@ -50,7 +49,6 @@ export function RootLayout() {
           Plain low-opacity texture reads almost identically at this
           opacity without that cost. */}
       <div aria-hidden className="bg-grain pointer-events-none fixed inset-0 z-1 opacity-[0.05]" />
-      <CustomCursor />
       <Header />
       <main id="main-content" className="flex-1">
         <Outlet />

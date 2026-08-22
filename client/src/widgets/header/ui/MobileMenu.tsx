@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import gsap from 'gsap'
-import { ThemeToggle } from '@/features/theme-toggle/ui/ThemeToggle'
 import { navItems } from '@/shared/config/site'
 
 interface MobileMenuProps {
@@ -70,9 +69,6 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           </NavLink>
         ))}
       </nav>
-      <div data-mobile-link>
-        <ThemeToggle />
-      </div>
     </div>
   )
 }
