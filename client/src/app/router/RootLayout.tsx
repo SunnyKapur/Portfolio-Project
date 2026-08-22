@@ -25,13 +25,26 @@ export function RootLayout() {
         Skip to content
       </a>
       {/* Anchored to the top of the page (not the viewport) so it sits behind
-          the header too, but still ends after ~one screen height instead of
-          following the scroll into later sections. Pinned dark regardless of
-          the site-wide theme toggle — the "deep space" gradient overlays and
-          Starfield below read `--color-bg`/white, which would wash toward
-          near-white and hide the stars in light theme without this. */}
+          the header too. Pinned dark regardless of the site-wide toggle —
+          the "deep space" gradient overlays and Starfield below read
+          `--color-bg`/white, which would wash toward near-white and hide
+          the stars in light theme without this.
+          Height is NOT a flat `h-screen`: Hero's actual content (headline
+          wrap, stats, padding) runs well past one viewport height on
+          narrow screens — measured up to ~165vh at 320px wide, ~126vh at
+          768px, settling to ~105vh only at desktop widths. A backdrop
+          capped at exactly 100vh left everything below that point (often
+          including HeroStats) sitting on the plain page background while
+          still using dark-theme text colors — readable-on-dark text on a
+          light background is exactly the "text isn't visible" bug this
+          fixes. These breakpoint heights carry a safety margin above the
+          measured worst case at each tier. */}
       {isHome && (
-        <div aria-hidden data-theme="dark" className="absolute inset-x-0 top-0 -z-10 h-screen overflow-hidden">
+        <div
+          aria-hidden
+          data-theme="dark"
+          className="absolute inset-x-0 top-0 -z-10 h-[180vh] overflow-hidden lg:h-[115vh]"
+        >
           <div
             className={`absolute inset-0 bg-cover bg-center opacity-70 ${prefersReducedMotion ? '' : 'animate-deep-dive'}`}
             style={{ backgroundImage: `url('${HOME_BACKGROUND_IMAGE}')` }}

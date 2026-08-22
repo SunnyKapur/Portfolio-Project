@@ -72,10 +72,10 @@ The client never calls the backend by absolute URL. It always requests a relativ
 ## Roadmap
 
 **Done:**
-- Project scaffold (independent `client/` + `server/` npm projects), Redux store, theme toggle (dark/light, retuned for contrast), React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404) — every internal link uses `Link`, never a plain `<a href>`
+- Project scaffold (independent `client/` + `server/` npm projects), Redux store, React Router data routing (`/`, `/projects`, `/projects/:id`, `/about`, `/contact`, 404) — every internal link uses `Link`, never a plain `<a href>`
 - Contact API: Express + Zod validation + Resend email + Mongo persistence, wired to a Redux-backed form
 - Preloader (percentage counter + progress bar) handing off into the Hero's entrance animation; Hero itself: split-type headline reveal with an accent phrase, a real photo with mouse-tilt parallax, flowing-line SVG + photo backdrop, magnetic CTA, animated stat counters
-- Header/Footer: scroll-aware header, magnetic nav links with a vertical hover-slide, animated mobile menu, footer CTA; custom cursor (desktop only, event-delegated so it survives client-side route changes)
+- Header/Footer: scroll-aware header, magnetic nav links with a vertical hover-slide, animated mobile menu, footer CTA
 - Home page: dual-row skills marquee (opposite directions, pure-CSS percentage-driven loop — see below), featured-projects horizontal scroll-pin with a crossfading Ken Burns background, process section, testimonials, about teaser
 - About page: intro + stats, experience timeline, categorized skills grid (Frontend/Backend/Database/DevOps)
 - Projects page: desktop horizontal scroll-pin showcase with per-project background crossfade + progress dots (mobile/reduced-motion falls back to a stacked grid); `/projects/:id` detail pages, linked from every project title; `shared/ui/CrossfadeBackground` (Ken Burns crossfade) shared between this and Featured Projects
