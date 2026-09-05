@@ -24,7 +24,12 @@ export function MagneticNavLink({ item }: MagneticNavLinkProps) {
     >
       {({ isActive }) => (
         <>
-          <span className="relative block h-[1.1em] overflow-hidden">
+          {/* h-[1.35em], not h-[1.1em] — 1.1em clipped the descender off any
+              label with a "j"/"g"/"y"/"p" (e.g. "Projects" read as
+              "Proiects" with its j's hook cut off by this wrapper's own
+              overflow-hidden), since a font's descender extends well
+              below its cap-height and 1.1em wasn't enough room for it. */}
+          <span className="relative block h-[1.35em] overflow-hidden">
             <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">
               {item.label}
             </span>
