@@ -56,7 +56,6 @@ export const projects: Project[] = [
     title: 'Sher Tax',
     description: 'A tax-focused web app built with Vite and React.',
     tags: ['Vite', 'React'],
-    liveUrl: 'https://get-sher-taxm.vercel.app/',
     image: 'https://images.unsplash.com/photo-1568992687947-868a62a9f521?auto=format&fit=crop&w=1920&q=80',
   },
 ]
