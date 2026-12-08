@@ -53,13 +53,16 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
     // Pinned dark regardless of the site-wide theme toggle — every panel is
     // bare text directly on the CrossfadeBackground photo, no opaque card
     // behind it, so it needs to stay light-on-dark either way.
-    <div ref={sectionRef} data-theme="dark" className="relative h-screen overflow-hidden">
+    <section ref={sectionRef} data-theme="dark" className="relative isolate h-screen overflow-hidden" aria-label="Projects">
       <CrossfadeBackground
         images={projects.map((project) => project.image)}
         fallbacks={panelBackgrounds}
         activeIndex={activeIndex}
       />
 
+      <h1 className="pointer-events-none absolute top-20 left-10 z-10 text-xs font-semibold uppercase tracking-[0.24em] text-violet-300 md:left-24">
+        Projects
+      </h1>
       <div ref={trackRef} className="relative flex h-full will-change-transform">
         {projects.map((project, index) => (
           <ProjectPanel key={project.id} project={project} index={index} total={projects.length} />
@@ -67,6 +70,6 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
       </div>
 
       <ProgressDots total={projects.length} activeIndex={activeIndex} />
-    </div>
+    </section>
   )
 }

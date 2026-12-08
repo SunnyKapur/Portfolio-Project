@@ -16,33 +16,47 @@ export function ProjectDetailsPage() {
 
   return (
     <Section>
-      <Link to="/projects" className="text-sm font-medium text-text-muted hover:text-text">
+      <Link to="/projects" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-bg-elevated px-4 text-sm font-medium text-text transition-colors hover:border-accent">
         ← All projects
       </Link>
 
-      <h1 className="mt-6 text-4xl font-semibold sm:text-5xl">{project.title}</h1>
-      <p className="mt-4 max-w-2xl text-lg text-text-muted">{project.description}</p>
-
-      <ul className="mt-6 flex flex-wrap gap-2">
-        {project.tags.map((tag) => (
-          <li key={tag} className="rounded-full border border-border px-3 py-1 text-xs text-text-muted">
-            {tag}
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-8 flex gap-6 text-sm">
-        {project.liveUrl && (
-          <a href={project.liveUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">
-            View live site →
-          </a>
+      <article className="mt-6 overflow-hidden rounded-3xl border border-border bg-bg-elevated shadow-(--shadow-soft)">
+        {project.image && (
+          <div className="relative aspect-[2/1] max-h-80 overflow-hidden bg-surface sm:aspect-[3/1]">
+            <img src={project.image} alt="" fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
+            <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
+          </div>
         )}
-        {project.repoUrl && (
-          <a href={project.repoUrl} target="_blank" rel="noreferrer" className="text-text-muted hover:underline">
-            Source code
-          </a>
-        )}
-      </div>
+        <div className="p-6 sm:p-10 lg:p-14">
+          <h1 className="max-w-[24ch] text-balance text-4xl font-semibold leading-[1.04] tracking-[-0.055em] sm:text-6xl">
+            {project.title}
+          </h1>
+          <p className="mt-5 max-w-3xl text-pretty text-base leading-relaxed text-text-muted sm:text-lg">{project.description}</p>
+
+          <ul aria-label="Technologies" className="mt-6 flex flex-wrap gap-2">
+            {project.tags.map((tag) => (
+              <li key={tag} className="rounded-full border border-border bg-surface px-3 py-1 text-sm text-text-muted">
+                {tag}
+              </li>
+            ))}
+          </ul>
+
+          {(project.liveUrl || project.repoUrl) && (
+            <div className="mt-7 flex flex-wrap gap-3 border-t border-border pt-6 text-sm">
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-deep px-5 font-medium text-white transition-colors hover:bg-accent-deep-hover">
+                  View live site <span aria-hidden>↗</span>
+                </a>
+              )}
+              {project.repoUrl && (
+                <a href={project.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 font-medium text-text transition-colors hover:border-accent">
+                  Source code
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </article>
     </Section>
   )
 }

@@ -10,7 +10,7 @@ export function HeroStats() {
 
   useEffect(() => {
     const root = rootRef.current
-    if (!root) return
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const ctx = gsap.context(() => {
       const numberEls = root.querySelectorAll<HTMLElement>('[data-stat-value]')
@@ -19,6 +19,7 @@ export function HeroStats() {
         const target = Number(el.dataset.statValue)
         const decimals = el.dataset.statValue?.includes('.') ? 1 : 0
         const counter = { value: 0 }
+        el.textContent = '0'
 
         gsap.to(counter, {
           value: target,
@@ -40,13 +41,16 @@ export function HeroStats() {
   }, [])
 
   return (
-    <dl ref={rootRef} className="flex flex-wrap gap-x-10 gap-y-4">
+    <dl ref={rootRef} className="grid max-w-xl grid-cols-3 gap-3 sm:gap-6">
       {heroStats.map((stat) => (
-        <div key={stat.label}>
-          <dt className="text-sm text-text-muted">{stat.label}</dt>
-          <dd className="text-3xl font-semibold text-text">
-            <span data-stat-value={stat.value}>0</span>
-            {stat.suffix}
+        <div key={stat.label} className="flex flex-col-reverse justify-end gap-1.5">
+          <dt className="text-xs leading-snug text-text-muted sm:text-sm">{stat.label}</dt>
+          <dd className="text-2xl font-semibold tracking-tight text-text tabular-nums sm:text-3xl">
+            <span aria-hidden>
+              <span data-stat-value={stat.value}>{stat.value}</span>
+              {stat.suffix}
+            </span>
+            <span className="sr-only">{stat.value}{stat.suffix}</span>
           </dd>
         </div>
       ))}

@@ -12,10 +12,10 @@ export async function projectsLoader() {
 
 export function ProjectsPage() {
   const { projects } = useLoaderData() as { projects: Project[] }
-  const isDesktop = useMediaQuery('(min-width: 768px)')
+  const canShowPinnedPanels = useMediaQuery('(min-width: 768px) and (min-height: 600px)')
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
-  if (isDesktop && !prefersReducedMotion) {
+  if (canShowPinnedPanels && !prefersReducedMotion) {
     return <ProjectsShowcase projects={projects} />
   }
 

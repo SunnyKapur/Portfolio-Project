@@ -21,7 +21,7 @@ export function MobileProjectsList({ projects }: MobileProjectsListProps) {
   const showBackground = !prefersReducedMotion
 
   return (
-    <div data-theme={showBackground ? 'dark' : undefined} className="relative overflow-hidden py-16 md:hidden">
+    <section data-theme={showBackground ? 'dark' : undefined} className="relative isolate overflow-hidden py-14 sm:py-20">
       {showBackground && (
         <div className="pointer-events-none absolute inset-0 -z-10">
           <CrossfadeBackground images={[AMBIENT_BACKGROUND_IMAGE]} fallbacks={panelBackgrounds} activeIndex={0} />
@@ -30,7 +30,8 @@ export function MobileProjectsList({ projects }: MobileProjectsListProps) {
       )}
 
       <Container>
-        <div ref={rootRef} className="flex flex-col gap-10">
+        <h1 className="text-5xl font-semibold tracking-[-0.05em] text-text sm:text-6xl">Projects</h1>
+        <div ref={rootRef} className="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-8">
           {projects.map((project) => (
             <div key={project.id} data-reveal>
               <ProjectCard project={project} />
@@ -38,6 +39,6 @@ export function MobileProjectsList({ projects }: MobileProjectsListProps) {
           ))}
         </div>
       </Container>
-    </div>
+    </section>
   )
 }

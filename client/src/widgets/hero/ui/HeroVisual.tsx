@@ -53,7 +53,7 @@ export function HeroVisual() {
       ref={wrapRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="group relative mx-auto aspect-square w-full max-w-sm"
+      className="group relative mx-auto aspect-square w-full max-w-[22rem] lg:max-w-[26rem]"
       style={{ perspective: '900px' }}
     >
       {/* Soft ambient glow behind the image — the image already carries its own neon ring, so no extra frame on top of it */}
@@ -67,10 +67,10 @@ export function HeroVisual() {
         and the sweep animation instead.
       */}
       <div
-        className="relative h-full w-full rounded-2xl shadow-[0_0_0_0_rgba(255,255,255,0)] transition-shadow duration-500 will-change-transform group-hover:shadow-[0_0_50px_14px_rgba(255,255,255,0.28)]"
+        className="relative h-full w-full rounded-[2rem] border border-white/15 bg-white/5 p-2 shadow-[0_20px_70px_rgba(0,0,0,0.38)] transition-shadow duration-500 group-hover:shadow-[0_0_50px_10px_rgba(196,181,253,0.24)]"
         style={{ transformStyle: 'preserve-3d' }}
       >
-        <div ref={photoRef} className="relative h-full w-full overflow-hidden rounded-2xl ring-1 ring-white/10">
+        <div ref={photoRef} className="relative h-full w-full overflow-hidden rounded-[1.55rem]">
           <img
             src={siteConfig.avatarUrl}
             alt={siteConfig.name}

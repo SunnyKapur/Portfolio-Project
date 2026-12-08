@@ -59,7 +59,7 @@ export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps)
     >
       <div
         ref={trackRef}
-        className="flex w-max items-center"
+        className={prefersReducedMotion ? 'flex flex-wrap justify-center gap-y-3 px-4' : 'flex w-max items-center'}
         style={
           duration && !prefersReducedMotion
             ? ({
@@ -80,6 +80,7 @@ export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps)
           // margin so every copy is byte-for-byte the same width.
           <span
             key={`${item}-${index}`}
+            aria-hidden={index >= items.length || undefined}
             className="mr-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-medium text-text shadow-(--shadow-soft)"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />

@@ -7,18 +7,19 @@ import { navItems, siteConfig } from '@/shared/config/site'
 import { MagneticNavLink } from './MagneticNavLink'
 import { MobileMenu } from './MobileMenu'
 
-export function Header() {
+export function Header({ onDarkBackdrop = false }: { onDarkBackdrop?: boolean }) {
   const { scrolled, hidden } = useScrollDirection()
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <>
       <header
+        data-theme={onDarkBackdrop && !scrolled ? 'dark' : undefined}
         className={`sticky top-4 z-50 transition-transform duration-500 ${hidden ? '-translate-y-[calc(100%+2rem)]' : 'translate-y-0'}`}
       >
         <Container>
           <div
-            className={`mx-auto flex max-w-4xl items-center justify-between rounded-full border border-border bg-bg-elevated/70 px-5 py-2.5 backdrop-blur-md transition-shadow duration-500 ${
+            className={`mx-auto flex max-w-4xl items-center justify-between rounded-full border border-border bg-bg-elevated/85 px-5 py-2.5 text-text backdrop-blur-md transition-colors duration-300 ${
               scrolled ? 'shadow-lg shadow-black/20' : 'shadow-none'
             }`}
           >

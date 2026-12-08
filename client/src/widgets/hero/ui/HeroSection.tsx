@@ -44,18 +44,18 @@ export function HeroSection() {
           .to(split.chars, {
             yPercent: 0,
             opacity: 1,
-            duration: 1,
-            stagger: 0.02,
+            duration: 0.62,
+            stagger: 0.012,
           })
           .to(
             '[data-hero-fade]',
             {
               opacity: 1,
               y: 0,
-              duration: 0.8,
-              stagger: 0.12,
+              duration: 0.5,
+              stagger: 0.07,
             },
-            '-=0.5',
+            0.22,
           )
       }
 
@@ -83,7 +83,7 @@ export function HeroSection() {
     <section
       ref={rootRef}
       data-theme="dark"
-      className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-16 sm:pt-32"
+      className="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden pt-16 pb-24 sm:pt-20 lg:pt-16 lg:pb-28"
     >
       {/* Pinned to the dark palette regardless of the site-wide toggle — this
           section always sits on the dark space-photo backdrop (RootLayout),
@@ -101,32 +101,32 @@ export function HeroSection() {
       />
       <HeroCurve />
 
-      <Container className="relative grid items-center gap-16 md:grid-cols-[1.1fr_0.9fr]">
+      <Container className="relative grid items-center gap-12 lg:grid-cols-[1.22fr_0.78fr] lg:gap-14">
         <div>
-          <p data-hero-fade className="text-sm uppercase tracking-[0.3em] text-text-muted">
-            Hi, I'm {siteConfig.name} — {siteConfig.role}
+          <p data-hero-fade className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-text-muted sm:text-sm">
+            <span aria-hidden className="h-px w-6 shrink-0 bg-accent" />
+            {siteConfig.name} · {siteConfig.role}
           </p>
 
           <h1
             ref={headlineRef}
-            className="mt-6 text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-text sm:text-5xl md:text-6xl"
+            className="mt-5 max-w-[12ch] text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-text"
           >
-            I build web experiences that <em className="text-accent not-italic">feel as good</em> as they look.
+            I build and ship <em className="text-violet-300 not-italic">full-stack</em> products.
           </h1>
 
-          <p data-hero-fade className="mt-7 max-w-lg text-lg text-text-muted">
-            From data model to pixel: clean architecture, typed end-to-end, and animation that earns its place
-            instead of just decorating the page.
+          <p data-hero-fade className="mt-6 max-w-lg text-pretty text-base leading-relaxed text-text-muted sm:text-lg">
+            I build React interfaces, Node.js APIs, and Flutter apps, and take them from the first prototype to production.
           </p>
 
-          <div data-hero-fade className="mt-10 flex flex-wrap items-center gap-6">
+          <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-5">
             <MagneticButton href="/projects">View my work</MagneticButton>
-            <Link to="/contact" className="text-sm font-medium text-text underline-offset-4 hover:underline">
-              Get in touch →
+            <Link to="/contact" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 px-5 text-sm font-medium text-text transition-colors hover:border-violet-300 hover:bg-white/10">
+              Get in touch <span aria-hidden>↗</span>
             </Link>
           </div>
 
-          <div data-hero-fade className="mt-16">
+          <div data-hero-fade className="mt-9 border-t border-white/15 pt-6 sm:mt-11">
             <HeroStats />
           </div>
         </div>
@@ -134,12 +134,6 @@ export function HeroSection() {
         <HeroVisual />
       </Container>
 
-      <div
-        aria-hidden
-        className="absolute bottom-8 left-1/2 h-10 w-6 -translate-x-1/2 rounded-full border border-border"
-      >
-        <span className="absolute left-1/2 top-2 h-1.5 w-1 -translate-x-1/2 animate-bounce rounded-full bg-text-muted" />
-      </div>
     </section>
   )
 }

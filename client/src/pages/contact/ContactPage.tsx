@@ -5,24 +5,34 @@ import { siteConfig } from '@/shared/config/site'
 export function ContactPage() {
   return (
     <Section>
-      <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Contact</p>
-      <h1 className="mt-4 text-4xl font-semibold sm:text-5xl">
-        Let's talk about your{' '}
-        <span className="text-highlight [text-shadow:0_0_20px_var(--color-highlight)]">project</span>.
-      </h1>
-      <p className="mt-4 max-w-lg text-text-muted">
-        Fill out the form and I'll get back to you within a couple of days, or reach me directly at{' '}
-        <a href={`mailto:${siteConfig.email}`} className="text-accent hover:underline">
-          {siteConfig.email}
-        </a>{' '}
-        or{' '}
-        <a href={`tel:${siteConfig.phone}`} className="text-accent hover:underline">
-          {siteConfig.phone}
-        </a>
-        .
-      </p>
-      <div className="mt-10">
-        <ContactForm />
+      <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+        <div data-theme="dark" className="min-w-0 rounded-3xl border border-border bg-[radial-gradient(ellipse_at_top_right,#291654,transparent_62%)] bg-bg p-6 text-text sm:p-10 lg:p-12">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">Contact</p>
+          <h1 className="mt-5 max-w-[12ch] text-4xl font-semibold leading-[1.04] tracking-[-0.055em] sm:text-5xl">
+            Let's talk about your project.
+          </h1>
+          <p className="mt-5 max-w-sm text-pretty leading-relaxed text-text-muted">
+            Tell me what you’re building. I’ll get back to you within a couple of days.
+          </p>
+          <address className="mt-9 space-y-4 border-t border-white/15 pt-6 not-italic">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Email</p>
+              <a href={`mailto:${siteConfig.email}`} className="mt-1 inline-block [overflow-wrap:anywhere] text-sm font-medium text-text underline-offset-4 hover:underline">
+                {siteConfig.email}
+              </a>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-text-muted">Phone</p>
+              <a href={`tel:${siteConfig.phone}`} className="mt-1 inline-block text-sm font-medium text-text underline-offset-4 hover:underline">
+                {siteConfig.phone}
+              </a>
+            </div>
+          </address>
+        </div>
+        <div className="min-w-0 rounded-3xl border border-border bg-bg-elevated p-6 shadow-(--shadow-soft) sm:p-10">
+          <h2 className="mb-6 text-2xl font-semibold tracking-tight text-text">Send a message</h2>
+          <ContactForm />
+        </div>
       </div>
     </Section>
   )

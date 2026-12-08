@@ -43,7 +43,7 @@ export function RootLayout() {
         <div
           aria-hidden
           data-theme="dark"
-          className="absolute inset-x-0 top-0 -z-10 h-[180vh] overflow-hidden lg:h-[115vh]"
+          className="absolute inset-x-0 top-0 -z-10 h-[max(180vh,60rem)] overflow-hidden bg-bg lg:h-[max(115vh,48rem)]"
         >
           <div
             className={`absolute inset-0 bg-cover bg-center opacity-70 ${prefersReducedMotion ? '' : 'animate-deep-dive'}`}
@@ -62,7 +62,7 @@ export function RootLayout() {
           Plain low-opacity texture reads almost identically at this
           opacity without that cost. */}
       <div aria-hidden className="bg-grain pointer-events-none fixed inset-0 z-1 opacity-[0.05]" />
-      <Header />
+      <Header onDarkBackdrop={isHome} />
       <main id="main-content" className="flex-1">
         <Outlet />
       </main>

@@ -4,11 +4,9 @@ import { Marquee } from '@/widgets/marquee/ui/Marquee'
 import { FeaturedProjects } from '@/widgets/featured-projects/ui/FeaturedProjects'
 import { ConvergenceSection } from '@/widgets/convergence/ui/ConvergenceSection'
 import { ProcessSection } from '@/widgets/process/ui/ProcessSection'
-import { TestimonialsSection } from '@/widgets/testimonials/ui/TestimonialsSection'
 import { AboutTeaser } from '@/widgets/about-teaser/ui/AboutTeaser'
 import { getProjects } from '@/entities/project/api/projects.api'
 import { skills } from '@/entities/skill/api/skills.data'
-import { testimonials } from '@/entities/testimonial/api/testimonials.data'
 import type { Project } from '@/entities/project/lib/project.types'
 
 export async function homeLoader() {
@@ -29,14 +27,13 @@ export function HomePage() {
   return (
     <>
       <HeroSection />
-      <div className="flex flex-col gap-4 border-y border-border py-10">
+      <div className="flex flex-col gap-4 border-b border-border bg-surface py-8 sm:py-10">
         <Marquee items={frontendSkills} direction="left" />
         <Marquee items={otherSkills} direction="right" speed={32} />
       </div>
       <FeaturedProjects projects={featuredProjects} />
       <ConvergenceSection />
       <ProcessSection />
-      <TestimonialsSection testimonials={testimonials} />
       <AboutTeaser />
     </>
   )

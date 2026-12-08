@@ -9,17 +9,17 @@ interface ProjectPanelProps {
 
 export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
   return (
-    <div className="flex h-screen w-screen shrink-0 items-center px-10 md:px-24">
+    <article className="flex h-screen w-screen shrink-0 items-center px-10 pt-16 md:px-24">
       <div className="max-w-2xl">
         <span className="font-mono text-sm text-text-muted">
           <span className="text-highlight">{String(index + 1).padStart(2, '0')}</span> / {String(total).padStart(2, '0')}
         </span>
 
-        <h3 className="mt-4 text-4xl font-semibold text-text sm:text-6xl">
+        <h2 className="mt-4 text-balance text-4xl font-semibold tracking-[-0.045em] text-text sm:text-6xl">
           <Link to={`/projects/${project.id}`} className="hover:text-accent">
             {project.title}
           </Link>
-        </h3>
+        </h2>
 
         <p className="mt-6 line-clamp-4 max-w-lg text-lg text-text-muted">{project.description}</p>
 
@@ -42,11 +42,11 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
               Source code
             </a>
           )}
-          <Link to={`/projects/${project.id}`} className="text-text-muted hover:underline">
+          <Link to={`/projects/${project.id}`} className="inline-flex min-h-11 items-center rounded-full border border-white/25 bg-black/20 px-5 font-medium text-text transition-colors hover:border-violet-300">
             Full details →
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   )
 }

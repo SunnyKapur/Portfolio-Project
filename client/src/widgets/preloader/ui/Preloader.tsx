@@ -15,7 +15,7 @@ export function Preloader() {
 
   useLayoutEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || window.location.pathname !== '/') {
       markAppReady()
       setVisible(false)
       return
@@ -40,7 +40,7 @@ export function Preloader() {
       onComplete: () => {
         gsap.to(root, {
           yPercent: -100,
-          duration: 0.5,
+          duration: 0.32,
           ease: 'power4.inOut',
           onComplete: () => {
             markAppReady()
@@ -50,21 +50,18 @@ export function Preloader() {
       },
     })
 
-    tl.to(nameSplit.chars, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.025, ease: 'power4.out' }).to(
+    tl.to(nameSplit.chars, { yPercent: 0, opacity: 1, duration: 0.45, stagger: 0.014, ease: 'power4.out' }).to(
       loadingSplit.chars,
-      { yPercent: 0, opacity: 1, duration: 0.5, stagger: 0.02, ease: 'power4.out' },
-      '-=0.5',
+      { yPercent: 0, opacity: 1, duration: 0.28, stagger: 0.01, ease: 'power4.out' },
+      0.1,
     )
 
-    // Purely decorative — not tied to real asset-load progress — so it's a
-    // flat ~1.3s minimum delay before the site is usable on every visit.
-    // Kept short enough to still read as a deliberate reveal rather than
-    // a fake stall.
+    // Run the decorative counter alongside the text so it adds no delay.
     tl.to(
       counter,
       {
         value: 100,
-        duration: 0.8,
+        duration: 0.46,
         ease: 'power2.inOut',
         onUpdate: () => {
           const rounded = Math.round(counter.value)
@@ -72,7 +69,7 @@ export function Preloader() {
           barEl.style.transform = `scaleX(${rounded / 100})`
         },
       },
-      '-=0.2',
+      0.1,
     )
 
     return () => {

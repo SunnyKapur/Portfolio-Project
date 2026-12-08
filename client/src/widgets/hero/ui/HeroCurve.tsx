@@ -18,7 +18,7 @@ export function HeroCurve() {
           <stop offset="100%" stopColor="var(--color-accent-3)" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d="M0,150 C300,60 900,180 1440,70 L1440,200 L0,200 Z" fill="var(--color-surface)" />
+      <path d="M0,150 C300,60 900,180 1440,70 L1440,200 L0,200 Z" fill="var(--color-page-surface)" />
       <path
         d="M0,150 C300,60 900,180 1440,70"
         fill="none"

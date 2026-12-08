@@ -4,6 +4,7 @@ import { submitContact, resetContactForm } from '../model/contactSlice'
 import type { ContactFormValues } from '../lib/contact.types'
 
 const initialValues: ContactFormValues = { name: '', email: '', message: '' }
+const inputClassName = 'w-full rounded-xl border border-border bg-bg px-4 py-3 text-base text-text outline-offset-2 placeholder:text-text-muted/75 focus:border-accent aria-invalid:border-red-600'
 
 export function ContactForm() {
   const dispatch = useAppDispatch()
@@ -38,39 +39,45 @@ export function ContactForm() {
   const fieldError = (field: keyof ContactFormValues) => fieldErrors?.[field]?.[0]
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex max-w-xl flex-col gap-6">
+    <form onSubmit={handleSubmit} noValidate aria-busy={isLoading} className="grid gap-5">
       <div className="flex flex-col gap-2">
-        <label htmlFor="name" className="text-sm text-text-muted">
+        <label htmlFor="name" className="text-sm font-medium text-text">
           Name
         </label>
         <input
           id="name"
           type="text"
+          autoComplete="name"
           value={values.name}
           onChange={handleChange('name')}
           required
-          className="rounded-lg border border-border bg-transparent px-4 py-3 text-text transition-colors focus:border-accent"
+          aria-invalid={Boolean(fieldError('name'))}
+          aria-describedby={fieldError('name') ? 'contact-name-error' : undefined}
+          className={inputClassName}
         />
-        {fieldError('name') && <p className="text-sm text-red-400">{fieldError('name')}</p>}
+        {fieldError('name') && <p id="contact-name-error" className="text-sm text-red-700">{fieldError('name')}</p>}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="email" className="text-sm text-text-muted">
+        <label htmlFor="email" className="text-sm font-medium text-text">
           Email
         </label>
         <input
           id="email"
           type="email"
+          autoComplete="email"
           value={values.email}
           onChange={handleChange('email')}
           required
-          className="rounded-lg border border-border bg-transparent px-4 py-3 text-text transition-colors focus:border-accent"
+          aria-invalid={Boolean(fieldError('email'))}
+          aria-describedby={fieldError('email') ? 'contact-email-error' : undefined}
+          className={inputClassName}
         />
-        {fieldError('email') && <p className="text-sm text-red-400">{fieldError('email')}</p>}
+        {fieldError('email') && <p id="contact-email-error" className="text-sm text-red-700">{fieldError('email')}</p>}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="message" className="text-sm text-text-muted">
+        <label htmlFor="message" className="text-sm font-medium text-text">
           Message
         </label>
         <textarea
@@ -79,21 +86,25 @@ export function ContactForm() {
           onChange={handleChange('message')}
           required
           rows={5}
-          className="resize-none rounded-lg border border-border bg-transparent px-4 py-3 text-text transition-colors focus:border-accent"
+          aria-invalid={Boolean(fieldError('message'))}
+          aria-describedby={fieldError('message') ? 'contact-message-error' : undefined}
+          className={`${inputClassName} resize-y`}
         />
-        {fieldError('message') && <p className="text-sm text-red-400">{fieldError('message')}</p>}
+        {fieldError('message') && <p id="contact-message-error" className="text-sm text-red-700">{fieldError('message')}</p>}
       </div>
 
       <button
         type="submit"
         disabled={isLoading}
-        className="inline-flex w-fit items-center justify-center rounded-full bg-accent-deep px-8 py-3.5 text-sm font-medium text-white shadow-[0_0_22px_2px_rgba(91,33,182,0.4)] transition-[background-color,box-shadow] hover:bg-accent-deep-hover hover:shadow-[0_0_36px_6px_rgba(91,33,182,0.65)] disabled:opacity-60"
+        className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent-deep px-8 text-sm font-medium text-white transition-colors hover:bg-accent-deep-hover disabled:opacity-60 sm:w-fit"
       >
         {isLoading ? 'Sending…' : 'Send message'}
       </button>
 
-      {status === 'success' && <p className="text-sm text-emerald-400">{message}</p>}
-      {status === 'error' && !fieldErrors && <p className="text-sm text-red-400">{message}</p>}
+      <div role="status" className="empty:absolute">
+        {status === 'success' && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
+        {status === 'error' && <p className={fieldErrors ? 'sr-only' : 'rounded-xl bg-red-50 p-3 text-sm text-red-800'}>{message}</p>}
+      </div>
     </form>
   )
 }

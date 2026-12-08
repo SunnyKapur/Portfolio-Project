@@ -81,9 +81,9 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
 
 function MobileScrollRow({ projects }: FeaturedProjectsProps) {
   return (
-    <div className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2">
+    <div className="flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pt-2 pb-4">
       {projects.map((project) => (
-        <div key={project.id} data-reveal style={{ width: 340 }} className="shrink-0 snap-start">
+        <div key={project.id} data-reveal className="w-[min(82vw,340px)] shrink-0 snap-start">
           <ProjectCard project={project} />
         </div>
       ))}
@@ -127,9 +127,9 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
         <div data-reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Selected work</p>
-            <h2 className="mt-3 text-3xl font-semibold text-text sm:text-4xl">Featured projects</h2>
+            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] text-text sm:text-5xl">Featured projects</h2>
           </div>
-          <Link to="/projects" className="text-sm font-medium text-accent underline-offset-4 hover:underline">
+          <Link to="/projects" className="inline-flex min-h-11 items-center rounded-full border border-border bg-bg-elevated px-4 text-sm font-medium text-text transition-colors hover:border-accent">
             View all projects →
           </Link>
         </div>
