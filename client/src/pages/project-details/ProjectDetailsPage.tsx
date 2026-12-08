@@ -1,18 +1,9 @@
-import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router-dom'
+import { Link, useLoaderData } from 'react-router-dom'
 import { Section } from '@/shared/ui/Section'
-import { getProjectById } from '@/entities/project/api/projects.api'
 import type { Project } from '@/entities/project/lib/project.types'
 
-export async function projectDetailsLoader({ params }: LoaderFunctionArgs) {
-  const project = await getProjectById(params.id ?? '')
-  if (!project) {
-    throw new Response('Project not found', { status: 404 })
-  }
-  return { project }
-}
-
 export function ProjectDetailsPage() {
-  const { project } = useLoaderData() as { project: Project }
+  const project = useLoaderData<Project>()
 
   return (
     <Section>
@@ -60,5 +51,3 @@ export function ProjectDetailsPage() {
     </Section>
   )
 }
-
-export default ProjectDetailsPage

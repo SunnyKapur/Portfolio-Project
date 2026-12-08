@@ -67,30 +67,6 @@ body {
   animation: float-blob 16s ease-in-out infinite;
 }
 
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin-slow {
-  animation: spin-slow 40s linear infinite;
-}
-
-@keyframes gradient-flow {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-.animate-gradient-flow {
-  background-size: 220% 220%;
-  animation: gradient-flow 6s ease-in-out infinite;
-}
-
 @keyframes deep-dive-zoom {
   0%, 100% {
     transform: scale(1);

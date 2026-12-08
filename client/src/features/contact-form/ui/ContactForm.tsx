@@ -1,22 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, type FormEvent } from 'react'
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks'
 import { submitContact, resetContactForm } from '../model/contactSlice'
 import type { ContactFormValues } from '../lib/contact.types'
 
-const initialValues: ContactFormValues = { name: '', email: '', message: '' }
 const inputClassName = 'w-full rounded-xl border border-border bg-bg px-4 py-3 text-base text-text outline-offset-2 placeholder:text-text-muted/75 focus:border-accent aria-invalid:border-red-600'
 
 export function ContactForm() {
   const dispatch = useAppDispatch()
   const { status, message, fieldErrors } = useAppSelector((state) => state.contact)
-  const [values, setValues] = useState<ContactFormValues>(initialValues)
+  const submitting = useRef(false)
 
   const isLoading = status === 'loading'
-  const isSuccess = status === 'success'
-
-  useEffect(() => {
-    if (isSuccess) setValues(initialValues)
-  }, [isSuccess])
 
   useEffect(() => {
     return () => {
@@ -24,16 +18,24 @@ export function ContactForm() {
     }
   }, [dispatch])
 
-  function handleChange(field: keyof ContactFormValues) {
-    return (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setValues((prev) => ({ ...prev, [field]: event.target.value }))
-    }
-  }
-
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isLoading) return
-    dispatch(submitContact(values))
+    if (submitting.current) return
+
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const values: ContactFormValues = {
+      name: String(fields.get('name') ?? ''),
+      email: String(fields.get('email') ?? ''),
+      message: String(fields.get('message') ?? ''),
+    }
+    submitting.current = true
+    try {
+      const result = await dispatch(submitContact(values))
+      if (submitContact.fulfilled.match(result) && form.isConnected) form.reset()
+    } finally {
+      submitting.current = false
+    }
   }
 
   const fieldError = (field: keyof ContactFormValues) => fieldErrors?.[field]?.[0]
@@ -46,10 +48,9 @@ export function ContactForm() {
         </label>
         <input
           id="name"
+          name="name"
           type="text"
           autoComplete="name"
-          value={values.name}
-          onChange={handleChange('name')}
           required
           aria-invalid={Boolean(fieldError('name'))}
           aria-describedby={fieldError('name') ? 'contact-name-error' : undefined}
@@ -64,10 +65,9 @@ export function ContactForm() {
         </label>
         <input
           id="email"
+          name="email"
           type="email"
           autoComplete="email"
-          value={values.email}
-          onChange={handleChange('email')}
           required
           aria-invalid={Boolean(fieldError('email'))}
           aria-describedby={fieldError('email') ? 'contact-email-error' : undefined}
@@ -82,8 +82,7 @@ export function ContactForm() {
         </label>
         <textarea
           id="message"
-          value={values.message}
-          onChange={handleChange('message')}
+          name="message"
           required
           rows={5}
           aria-invalid={Boolean(fieldError('message'))}

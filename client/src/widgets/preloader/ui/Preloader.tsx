@@ -6,7 +6,11 @@ import { Starfield } from '@/shared/ui/Starfield'
 import { siteConfig } from '@/shared/config/site'
 
 export function Preloader() {
-  const [visible, setVisible] = useState(true)
+  const [visible, setVisible] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.location.pathname === '/' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   const rootRef = useRef<HTMLDivElement>(null)
   const nameRef = useRef<HTMLSpanElement>(null)
   const loadingRef = useRef<HTMLSpanElement>(null)
@@ -14,10 +18,8 @@ export function Preloader() {
   const barRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion || window.location.pathname !== '/') {
+    if (!visible) {
       markAppReady()
-      setVisible(false)
       return
     }
 
@@ -38,15 +40,8 @@ export function Preloader() {
     const counter = { value: 0 }
     const tl = gsap.timeline({
       onComplete: () => {
-        gsap.to(root, {
-          yPercent: -100,
-          duration: 0.32,
-          ease: 'power4.inOut',
-          onComplete: () => {
-            markAppReady()
-            setVisible(false)
-          },
-        })
+        markAppReady()
+        setVisible(false)
       },
     })
 
@@ -71,13 +66,14 @@ export function Preloader() {
       },
       0.1,
     )
+    tl.to(root, { yPercent: -100, duration: 0.32, ease: 'power4.inOut' })
 
     return () => {
       tl.kill()
       nameSplit.revert()
       loadingSplit.revert()
     }
-  }, [])
+  }, [visible])
 
   if (!visible) return null
 

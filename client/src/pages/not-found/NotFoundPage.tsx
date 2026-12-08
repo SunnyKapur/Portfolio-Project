@@ -12,5 +12,3 @@ export function NotFoundPage() {
     </Section>
   )
 }
-
-export default NotFoundPage

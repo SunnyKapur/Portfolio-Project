@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose'
 
-export interface ContactMessageDoc {
+interface ContactMessageDoc {
   name: string
   email: string
   message: string

@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 
 interface CrossfadeBackgroundProps {
   images: (string | undefined)[]
@@ -11,36 +12,55 @@ interface CrossfadeBackgroundProps {
 // Absolute-fill stack of layers that crossfades to `activeIndex`, with a
 // slow continuous Ken Burns zoom on whichever layer is currently active.
 export function CrossfadeBackground({ images, fallbacks, activeIndex, className = '' }: CrossfadeBackgroundProps) {
+  const backgroundRef = useRef<HTMLDivElement>(null)
   const outerRefs = useRef<(HTMLDivElement | null)[]>([])
   const innerRefs = useRef<(HTMLDivElement | null)[]>([])
-  const kenBurnsTween = useRef<gsap.core.Tween | null>(null)
+  const [loadImages, setLoadImages] = useState(false)
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+
+  useEffect(() => {
+    const background = backgroundRef.current
+    if (!background) return
+
+    // Keep offscreen full-size images out of the initial page load.
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setLoadImages(true)
+        observer.disconnect()
+      }
+    })
+    observer.observe(background)
+    return () => observer.disconnect()
+  }, [])
 
   useLayoutEffect(() => {
-    outerRefs.current.forEach((el, index) => {
-      if (!el) return
-      gsap.to(el, { opacity: index === activeIndex ? 1 : 0, duration: 0.6, ease: 'power2.out' })
-    })
-
-    kenBurnsTween.current?.kill()
+    const fades = outerRefs.current.map((layer, index) =>
+      layer && gsap.to(layer, {
+        opacity: index === activeIndex ? 1 : 0,
+        duration: prefersReducedMotion ? 0 : 0.6,
+        ease: 'power2.out',
+      }),
+    )
     const activeInner = innerRefs.current[activeIndex]
-    if (activeInner) {
-      gsap.set(activeInner, { scale: 1 })
-      kenBurnsTween.current = gsap.to(activeInner, {
+    const zoom = activeInner && !prefersReducedMotion
+      ? gsap.fromTo(activeInner, { scale: 1 }, {
         scale: 1.12,
         duration: 8,
         ease: 'sine.inOut',
         yoyo: true,
         repeat: -1,
       })
-    }
+      : null
+    if (activeInner && prefersReducedMotion) gsap.set(activeInner, { scale: 1 })
 
     return () => {
-      kenBurnsTween.current?.kill()
+      fades.forEach((fade) => fade?.kill())
+      zoom?.kill()
     }
-  }, [activeIndex])
+  }, [activeIndex, prefersReducedMotion])
 
   return (
-    <div className={`absolute inset-0 overflow-hidden ${className}`}>
+    <div ref={backgroundRef} aria-hidden className={`absolute inset-0 overflow-hidden ${className}`}>
       {images.map((image, index) => (
         <div
           key={index}
@@ -54,8 +74,8 @@ export function CrossfadeBackground({ images, fallbacks, activeIndex, className 
             ref={(el) => {
               innerRefs.current[index] = el
             }}
-            className="absolute inset-0 bg-cover bg-center will-change-transform"
-            style={{ background: image ? `url(${image}) center / cover` : fallbacks[index % fallbacks.length] }}
+            className={`absolute inset-0 bg-cover bg-center ${index === activeIndex && !prefersReducedMotion ? 'will-change-transform' : ''}`}
+            style={{ background: image && loadImages ? `url(${image}) center / cover` : fallbacks[index % fallbacks.length] }}
           />
           {image ? (
             <>

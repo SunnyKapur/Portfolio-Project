@@ -1,5 +1,17 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type LoaderFunctionArgs } from 'react-router-dom'
 import { RootLayout } from './RootLayout'
+
+async function loadProjects() {
+  const { getProjects } = await import('@/entities/project/api/projects.api')
+  return getProjects()
+}
+
+async function loadProject({ params }: LoaderFunctionArgs) {
+  const { getProjectById } = await import('@/entities/project/api/projects.api')
+  const project = await getProjectById(params.id ?? '')
+  if (!project) throw new Response('Project not found', { status: 404 })
+  return project
+}
 
 export const router = createBrowserRouter([
   {
@@ -8,23 +20,26 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
+        loader: loadProjects,
         lazy: async () => {
-          const { HomePage, homeLoader } = await import('@/pages/home/HomePage')
-          return { Component: HomePage, loader: homeLoader }
+          const { HomePage } = await import('@/pages/home/HomePage')
+          return { Component: HomePage }
         },
       },
       {
         path: 'projects',
+        loader: loadProjects,
         lazy: async () => {
-          const { ProjectsPage, projectsLoader } = await import('@/pages/projects/ProjectsPage')
-          return { Component: ProjectsPage, loader: projectsLoader }
+          const { ProjectsPage } = await import('@/pages/projects/ProjectsPage')
+          return { Component: ProjectsPage }
         },
       },
       {
         path: 'projects/:id',
+        loader: loadProject,
         lazy: async () => {
-          const { ProjectDetailsPage, projectDetailsLoader } = await import('@/pages/project-details/ProjectDetailsPage')
-          return { Component: ProjectDetailsPage, loader: projectDetailsLoader }
+          const { ProjectDetailsPage } = await import('@/pages/project-details/ProjectDetailsPage')
+          return { Component: ProjectDetailsPage }
         },
       },
       {

@@ -37,5 +37,3 @@ export function ContactPage() {
     </Section>
   )
 }
-
-export default ContactPage

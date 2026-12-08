@@ -33,7 +33,7 @@ portfolio/
 │       ├── widgets/         # Hero, projects showcase, navigation, and other sections
 │       ├── features/        # Contact form UI, async state, and API call
 │       ├── entities/        # Typed portfolio content
-│       └── shared/          # Reusable UI, hooks, configuration, and HTTP client
+│       └── shared/          # Reusable UI, hooks, configuration, and helpers
 └── server/
     └── src/
         ├── app.ts           # Express middleware and API routes
@@ -46,6 +46,12 @@ portfolio/
 The client uses React 19, TypeScript, Vite, React Router, Tailwind CSS v4, GSAP, and Lenis. Redux Toolkit tracks contact submission state. The API uses Express, TypeScript, Zod, Mongoose, and Resend.
 
 To edit portfolio content, start with [projects](client/src/entities/project/api/projects.data.ts), [skills](client/src/entities/skill/api/skills.data.ts), [experience](client/src/entities/experience/api/experience.data.ts), or [profile and navigation settings](client/src/shared/config/site.ts). The [résumé PDF](client/public/resume.pdf) is served from the client’s public directory.
+
+### Client performance
+
+- Project data and page components load in parallel during navigation.
+- Full-size showcase backdrops wait until their section enters the viewport. The header updates only when its visible state changes, and the hand animation shares one set of measurements per layout refresh.
+- The contact form uses the browser’s `fetch` API and clears its fields on a successful response. Field-level validation errors preserve the draft.
 
 ## Run locally
 
@@ -119,7 +125,7 @@ Keep database credentials and the Resend key in server environment variables.
 
 - [ ] Sync the website’s skills list with the updated résumé and add an Education section to About.
 - [ ] Review keyboard navigation and reduced motion across the mobile menu, project showcase, and contact form.
-- [ ] Optional: publish approved client testimonials. The placeholder quotes are currently out of the Home page.
+- [ ] Optional: add approved client testimonials.
 - [ ] Optional: add an authenticated admin dashboard if editing content without a redeploy becomes useful.
 
 Pushes to `main` require the owner’s approval.

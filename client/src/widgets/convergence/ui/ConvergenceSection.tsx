@@ -136,82 +136,59 @@ export function ConvergenceSection() {
     const skillsRow = skillsRef.current
     if (!handsBox || !left || !right || !spark || !burst || !fill || !skillsRow) return
 
-    // Use the wider image's aspect ratio to give both images the same
-    // height while respecting the width and height limits of the scene.
-    function applyImageSizing() {
-      const boxRect = handsBox!.getBoundingClientRect()
-      const heightFromWidthCap = (MAX_IMAGE_WIDTH_FRACTION * boxRect.width) / HUMAN_ASPECT
-      const heightFromHeightCap = MAX_IMAGE_HEIGHT_FRACTION * boxRect.height
+    // Share one set of measurements across every tween in the scene.
+    const measureScene = () => {
+      const { width, height } = handsBox.getBoundingClientRect()
+      const heightFromWidthCap = (MAX_IMAGE_WIDTH_FRACTION * width) / HUMAN_ASPECT
+      const heightFromHeightCap = MAX_IMAGE_HEIGHT_FRACTION * height
       const heightPx = Math.min(heightFromWidthCap, heightFromHeightCap)
       gsap.set([left, right], { height: heightPx })
-    }
-    applyImageSizing()
 
-    // Both images are `left-0`/`right-0` `bottom-0`, so their un-transformed
-    // ("resting") left edge is always exactly 0 / (boxWidth - ownWidth) by
-    // construction — no need to zero out any transform to read it, which
-    // means this is safe to call at any time (including from GSAP's
-    // `invalidateOnRefresh`, mid-animation, on resize) without disturbing
-    // whatever position the tween currently has the hands in. `rect.width`
-    // is unaffected by a translateX, so it's always accurate too.
-    function measureClosedOffsets() {
-      // Re-applied here (not just once on mount) so it's guaranteed to run
-      // before the rect reads below on every call, including the calls
-      // GSAP makes when `invalidateOnRefresh` re-evaluates these as
-      // function-based tween values on a resize — relying on a separate
-      // `onRefresh` callback's ordering relative to that re-evaluation
-      // isn't something to depend on.
-      applyImageSizing()
-      const boxRect = handsBox!.getBoundingClientRect()
-      const leftRect = left!.getBoundingClientRect()
-      const rightRect = right!.getBoundingClientRect()
+      // Translation leaves the image dimensions intact, even during a refresh.
+      const leftRect = left.getBoundingClientRect()
+      const rightRect = right.getBoundingClientRect()
       const leftTip = HUMAN_TIP_X_FRACTION * leftRect.width
-      const rightTip = boxRect.width - rightRect.width + ROBOT_TIP_X_FRACTION * rightRect.width
-      const gap = rightTip - leftTip
-      const closeEach = gap / 2 - TIP_GAP_PX / 2
+      const rightTip = width - rightRect.width + ROBOT_TIP_X_FRACTION * rightRect.width
+      const closeEach = (rightTip - leftTip - TIP_GAP_PX) / 2
 
-      // Both images are `bottom-0` at the same rendered height, so their
-      // un-transformed top edge is the same line (boxHeight - ownHeight) —
-      // any remaining difference in the tips' absolute Y position comes
-      // purely from the two source photos framing the finger at different
-      // heights within the frame. Leveled the same way as X: split the
-      // difference so each hand moves half the distance.
-      const leftTipY = boxRect.height - leftRect.height + HUMAN_TIP_Y_FRACTION * leftRect.height
-      const rightTipY = boxRect.height - rightRect.height + ROBOT_TIP_Y_FRACTION * rightRect.height
+      const leftTipY = height - leftRect.height + HUMAN_TIP_Y_FRACTION * leftRect.height
+      const rightTipY = height - rightRect.height + ROBOT_TIP_Y_FRACTION * rightRect.height
       const levelEach = (leftTipY - rightTipY) / 2
-
-      // Both tips move equally toward their midpoint, so it also anchors the spark.
-      const touchXPercent = ((leftTip + rightTip) / 2 / boxRect.width) * 100
-      const touchYPercent = ((leftTipY + rightTipY) / 2 / boxRect.height) * 100
 
       return {
         leftClosedX: closeEach,
         rightClosedX: -closeEach,
         leftLevelY: -levelEach,
         rightLevelY: levelEach,
-        touchXPercent,
-        touchYPercent,
+        entranceOffset: ENTRANCE_OFFSET_FRACTION * width,
+        touchX: `${((leftTip + rightTip) / 2 / width) * 100}%`,
+        touchY: `${((leftTipY + rightTipY) / 2 / height) * 100}%`,
       }
     }
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) {
-      const { leftClosedX, rightClosedX, leftLevelY, rightLevelY, touchXPercent, touchYPercent } = measureClosedOffsets()
-      gsap.set(left, { x: leftClosedX, y: leftLevelY, opacity: 1 })
-      gsap.set(right, { x: rightClosedX, y: rightLevelY, opacity: 1 })
-      gsap.set([spark, burst], { left: `${touchXPercent}%`, top: `${touchYPercent}%` })
-      gsap.set(spark, { opacity: 1, scale: 1 })
-      gsap.set(burst, { opacity: 0 })
-      gsap.set(fill, { scaleX: 1 })
-      return
-    }
-
-    gsap.set([left, right], { opacity: 0.4 })
-    gsap.set(spark, { opacity: 0, scale: 0.5 })
-    gsap.set(burst, { opacity: 0, scale: 0.4 })
-    gsap.set(fill, { scaleX: 0 })
-
     const ctx = gsap.context(() => {
+      if (prefersReducedMotion) {
+        const placeStaticScene = () => {
+          const scene = measureScene()
+          gsap.set(left, { x: scene.leftClosedX, y: scene.leftLevelY, opacity: 1 })
+          gsap.set(right, { x: scene.rightClosedX, y: scene.rightLevelY, opacity: 1 })
+          gsap.set(spark, { left: scene.touchX, top: scene.touchY, opacity: 1, scale: 1 })
+        }
+        placeStaticScene()
+        gsap.set(burst, { opacity: 0 })
+        gsap.set(fill, { scaleX: 1 })
+        const observer = new ResizeObserver(placeStaticScene)
+        observer.observe(handsBox)
+        return () => observer.disconnect()
+      }
+
+      let scene = measureScene()
+      gsap.set([left, right], { opacity: 0.4 })
+      gsap.set(spark, { opacity: 0, scale: 0.5 })
+      gsap.set(burst, { opacity: 0, scale: 0.4 })
+      gsap.set(fill, { scaleX: 0 })
+
       // Lenis already smooths the scroll. Tie the timeline directly to its
       // position so the hands respond as soon as scroll direction changes.
       const handsTl = gsap.timeline({
@@ -221,6 +198,9 @@ export function ConvergenceSection() {
           end: 'top 20%',
           scrub: true,
           invalidateOnRefresh: true,
+          onRefreshInit: () => {
+            scene = measureScene()
+          },
         },
       })
       // The hands travel across the full timeline. A scroll back into the
@@ -229,32 +209,22 @@ export function ConvergenceSection() {
         .fromTo(
           left,
           {
-            x: () => measureClosedOffsets().leftClosedX - ENTRANCE_OFFSET_FRACTION * handsBox!.getBoundingClientRect().width,
-            y: () => measureClosedOffsets().leftLevelY,
+            x: () => scene.leftClosedX - scene.entranceOffset,
+            y: () => scene.leftLevelY,
           },
-          { x: () => measureClosedOffsets().leftClosedX, y: () => measureClosedOffsets().leftLevelY, opacity: 1, ease: 'none', duration: 1 },
+          { x: () => scene.leftClosedX, y: () => scene.leftLevelY, opacity: 1, ease: 'none', duration: 1 },
           0,
         )
         .fromTo(
           right,
           {
-            x: () => measureClosedOffsets().rightClosedX + ENTRANCE_OFFSET_FRACTION * handsBox!.getBoundingClientRect().width,
-            y: () => measureClosedOffsets().rightLevelY,
+            x: () => scene.rightClosedX + scene.entranceOffset,
+            y: () => scene.rightLevelY,
           },
-          { x: () => measureClosedOffsets().rightClosedX, y: () => measureClosedOffsets().rightLevelY, opacity: 1, ease: 'none', duration: 1 },
+          { x: () => scene.rightClosedX, y: () => scene.rightLevelY, opacity: 1, ease: 'none', duration: 1 },
           0,
         )
-        // Positions the spark/burst glow exactly at the midpoint of the two
-        // closed fingertips — a `.set` (not animated) so it just needs to
-        // land in the right place once per invalidate, same as the hands.
-        .set(
-          [spark, burst],
-          {
-            left: () => `${measureClosedOffsets().touchXPercent}%`,
-            top: () => `${measureClosedOffsets().touchYPercent}%`,
-          },
-          0,
-        )
+        .set([spark, burst], { left: () => scene.touchX, top: () => scene.touchY }, 0)
         .to(spark, { opacity: 1, scale: 1, ease: 'none', duration: 0.08 }, 0.92)
         .to(burst, { opacity: 1, scale: 1, ease: 'none', duration: 0.05 }, 0.91)
         .to(burst, { opacity: 0, ease: 'none', duration: 0.04 }, 0.96)
@@ -274,7 +244,7 @@ export function ConvergenceSection() {
     }, handsBox)
 
     return () => ctx.revert()
-  }, [])
+  }, [skillsRef])
 
   return (
     <section data-theme="dark" className="relative overflow-hidden py-28">
@@ -307,7 +277,7 @@ export function ConvergenceSection() {
           the same color. Every layer here now shares one literal color,
           so there's no boundary left to seam at all. */}
       <div ref={handsBoxRef} className="relative isolate mt-14 h-[85vh] min-h-120 w-full overflow-hidden bg-bg">
-        {/* applyImageSizing sets both image heights. The vertical offsets
+        {/* The scene measurement sets both image heights. The vertical offsets
             align the fingertips within those equally tall frames. */}
         {/* The image's own top edge — where it starts against the box's
             plain background — stayed visible as a faint hard line even
@@ -351,7 +321,7 @@ export function ConvergenceSection() {
         />
         {/* left/top here are just a pre-JS fallback (useLayoutEffect
             overwrites them before paint) — the real position is computed
-            from the measured fingertip midpoint, see measureClosedOffsets
+            from the measured fingertip midpoint, see measureScene
             in the effect above. A flat guess here previously sat visibly
             off the actual touch point once the hands closed the real
             gap instead of stopping ~300px short of it. */}

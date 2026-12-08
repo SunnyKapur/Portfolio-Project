@@ -12,29 +12,34 @@ export function useScrollDirection(hideThreshold = 120) {
 
   useEffect(() => {
     let lastY = window.scrollY
-    let ticking = false
+    let lastState: ScrollState | undefined
+    let frame: number | undefined
 
     const update = () => {
+      frame = undefined
       const currentY = window.scrollY
-      const goingDown = currentY > lastY
-
-      setState({
+      const next = {
         scrolled: currentY > 10,
-        hidden: goingDown && currentY > hideThreshold,
-      })
-
+        hidden: currentY > lastY && currentY > hideThreshold,
+      }
       lastY = currentY
-      ticking = false
+
+      if (next.scrolled !== lastState?.scrolled || next.hidden !== lastState?.hidden) {
+        lastState = next
+        setState(next)
+      }
     }
 
     const onScroll = () => {
-      if (ticking) return
-      ticking = true
-      requestAnimationFrame(update)
+      frame ??= requestAnimationFrame(update)
     }
 
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame !== undefined) cancelAnimationFrame(frame)
+    }
   }, [hideThreshold])
 
   return state
