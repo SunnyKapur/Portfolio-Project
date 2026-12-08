@@ -1,6 +1,6 @@
 # Portfolio
 
-Sunny Kumar’s full-stack developer portfolio. It showcases selected web projects, experience with MERN and Flutter, and technical skills. Visitors can download a résumé or send a message through the contact form.
+Sunny Kapur’s full-stack developer portfolio. It showcases selected web projects, experience with MERN and Flutter, and technical skills. Visitors can download a résumé or send a message through the contact form.
 
 Production URLs are pending in this repository. The planned deployment uses Vercel for the client, Render for the API, MongoDB Atlas for submissions, and Resend for email notifications.
 

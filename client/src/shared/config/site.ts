@@ -1,5 +1,5 @@
 export const siteConfig = {
-  name: 'Sunny Kumar',
+  name: 'Sunny Kapur',
   role: 'Full-Stack Developer (MERN)',
   tagline: 'I build and ship production-grade MERN stack web apps — from API design to cloud deployment.',
   email: 'kumarsunnykumar678@gmail.com',
