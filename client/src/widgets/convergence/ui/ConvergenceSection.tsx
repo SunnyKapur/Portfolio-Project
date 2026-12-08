@@ -212,43 +212,19 @@ export function ConvergenceSection() {
     gsap.set(fill, { scaleX: 0 })
 
     const ctx = gsap.context(() => {
-      // Not pinned — the hands slide in and meet as the section scrolls
-      // through the viewport normally, same as the reference: the heading
-      // above scrolls away on its own (it's just a normal sibling in
-      // document flow, nothing special needed for that), while the hands
-      // travel from off-frame at the box's own edges to their touch point,
-      // scrubbed against that same natural scroll. `start`/`end` are
-      // viewport-percentage based (not the old pinned version's fixed
-      // '+=1000' px) so the reveal always spans a sensible portion of the
-      // scroll regardless of how tall the box itself ends up being.
-      // `invalidateOnRefresh` re-runs the function-based x/y values below on
-      // every ScrollTrigger refresh (window resize included), so the
-      // measured close offsets stay correct instead of freezing in
-      // whatever they were on first paint.
+      // Lenis already smooths the scroll. Tie the timeline directly to its
+      // position so the hands respond as soon as scroll direction changes.
       const handsTl = gsap.timeline({
         scrollTrigger: {
           trigger: handsBox,
           start: 'top 85%',
           end: 'top 20%',
-          scrub: 1,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       })
-      // Explicit durations so the position offsets below (0.4, 0.75, 0.9)
-      // are honest fractions of the timeline's total length — GSAP tween
-      // durations default to 0.5s each, which would otherwise make the
-      // total add up to something other than 1 and throw the offsets off.
-      // The `x`/`y` targets are functions (real measured pixel offsets from
-      // measureClosedOffsets, re-evaluated on every refresh via
-      // invalidateOnRefresh above), not a tuned percentage — a flat
-      // percentage of each image's own width doesn't work here at all: see
-      // applyImageSizing above for why the images are sized off a *cap on
-      // rendered width*, not a flat percentage of the box. Equal rendered
-      // height does NOT mean equal fingertip height, though — the `y` values are a
-      // separate, constant leveling correction (same value for the "from"
-      // and "to" of each fromTo — it isn't part of the entrance motion, just
-      // always-on) because the two source photos frame the pointing finger
-      // at different heights within their own frame.
+      // The hands travel across the full timeline. A scroll back into the
+      // active range immediately separates them, even from the closed pose.
       handsTl
         .fromTo(
           left,
@@ -256,7 +232,7 @@ export function ConvergenceSection() {
             x: () => measureClosedOffsets().leftClosedX - ENTRANCE_OFFSET_FRACTION * handsBox!.getBoundingClientRect().width,
             y: () => measureClosedOffsets().leftLevelY,
           },
-          { x: () => measureClosedOffsets().leftClosedX, y: () => measureClosedOffsets().leftLevelY, opacity: 1, ease: 'none', duration: 0.5 },
+          { x: () => measureClosedOffsets().leftClosedX, y: () => measureClosedOffsets().leftLevelY, opacity: 1, ease: 'none', duration: 1 },
           0,
         )
         .fromTo(
@@ -265,7 +241,7 @@ export function ConvergenceSection() {
             x: () => measureClosedOffsets().rightClosedX + ENTRANCE_OFFSET_FRACTION * handsBox!.getBoundingClientRect().width,
             y: () => measureClosedOffsets().rightLevelY,
           },
-          { x: () => measureClosedOffsets().rightClosedX, y: () => measureClosedOffsets().rightLevelY, opacity: 1, ease: 'none', duration: 0.5 },
+          { x: () => measureClosedOffsets().rightClosedX, y: () => measureClosedOffsets().rightLevelY, opacity: 1, ease: 'none', duration: 1 },
           0,
         )
         // Positions the spark/burst glow exactly at the midpoint of the two
@@ -279,11 +255,9 @@ export function ConvergenceSection() {
           },
           0,
         )
-        .to(spark, { opacity: 1, scale: 1, ease: 'none', duration: 0.3 }, 0.4)
-        // The burst is a light spreading outward right at the close
-        // moment, on top of the steady spark glow — not just a fade-in.
-        .to(burst, { opacity: 1, scale: 1, ease: 'none', duration: 0.15 }, 0.75)
-        .to(burst, { opacity: 0, ease: 'none', duration: 0.1 }, 0.9)
+        .to(spark, { opacity: 1, scale: 1, ease: 'none', duration: 0.08 }, 0.92)
+        .to(burst, { opacity: 1, scale: 1, ease: 'none', duration: 0.05 }, 0.91)
+        .to(burst, { opacity: 0, ease: 'none', duration: 0.04 }, 0.96)
 
       // The skill-connector fill has its own trigger — it fills as that
       // row scrolls into view, independent of the hands above it.
@@ -430,13 +404,13 @@ export function ConvergenceSection() {
         </div>
 
         <div ref={skillsRef} className="relative mx-auto mt-24 max-w-4xl">
-          <div aria-hidden className="absolute left-0 right-0 top-8 -z-10 h-px overflow-hidden rounded-full bg-border sm:top-9">
+          <div aria-hidden className="absolute inset-x-[12.5%] top-6 -z-10 h-px overflow-hidden rounded-full bg-border sm:top-9">
             <div ref={fillRef} className="h-full w-full origin-left bg-accent-deep" />
           </div>
-          <div className="flex items-start justify-between gap-4">
+          <div className="grid grid-cols-4 items-start gap-2 sm:gap-4">
             {CONNECTED_SKILLS.map((skill) => (
-              <div key={skill.label} data-reveal className="flex max-w-40 flex-col items-center gap-4 text-center">
-                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-accent-deep text-white shadow-[0_0_28px_-6px_var(--color-accent)] sm:h-18 sm:w-18">
+              <div key={skill.label} data-reveal className="flex min-w-0 flex-col items-center gap-3 text-center sm:gap-4">
+                <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-accent-deep text-white shadow-[0_0_28px_-6px_var(--color-accent)] sm:size-18 sm:rounded-2xl">
                   {/* A soft top-left highlight so the badge reads as a
                       glossy, lit surface instead of a flat color swatch. */}
                   <span
@@ -447,8 +421,8 @@ export function ConvergenceSection() {
                   <span className="relative">{skill.icon}</span>
                 </span>
                 <div>
-                  <span className="text-sm font-semibold text-text">{skill.label}</span>
-                  <p className="mt-1.5 hidden text-xs leading-relaxed text-text-muted sm:block">{skill.description}</p>
+                  <span className="text-xs font-semibold text-text sm:text-sm">{skill.label}</span>
+                  <p className="mx-auto mt-1.5 hidden max-w-40 text-xs leading-relaxed text-text-muted sm:block">{skill.description}</p>
                 </div>
               </div>
             ))}
