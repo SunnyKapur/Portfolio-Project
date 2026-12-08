@@ -12,8 +12,7 @@ gsap.registerPlugin(ScrollTrigger)
 // scroll. Compositing against the section's own background is handled by
 // color-matching (see the pre-processing note below), not blend modes.
 // The `<img>`s below DO carry `mix-blend-mode: lighten`, needed for a real
-// reason: once the fingertips are close enough to touch, the two
-// rectangular image boxes overlap by more than just background, and
+// reason: when the fingertips come close, the two rectangular image boxes overlap, and
 // without lighten the later one in the DOM (the robot hand) is a fully
 // opaque bitmap that paints straight over the last stretch of the human
 // hand's fingertip instead of letting it show through. But a blend mode
@@ -31,52 +30,19 @@ gsap.registerPlugin(ScrollTrigger)
 const HUMAN_HAND_IMAGE = '/images/hand-human.jpg'
 const ROBOT_HAND_IMAGE = '/images/hand-robot.jpg'
 
-// Where each fingertip actually sits, as a fraction of the source JPEG's own
-// natural width/height — measured once by pixel-scanning the real files
-// (first non-background pixel per row in the fingertip band), not
-// eyeballed. A fraction survives any render size, unlike a fixed pixel
-// offset. The two source photos don't frame the pointing finger at the same
-// height (the human tip sits noticeably lower in its frame than the robot
-// tip sits in its own) — invisible while the hands were ~300px apart, but
-// once the horizontal gap is closed correctly the two tips visibly meet at
-// an angle instead of level unless that's also corrected, hence the Y
-// fractions alongside X.
-const HUMAN_TIP_FRACTION = 0.876
-const HUMAN_TIP_Y_FRACTION = 0.595
-const ROBOT_TIP_FRACTION = 0.151
-const ROBOT_TIP_Y_FRACTION = 0.512
-// Extra deliberate upward shift for the robot hand only, as a fraction of
-// its own rendered height — see the comment at its one use in
-// measureClosedOffsets for why (reduces the robot hand's bulk crowding
-// into the human hand's lower fingers once both are sized this large).
-const ROBOT_MANUAL_UP_FRACTION = 0.04
+// The leading edges of the extended index fingers, measured in the source
+// JPEGs. Fractions keep these anchors correct at every rendered size.
+const HUMAN_TIP_X_FRACTION = 1885 / 1920
+const HUMAN_TIP_Y_FRACTION = 172 / 1263
+const ROBOT_TIP_X_FRACTION = 20 / 1920
+const ROBOT_TIP_Y_FRACTION = 184 / 1286
 // The two source JPEGs' real intrinsic aspect ratios (from their width/
 // height attributes below) — needed to size the rendered images by a
 // *width* cap, not just a height guess. Human's is the wider of the two.
 const HUMAN_ASPECT = 1920 / 1263
-// A deliberate small GAP (not overlap) between the two tips at the
-// "closed" point — the classic reference look is fingers that almost
-// touch with the light glowing in the space between them, not two shapes
-// merged into one blob. An earlier version used a few px of *overlap*
-// here, which combined with `mix-blend-mode: lighten` on both images (see
-// the top-of-file comment) made the two fingertips visibly fuse into a
-// single glassy shape with nowhere for the spark to actually sit.
-const TIP_GAP_PX = 10
-// Each image is sized to whichever is smaller: this fraction of the box's
-// *width*, or MAX_IMAGE_HEIGHT_FRACTION of the box's height (computed in
-// applyImageSizing, below) — not a flat height percentage. A flat height
-// percentage looks fine until it doesn't: each image is anchored flush to
-// the box's own outer edge (left-0/right-0), so once its rendered width
-// passes roughly half the box's width, the two images already overlap
-// before the touch animation even starts, the "close the gap" math goes
-// negative, and both hands end up shoved off the box's edges and clipped
-// by `overflow-hidden` — asymmetrically, since the two source photos
-// aren't framed identically, which is exactly what reads as "not
-// parallel." Confirmed by measuring the live DOM at 88% height: the human
-// image's left edge sat at x=-153 (153px clipped off images the box) and
-// the robot's right edge at x=1593 against a 1440px-wide box. The math
-// (see measureClosedOffsets) breaks down entirely past ~0.58 — this stays
-// a bit under that ceiling for margin.
+// Leaves a little room on either side of the spark's 12px white core.
+const TIP_GAP_PX = 16
+// Cap the rendered hand size in both wide and narrow viewports.
 const MAX_IMAGE_WIDTH_FRACTION = 0.56
 const MAX_IMAGE_HEIGHT_FRACTION = 0.92
 // How far each hand starts beyond its own resting (x:0, flush-with-the-
@@ -170,14 +136,8 @@ export function ConvergenceSection() {
     const skillsRow = skillsRef.current
     if (!handsBox || !left || !right || !spark || !burst || !fill || !skillsRow) return
 
-    // Sizes both images by whichever is smaller: a target fraction of the
-    // box's width, or a target fraction of the box's height — see
-    // MAX_IMAGE_WIDTH_FRACTION above for why width has to be capped
-    // explicitly instead of trusting a flat height percentage. Uses
-    // HUMAN_ASPECT (the wider of the two source photos) for the
-    // width-cap math so the same resulting height is safe for both
-    // images, keeping them the same rendered height (see the img comment
-    // below for why that still matters even with per-tip Y-leveling).
+    // Use the wider image's aspect ratio to give both images the same
+    // height while respecting the width and height limits of the scene.
     function applyImageSizing() {
       const boxRect = handsBox!.getBoundingClientRect()
       const heightFromWidthCap = (MAX_IMAGE_WIDTH_FRACTION * boxRect.width) / HUMAN_ASPECT
@@ -205,8 +165,8 @@ export function ConvergenceSection() {
       const boxRect = handsBox!.getBoundingClientRect()
       const leftRect = left!.getBoundingClientRect()
       const rightRect = right!.getBoundingClientRect()
-      const leftTip = HUMAN_TIP_FRACTION * leftRect.width
-      const rightTip = boxRect.width - rightRect.width + ROBOT_TIP_FRACTION * rightRect.width
+      const leftTip = HUMAN_TIP_X_FRACTION * leftRect.width
+      const rightTip = boxRect.width - rightRect.width + ROBOT_TIP_X_FRACTION * rightRect.width
       const gap = rightTip - leftTip
       const closeEach = gap / 2 - TIP_GAP_PX / 2
 
@@ -220,35 +180,15 @@ export function ConvergenceSection() {
       const rightTipY = boxRect.height - rightRect.height + ROBOT_TIP_Y_FRACTION * rightRect.height
       const levelEach = (leftTipY - rightTipY) / 2
 
-      // A deliberate extra nudge on top of the tip-level math: with both
-      // hands sized this large, the robot hand's bulkier palm/knuckle mass
-      // (its fingertip sits closer to the middle of its own frame than the
-      // human tip sits in its frame, so there's more robot-hand content
-      // above the tip) visually crowded into the human hand's lower
-      // fingers. Shifting the robot hand up trades a few px of perfect
-      // tip-height precision for a cleaner-reading composition — the
-      // touch point (below) is computed from where the tips actually end
-      // up, not the pre-nudge ideal, so the spark still sits exactly
-      // between them.
-      const robotManualUpPx = ROBOT_MANUAL_UP_FRACTION * rightRect.height
-      const finalLeftLevelY = -levelEach
-      const finalRightLevelY = levelEach - robotManualUpPx
-
-      // Where the spark/burst glow should actually sit: the midpoint of
-      // where the two tips actually land once closed (using the real,
-      // nudge-inclusive final Y offsets above, not the idealized level
-      // ones) — expressed as a % of the box so it stays correct as the box
-      // itself resizes, instead of the flat `50%`/`55%` guess this
-      // replaced (visibly off-center once the hands actually reach all the
-      // way in instead of stopping ~300px short).
+      // Both tips move equally toward their midpoint, so it also anchors the spark.
       const touchXPercent = ((leftTip + rightTip) / 2 / boxRect.width) * 100
-      const touchYPercent = ((leftTipY + finalLeftLevelY + (rightTipY + finalRightLevelY)) / 2 / boxRect.height) * 100
+      const touchYPercent = ((leftTipY + rightTipY) / 2 / boxRect.height) * 100
 
       return {
         leftClosedX: closeEach,
         rightClosedX: -closeEach,
-        leftLevelY: finalLeftLevelY,
-        rightLevelY: finalRightLevelY,
+        leftLevelY: -levelEach,
+        rightLevelY: levelEach,
         touchXPercent,
         touchYPercent,
       }
@@ -393,29 +333,8 @@ export function ConvergenceSection() {
           the same color. Every layer here now shares one literal color,
           so there's no boundary left to seam at all. */}
       <div ref={handsBoxRef} className="relative isolate mt-14 h-[85vh] min-h-120 w-full overflow-hidden bg-bg">
-        {/* No `h-*` sizing class here on purpose — `applyImageSizing` in the
-            effect above sets an explicit `height` in px on both images,
-            capped by whichever of MAX_IMAGE_WIDTH_FRACTION/
-            MAX_IMAGE_HEIGHT_FRACTION binds first. A flat height percentage
-            (e.g. `h-[88%]`, an earlier version) looks fine right up until
-            it doesn't: each image is anchored flush to the box's own outer
-            edge, so once its rendered *width* passes roughly half the
-            box's width the two images already overlap before the touch
-            animation even starts, and the "close the gap" math in
-            measureClosedOffsets goes negative — both hands get shoved
-            past the box's edges and clipped by `overflow-hidden`,
-            asymmetrically, since the two source photos aren't framed
-            identically. That's what "not parallel" turned out to be,
-            confirmed by measuring the live DOM at 88% height: the human
-            image's left edge sat at x=-153 against a 1440px-wide box.
-            Both images still get the SAME rendered height (both capped by
-            HUMAN_ASPECT, the wider of the two source photos, so the same
-            height is safe for both) — that keeps their frames' top edges
-            level, though NOT the fingertips themselves; that's the
-            separate leftLevelY/rightLevelY correction below, needed
-            because the two source photos frame the pointing finger at a
-            different height within their own frame regardless of how
-            the frames themselves are sized. */}
+        {/* applyImageSizing sets both image heights. The vertical offsets
+            align the fingertips within those equally tall frames. */}
         {/* The image's own top edge — where it starts against the box's
             plain background — stayed visible as a faint hard line even
             once both were the exact same nominal color; a decoded JPEG's
