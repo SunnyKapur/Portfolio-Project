@@ -115,6 +115,8 @@ By default the client runs at `http://localhost:5173` and the API runs at `http:
 | Database | Render logs confirmed that Express connected to MongoDB Atlas before accepting requests. Contact messages are stored in `portfolio.contactmessages`. |
 | Email | Resend verified `sunnykapur.online` for sending in Tokyo. Vercel DNS hosts the DKIM TXT record at `resend._domainkey` and the sending CNAME records at `rsend` and `send`. The configured sender is `contact@sunnykapur.online`. |
 
+Vercel serves `index.html` for direct visits and refreshes on `/projects`, `/projects/:id`, `/about`, and `/contact`. When adding a page, update both the [React router](client/src/app/router/index.tsx) and the [Vercel rewrites](client/vercel.json). Keep the API rewrite first.
+
 ### Render settings
 
 | Setting | Value |
@@ -136,7 +138,6 @@ The health check only confirms that Express can respond. To test the full contac
 - [ ] Rotate the MongoDB database password and Resend API key. Update Render and local server settings, then verify connectivity.
 - [ ] Review the six dependency vulnerabilities reported during the Render build (one moderate, two high, three critical). Run `npm audit` in `server` and test fixes before redeploying.
 - [ ] Complete the live contact test above and confirm both storage and email delivery.
-- [ ] Open and refresh `/contact` and a project detail URL directly. If either returns a 404, add a fallback for client-side routes that preserves API and static asset requests.
 - [ ] Set `og:url` and absolute `og:image` and `twitter:image` URLs in [`client/index.html`](client/index.html). Check the social preview, sitemap, and Google Search Console indexing.
 
 ### Content and follow-up

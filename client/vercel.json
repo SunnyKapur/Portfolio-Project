@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://sunnykapur-backend.onrender.com/api/:path*"
-    }
+    },
+    { "source": "/projects", "destination": "/index.html" },
+    { "source": "/projects/:id", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" }
   ]
 }
