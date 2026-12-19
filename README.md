@@ -2,7 +2,9 @@
 
 Sunny Kapur’s full-stack developer portfolio. It showcases selected web projects, experience with MERN and Flutter, and technical skills. Visitors can download a résumé or send a message through the contact form.
 
-The target production domain is `sunnykapur.online`, registered through BigRock. The local backend is connected to MongoDB Atlas. The planned public deployment uses Vercel for the client, Render for the API, and Resend for email notifications.
+**Live:** [www.sunnykapur.online](https://www.sunnykapur.online/) · [API health check](https://www.sunnykapur.online/api/health)
+
+The frontend and API are live. The homepage, HTTPS redirect, and API connection were verified on 19 December 2026. A live contact submission still needs to be checked in both MongoDB Atlas and the recipient’s inbox.
 
 ## What’s implemented
 
@@ -101,25 +103,39 @@ By default the client runs at `http://localhost:5173` and the API runs at `http:
 - `POST /api/contact` accepts `name`, `email`, and `message`. The server validates the payload and applies a limit of five submissions per IP in ten minutes.
 - A valid submission is saved to MongoDB before Resend sends the notification. If Resend reports a delivery error, the API returns `502` and the saved message remains in MongoDB.
 
-## Deployment
+## Production deployment
 
-1. **Verify the BigRock domain.** Confirm the registrant email is verified and the domain is active before connecting it to Vercel.
-2. **Prepare Resend and Atlas access for production.** Verify the sending domain in Resend and create an API key. When the Render service is created, add its outbound IP ranges to the Atlas IP Access List.
-3. **Deploy the API on Render.** Set the root directory to `server`, the build command to `npm ci --include=dev && npm run build`, and the start command to `npm run start`. Configure `NODE_ENV=production`, `CLIENT_ORIGIN=https://sunnykapur.online`, `MONGODB_URI`, `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL` in Render. The server reads the platform’s `PORT` value. Check `/api/health` on the Render URL.
-4. **Deploy the client on Vercel.** Replace the Render placeholder in [`client/vercel.json`](client/vercel.json), then deploy with `client` as the root directory. Add `sunnykapur.online` to the Vercel project and copy the DNS records it provides into BigRock. The frontend forwards `/api/...` requests to Render.
-5. **Verify production routing and contact delivery.** Open a project detail URL directly and refresh it. If Vercel returns a 404, configure the SPA fallback while preserving the API rewrite and static files. Check `/api/health` through the frontend domain, then submit a test contact message and confirm both the MongoDB record and the Resend email.
-6. **Finalize share previews.** Add the production URL to `og:url` and use absolute URLs for `og:image` and `twitter:image` in [`client/index.html`](client/index.html).
+| Component | Configuration and verification |
+| --- | --- |
+| Domain and HTTPS | BigRock manages registration. Vercel DNS is active through `ns1.vercel-dns.com` and `ns2.vercel-dns.com`. [sunnykapur.online](https://sunnykapur.online/) redirects to the HTTPS `www` homepage, which returned HTTP 200. |
+| Frontend | Vercel builds the Vite app from `client` on `main` and serves `dist`. [`client/vercel.json`](client/vercel.json) forwards `/api/:path*` to the Render backend. |
+| Backend | Render runs the Node.js web service in Singapore. Both the [direct API](https://sunnykapur-backend.onrender.com/api/health) and the [Vercel proxy](https://www.sunnykapur.online/api/health) returned HTTP 200 with `{"status":"ok"}`. |
+| Database | Render logs confirmed that Express connected to MongoDB Atlas before accepting requests. Contact messages are stored in `portfolio.contactmessages`. |
+| Email | Resend verified `sunnykapur.online` for sending in Tokyo. Vercel DNS hosts the DKIM TXT record at `resend._domainkey` and the sending CNAME records at `rsend` and `send`. The configured sender is `contact@sunnykapur.online`. |
 
-Keep database credentials and the Resend key in server environment variables.
+### Render settings
+
+| Setting | Value |
+| --- | --- |
+| Branch and root directory | `main` and `server` |
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm run start` |
+| Health check path | `/api/health` |
+| Environment | `NODE_ENV=production` and `CLIENT_ORIGIN=https://www.sunnykapur.online` |
+
+Set `MONGODB_URI`, `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL` in Render’s environment settings. Render supplies `PORT`. Keep credentials out of Git, client code, and screenshots.
+
+The health check only confirms that Express can respond. To test the full contact flow, submit a uniquely identifiable message on the [contact page](https://www.sunnykapur.online/contact). Check for a matching document in Atlas, a delivery event in Resend, and the notification in the recipient’s inbox. If the request returns `502`, check Atlas before retrying to avoid duplicate messages.
 
 ## Pending work
 
-### Before launch
+### Production follow-up
 
-- [ ] Confirm the BigRock domain resolves publicly and connect it to Vercel.
-- [ ] Verify the Resend sender and deploy the API and client. Configure the production API rewrite and verify direct links and refreshes.
-- [ ] Test the live contact form end to end and confirm both persistence and email delivery.
-- [ ] Set the production social preview URLs after the public domain is confirmed.
+- [ ] Rotate the MongoDB database password and Resend API key. Update Render and local server settings, then verify connectivity.
+- [ ] Review the six dependency vulnerabilities reported during the Render build (one moderate, two high, three critical). Run `npm audit` in `server` and test fixes before redeploying.
+- [ ] Complete the live contact test above and confirm both storage and email delivery.
+- [ ] Open and refresh `/contact` and a project detail URL directly. If either returns a 404, add a fallback for client-side routes that preserves API and static asset requests.
+- [ ] Set `og:url` and absolute `og:image` and `twitter:image` URLs in [`client/index.html`](client/index.html). Check the social preview, sitemap, and Google Search Console indexing.
 
 ### Content and follow-up
 
