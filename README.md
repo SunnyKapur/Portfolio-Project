@@ -19,7 +19,8 @@ The frontend and API are live. On 19 December 2026, the homepage, HTTPS redirect
 
 - The Home header, project cards, About layout, and contact form adapt to desktop and mobile. Project card descriptions, tags, and actions remain visible without hover.
 - On Home, scrolling down brings the human and robotic fingertips together with a 16 px gap. Scrolling back through the same section separates them. Reduced motion shows the static composition.
-- Home opens directly on the hero, with the name and primary links visible during a short entrance animation. The site uses a light base palette with dark styling scoped to individual sections.
+- First visits to Home open directly on the hero. The site uses a light base palette with dark styling scoped to individual sections.
+- Refreshing any page plays a 1.4-second [reload animation](client/src/widgets/preloader/ui/ReloadIntro.tsx). Sunny Kapur’s name appears over a starfield as the counter advances from `000` to `100` with the progress bar. Both follow the same animation timeline. First visits, in-app navigation and reduced-motion sessions skip the animation.
 - Home and About show **2+ years of experience**. The downloadable résumé uses the name **Sunny Kapur** and the same experience figure.
 - The Sunny Kapur monogram appears in the header, footer, browser tab and Apple touch icon.
 - About groups skills into nine categories. The frontend, backend and testing cards link to GramSabha, the live cricket platform and HariShanti as examples of how those skills were used.
@@ -123,6 +124,8 @@ By default the client runs at `http://localhost:5173` and the API runs at `http:
 
 Vercel serves `index.html` for direct visits and refreshes on `/projects`, `/projects/:id`, `/about`, and `/contact`. When adding a page, update both the [React router](client/src/app/router/index.tsx) and the [Vercel rewrites](client/vercel.json). Keep the API rewrite first.
 
+On 20 December 2026, Home and About served the frontend build from `824bef2`. The résumé download returned HTTP 200 with a PDF, and the proxied health check returned `{"status":"ok"}`. A local GSAP test confirmed that the counter matched the bar at 0%, 50% and 100%.
+
 ### Render settings
 
 | Setting | Value |
@@ -141,6 +144,7 @@ The health check only confirms that Express can respond. To test the full contac
 
 ### Production follow-up
 
+- [ ] Visually check the reload animation on Home and About at mobile and desktop widths. Confirm that it plays once per refresh and that enabling reduced motion skips it.
 - [ ] Rotate the MongoDB database password and Resend API key. Update Render and local server settings, then verify connectivity.
 - [ ] Review the six dependency vulnerabilities reported during the Render build (one moderate, two high, three critical). Run `npm audit` in `server` and test fixes before redeploying.
 - [ ] Match the delivered test email to its saved document in `portfolio.contactmessages` using Atlas or Compass.
