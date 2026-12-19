@@ -48,7 +48,8 @@ export function Footer() {
       </Container>
 
       <Container className="flex flex-col items-center justify-between gap-4 border-t border-border py-6 text-sm text-text-muted sm:flex-row">
-        <span>
+        <span className="inline-flex items-center gap-2">
+          <img src="/favicon.svg?v=2" alt="" width={24} height={24} />
           © {new Date().getFullYear()} {siteConfig.name}
         </span>
         <div className="flex items-center gap-6">
