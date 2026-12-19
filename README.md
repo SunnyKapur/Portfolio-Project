@@ -2,9 +2,9 @@
 
 Sunny Kapur’s full-stack developer portfolio. It showcases selected web projects, experience with MERN and Flutter, and technical skills. Visitors can download a résumé or send a message through the contact form.
 
-**Live:** [www.sunnykapur.online](https://www.sunnykapur.online/) · [API health check](https://www.sunnykapur.online/api/health)
+[Live portfolio](https://www.sunnykapur.online/) · [About and skills](https://www.sunnykapur.online/about) · [Download résumé](https://www.sunnykapur.online/resume.pdf) · [API health check](https://www.sunnykapur.online/api/health)
 
-The frontend and API are live. The homepage, HTTPS redirect, and API connection were verified on 19 December 2026. A live contact submission still needs to be checked in both MongoDB Atlas and the recipient’s inbox.
+The frontend and API are live. On 19 December 2026, the homepage, HTTPS redirect, direct page loads and API health check passed. A test message sent through the live contact form reached the recipient’s Gmail inbox. The matching Atlas document still needs a manual check.
 
 ## What’s implemented
 
@@ -13,7 +13,7 @@ The frontend and API are live. The homepage, HTTPS redirect, and API connection 
 | `/` | Animated hero, skills marquee, featured projects, scroll-driven hand animation, work process, and About teaser |
 | `/projects` | Horizontal showcase on taller desktop viewports and a readable card grid on smaller screens or with reduced motion enabled |
 | `/projects/:id` | Project image, description, technology tags, and external links where available |
-| `/about` | Profile, experience timeline, skills with project examples, education, and résumé download |
+| `/about` | Profile, experience timeline, skills with project examples, and résumé download |
 | `/contact` | Contact details and form with sending, validation, error, and success feedback |
 | Unmatched paths | A 404 page with a link back to Home |
 
@@ -21,6 +21,10 @@ The frontend and API are live. The homepage, HTTPS redirect, and API connection 
 - On Home, scrolling down brings the human and robotic fingertips together with a 16 px gap. Scrolling back through the same section separates them. Reduced motion shows the static composition.
 - Home opens directly on the hero, with the name and primary links visible during a short entrance animation. The site uses a light base palette with dark styling scoped to individual sections.
 - Home and About show **2+ years of experience**. The downloadable résumé uses the name **Sunny Kapur** and the same experience figure.
+- The Sunny Kapur monogram appears in the header, footer, browser tab and Apple touch icon.
+- About groups skills into nine categories. The frontend, backend and testing cards link to GramSabha, the live cricket platform and HariShanti as examples of how those skills were used.
+- Next.js, GSAP and Framer Motion appear in the Home marquee, About skills and résumé. The portfolio itself runs on React and Vite.
+- Education appears only in the résumé. The PDF header has independent GitHub, Portfolio and LinkedIn links. Portfolio opens the canonical HTTPS site.
 - Sher Tax remains in the project collection without a live link. The résumé also omits the Cricket project link that incorrectly pointed to Sher Tax.
 
 ## Repository structure
@@ -48,6 +52,8 @@ portfolio/
 The client uses React 19, TypeScript, Vite, React Router, Tailwind CSS v4, and GSAP. Redux Toolkit tracks contact submission state. The API uses Express, TypeScript, Zod, Mongoose, and Resend.
 
 To edit portfolio content, start with [projects](client/src/entities/project/api/projects.data.ts), [skills](client/src/entities/skill/api/skills.data.ts), [experience](client/src/entities/experience/api/experience.data.ts), or [profile and navigation settings](client/src/shared/config/site.ts). The [résumé PDF](client/public/resume.pdf) is served from the client’s public directory.
+
+The [Home marquee](client/src/pages/home/HomeSections.tsx) uses a selection of names from the skills catalog. The [About grid](client/src/widgets/skills-grid/ui/SkillsGrid.tsx) shows the full catalog. When changing skills, check both views and the separately maintained PDF.
 
 ### Client performance
 
@@ -137,7 +143,7 @@ The health check only confirms that Express can respond. To test the full contac
 
 - [ ] Rotate the MongoDB database password and Resend API key. Update Render and local server settings, then verify connectivity.
 - [ ] Review the six dependency vulnerabilities reported during the Render build (one moderate, two high, three critical). Run `npm audit` in `server` and test fixes before redeploying.
-- [ ] Complete the live contact test above and confirm both storage and email delivery.
+- [ ] Match the delivered test email to its saved document in `portfolio.contactmessages` using Atlas or Compass.
 - [ ] Set `og:url` and absolute `og:image` and `twitter:image` URLs in [`client/index.html`](client/index.html). Check the social preview, sitemap, and Google Search Console indexing.
 
 ### Content and follow-up
