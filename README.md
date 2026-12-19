@@ -13,7 +13,7 @@ The frontend and API are live. The homepage, HTTPS redirect, and API connection 
 | `/` | Animated hero, skills marquee, featured projects, scroll-driven hand animation, work process, and About teaser |
 | `/projects` | Horizontal showcase on taller desktop viewports and a readable card grid on smaller screens or with reduced motion enabled |
 | `/projects/:id` | Project image, description, technology tags, and external links where available |
-| `/about` | Profile, experience timeline, categorized skills, and résumé download |
+| `/about` | Profile, experience timeline, skills with project examples, education, and résumé download |
 | `/contact` | Contact details and form with sending, validation, error, and success feedback |
 | Unmatched paths | A 404 page with a link back to Home |
 
@@ -142,7 +142,6 @@ The health check only confirms that Express can respond. To test the full contac
 
 ### Content and follow-up
 
-- [ ] Sync the website’s skills list with the updated résumé and add an Education section to About.
 - [ ] Review keyboard navigation and reduced motion across the mobile menu, project showcase, and contact form.
 - [ ] Optional: add approved client testimonials.
 - [ ] Optional: add an authenticated admin dashboard if editing content without a redeploy becomes useful.

@@ -4,14 +4,18 @@ import { FeaturedProjects } from '@/widgets/featured-projects/ui/FeaturedProject
 import { ConvergenceSection } from '@/widgets/convergence/ui/ConvergenceSection'
 import { ProcessSection } from '@/widgets/process/ui/ProcessSection'
 import { AboutTeaser } from '@/widgets/about-teaser/ui/AboutTeaser'
-import { skills } from '@/entities/skill/api/skills.data'
+import type { SkillName } from '@/entities/skill/api/skills.data'
 
 // Computed once at module scope (not per-render) so the array references
 // passed to Marquee stay stable — Marquee restarts its scroll position
 // whenever its `items` reference changes, so a fresh array on every render
 // would visibly reset it.
-const frontendSkills = skills.filter((skill) => skill.category === 'Frontend').map((skill) => skill.name)
-const otherSkills = skills.filter((skill) => skill.category !== 'Frontend').map((skill) => skill.name)
+const frontendSkills: SkillName[] = [
+  'React.js', 'TypeScript', 'Redux Toolkit', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'Flutter', 'Dart',
+]
+const otherSkills: SkillName[] = [
+  'Node.js', 'Express.js', 'MongoDB', 'Socket.io', 'Jest', 'Supertest', 'AWS', 'Docker', 'GitHub Actions', 'Vercel',
+]
 
 export default function HomeSections() {
   return (

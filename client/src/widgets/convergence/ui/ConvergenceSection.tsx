@@ -56,7 +56,7 @@ const ENTRANCE_OFFSET_FRACTION = 0.3
 const CONNECTED_SKILLS = [
   {
     label: 'Frontend',
-    description: 'React, TypeScript, and motion that never gets in the way.',
+    description: 'React and TypeScript interfaces with GSAP and Framer Motion.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" className="h-7 w-7">
         <rect x="2.5" y="4" width="19" height="16" rx="2.5" stroke="currentColor" strokeWidth={1.6} />

@@ -1,24 +1,22 @@
-import type { Skill } from '../lib/skill.types'
+export const skills = {
+  Frontend: [
+    'React.js', 'Redux Toolkit', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'HTML5', 'CSS3',
+    'Bootstrap', 'Responsive design', 'UI design', 'Performance optimization',
+  ],
+  Backend: [
+    'Node.js', 'Express.js', 'REST APIs', 'JWT authentication', 'Socket.io', 'WebSockets',
+    'Zod', 'API security', 'API documentation',
+  ],
+  Testing: ['Jest', 'Supertest', 'Unit testing', 'Integration testing', 'Performance testing', 'TDD', 'BDD'],
+  Languages: ['JavaScript (ES6+)', 'TypeScript', 'Dart', 'Java', 'C++'],
+  Mobile: ['Flutter', 'Dart', 'Provider', 'StreamProvider', 'Flutter BLoC', 'Protected routing'],
+  Databases: ['MongoDB', 'MongoDB Atlas', 'MySQL', 'SQLite', 'Vector databases'],
+  'Cloud & DevOps': [
+    'AWS', 'Docker', 'Kubernetes', 'GitHub Actions', 'CI/CD', 'Vercel', 'Render', 'Netlify', 'Railway', 'Hostinger',
+  ],
+  'Architecture & AI': ['Microservices', 'Design patterns', 'Scalability', 'Generative AI'],
+  Tools: ['Git', 'GitHub', 'Cloudinary', 'Postman'],
+} as const
 
-export const skills: Skill[] = [
-  { name: 'React.js', category: 'Frontend' },
-  { name: 'TypeScript', category: 'Frontend' },
-  { name: 'Redux Toolkit', category: 'Frontend' },
-  { name: 'Tailwind CSS', category: 'Frontend' },
-  { name: 'GSAP', category: 'Frontend' },
-  { name: 'Flutter', category: 'Frontend' },
-  { name: 'Node.js', category: 'Backend' },
-  { name: 'Express.js', category: 'Backend' },
-  { name: 'JWT Auth', category: 'Backend' },
-  { name: 'Socket.io', category: 'Backend' },
-  { name: 'Zod', category: 'Backend' },
-  { name: 'REST APIs', category: 'Backend' },
-  { name: 'MongoDB', category: 'Database' },
-  { name: 'MySQL', category: 'Database' },
-  { name: 'SQLite', category: 'Database' },
-  { name: 'AWS', category: 'DevOps' },
-  { name: 'Docker', category: 'DevOps' },
-  { name: 'GitHub Actions', category: 'DevOps' },
-  { name: 'Vercel', category: 'DevOps' },
-  { name: 'Jest', category: 'DevOps' },
-]
+export type SkillCategory = keyof typeof skills
+export type SkillName = (typeof skills)[SkillCategory][number]

@@ -14,7 +14,7 @@ export const projects: Project[] = [
     title: 'GramSabha News CMS',
     description:
       'A full-stack news publishing platform (React 19, Node.js, Express, MongoDB) with a protected admin CMS and public reader site, live in production for a freelance client. Backend built as layered Controller → Service → Repository across 7 API modules with JWT access/refresh auth and role-based authorization. Raised the Lighthouse score from 26 to 80 and cut LCP from 13s to 3.8s through code-splitting and optimized image delivery.',
-    tags: ['React 19', 'Node.js', 'Express', 'MongoDB', 'Redux Toolkit', 'JWT'],
+    tags: ['React 19', 'Node.js', 'Express', 'MongoDB', 'Redux Toolkit', 'JWT', 'Cloudinary', 'GitHub Actions'],
     liveUrl: 'https://gramsabhaindia.in/',
     image: 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1920&q=80',
   },
@@ -23,7 +23,7 @@ export const projects: Project[] = [
     title: 'HariShanti Institute of Medical Sciences',
     description:
       'A full-stack college admissions website with a split-subdomain architecture — frontend and a separately deployed backend API. Zod-validated forms with rate limiting, a Jest + Supertest + mongodb-memory-server test suite, and independent CI/CD for frontend and backend via GitHub Actions. Diagnosed and fixed several production-blocking issues, including an Express 5 middleware incompatibility and ISP-level DNS blocking of MongoDB SRV lookups.',
-    tags: ['React 19', 'Express 5', 'MongoDB Atlas', 'Zod', 'Jest', 'Tailwind CSS v4'],
+    tags: ['React 19', 'Express 5', 'MongoDB Atlas', 'Zod', 'Jest', 'Supertest', 'Tailwind CSS v4', 'GitHub Actions'],
     liveUrl: 'https://hsmedicalcollege.com/',
     image: 'https://images.unsplash.com/photo-1554774853-b415df9eeb92?auto=format&fit=crop&w=1920&q=80',
   },
@@ -31,7 +31,7 @@ export const projects: Project[] = [
     id: 'live-cricket-score',
     title: 'Live Cricket Score & Commentary Platform',
     description:
-      'A CricBuzz-style MERN platform built with a 3-member Agile team, broadcasting real-time score and ball-by-ball commentary over WebSockets to 200+ concurrent users at under 100ms latency. Series, match, and player/team views let users track 10+ simultaneous live matches with optimized, scalable queries.',
+      'I led core module development on a three-person team. The platform streams live scores and ball-by-ball commentary over WebSockets to 200+ concurrent users with under 100 ms of latency. Fans can follow more than 10 matches at once and browse series, player and team pages.',
     tags: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'Socket.io'],
     image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=1920&q=80',
   },
