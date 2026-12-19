@@ -22,8 +22,8 @@ export function ReloadIntro() {
       const timeline = gsap.timeline({ onComplete: () => setVisible(false) })
       timeline
         .from('[data-letter]', { yPercent: 110, opacity: 0, stagger: 0.025, duration: 0.45, ease: 'power4.out' })
-        .from('[data-progress]', {
-          scaleX: 0,
+        .fromTo('[data-progress]', { scaleX: 0 }, {
+          scaleX: 1,
           duration: 0.9,
           ease: 'power2.inOut',
           onUpdate() {
