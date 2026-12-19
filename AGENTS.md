@@ -11,7 +11,7 @@
 - Keep Education in the downloadable résumé only. The About page focuses on experience, technical skills and project examples.
 - The skills catalog lives in `client/src/entities/skill/api/skills.data.ts`. The Home marquee uses a shorter typed list in `client/src/pages/home/HomeSections.tsx`. Next.js is a listed skill. The application uses Vite.
 - The two-page résumé is `client/public/resume.pdf`. GitHub, Portfolio and LinkedIn have separate clickable areas. The portfolio target is https://www.sunnykapur.online/. The résumé includes Next.js, GSAP and Framer Motion and omits Agile/Scrum wording.
-- The site uses the custom S monogram and a dark space-themed hero. The full-screen loading counter was removed to show the main content immediately. Native scrolling, responsive WebP backgrounds, local Inter and offscreen animation pauses keep the page responsive.
+- The site uses the custom S monogram and a dark space-themed hero. The full-screen loading counter plays only on browser reloads and respects reduced motion. Native scrolling, responsive WebP backgrounds, local Inter and offscreen animation pauses keep the page responsive.
 
 ## Verification
 
