@@ -1,20 +1,16 @@
+import { useLayoutEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from '@/widgets/header/ui/Header'
 import { Footer } from '@/widgets/footer/ui/Footer'
 import { Starfield } from '@/shared/ui/Starfield'
-import { useSmoothScroll } from '@/shared/lib/hooks/useSmoothScroll'
-
-// Sits behind a starfield, two gradient overlays, and a fixed 0.7 opacity —
-// its own detail is mostly obscured, so a lower JPEG quality here is a
-// meaningful byte saving with no visible cost.
-const HOME_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=60'
+import { usePauseOffscreen } from '@/shared/lib/hooks/usePauseOffscreen'
 
 export function RootLayout() {
-  useSmoothScroll()
   const { pathname } = useLocation()
   const isHome = pathname === '/'
-  const prefersReducedMotion =
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div className="relative flex min-h-screen flex-col">
@@ -39,34 +35,32 @@ export function RootLayout() {
           light background is exactly the "text isn't visible" bug this
           fixes. These breakpoint heights carry a safety margin above the
           measured worst case at each tier. */}
-      {isHome && (
-        <div
-          aria-hidden
-          data-theme="dark"
-          className="absolute inset-x-0 top-0 -z-10 h-[max(180vh,60rem)] overflow-hidden bg-bg lg:h-[max(115vh,48rem)]"
-        >
-          <div
-            className={`absolute inset-0 bg-cover bg-center opacity-70 ${prefersReducedMotion ? '' : 'animate-deep-dive'}`}
-            style={{ backgroundImage: `url('${HOME_BACKGROUND_IMAGE}')` }}
-          />
-          <Starfield />
-          <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/45 to-transparent" />
-          <div className="absolute inset-0 bg-linear-to-b from-bg/30 via-transparent to-bg" />
-        </div>
-      )}
-
-      {/* No mix-blend-mode: a fixed, full-viewport blended layer forces the
-          browser to re-flatten/repaint against everything scrolling
-          beneath it on every frame, which is exactly the kind of
-          always-on, sitewide cost that shows up as general scroll jank.
-          Plain low-opacity texture reads almost identically at this
-          opacity without that cost. */}
-      <div aria-hidden className="bg-grain pointer-events-none fixed inset-0 z-1 opacity-[0.05]" />
+      {isHome && <HomeBackdrop />}
       <Header onDarkBackdrop={isHome} />
       <main id="main-content" className="flex-1">
         <Outlet />
       </main>
       <Footer />
+    </div>
+  )
+}
+
+function HomeBackdrop() {
+  const backdropRef = usePauseOffscreen<HTMLDivElement>()
+  return (
+    <div
+      ref={backdropRef}
+      aria-hidden
+      data-theme="dark"
+      className="absolute inset-x-0 top-0 -z-10 h-[max(180vh,60rem)] overflow-hidden bg-bg lg:h-[max(115vh,48rem)]"
+    >
+      <picture>
+        <source media="(max-width: 767px) and (orientation: portrait)" srcSet="/images/earth-tall.webp" />
+        <img src="/images/earth-wide.webp" alt="" decoding="async" className="animate-deep-dive absolute inset-0 h-full w-full object-cover opacity-70" />
+      </picture>
+      <Starfield />
+      <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/45 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-b from-bg/30 via-transparent to-bg" />
     </div>
   )
 }

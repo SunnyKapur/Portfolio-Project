@@ -189,8 +189,6 @@ export function ConvergenceSection() {
       gsap.set(burst, { opacity: 0, scale: 0.4 })
       gsap.set(fill, { scaleX: 0 })
 
-      // Lenis already smooths the scroll. Tie the timeline directly to its
-      // position so the hands respond as soon as scroll direction changes.
       const handsTl = gsap.timeline({
         scrollTrigger: {
           trigger: handsBox,

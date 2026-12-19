@@ -22,7 +22,7 @@ const CARD_WIDTH = 440
 // ProcessSection uses) — deliberately not one of the project photos, since
 // that would just be the card's own image duplicated as its blurred
 // backdrop directly behind it.
-const AMBIENT_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80'
+const AMBIENT_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1120&q=60'
 
 interface DesktopScrollRowProps extends FeaturedProjectsProps {
   onActiveIndexChange: (index: number) => void
@@ -49,7 +49,8 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
           start: 'top top+=80',
           end: () => `+=${track.scrollWidth - pin.clientWidth}`,
           pin: true,
-          scrub: 1,
+          scrub: 0.25,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             const index = Math.min(projects.length - 1, Math.round(self.progress * (projects.length - 1)))
             onActiveIndexChange(index)

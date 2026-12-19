@@ -32,7 +32,8 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
           start: 'top top',
           end: () => `+=${track.scrollWidth - window.innerWidth}`,
           pin: true,
-          scrub: 1,
+          scrub: 0.25,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             const index = Math.min(projects.length - 1, Math.round(self.progress * (projects.length - 1)))
             setActiveIndex((prev) => (prev === index ? prev : index))

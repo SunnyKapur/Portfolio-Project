@@ -22,8 +22,6 @@ export function HeroBackdrop() {
           fill="none"
           stroke="url(#hero-line-fade)"
           strokeWidth="1"
-          className="animate-float-blob"
-          style={{ animationDuration: `${18 + i * 4}s`, animationDelay: `${-i * 3}s` }}
         />
       ))}
     </svg>

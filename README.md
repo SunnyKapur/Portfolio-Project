@@ -19,7 +19,7 @@ The frontend and API are live. The homepage, HTTPS redirect, and API connection 
 
 - The Home header, project cards, About layout, and contact form adapt to desktop and mobile. Project card descriptions, tags, and actions remain visible without hover.
 - On Home, scrolling down brings the human and robotic fingertips together with a 16 px gap. Scrolling back through the same section separates them. Reduced motion shows the static composition.
-- The shorter preloader runs on a direct visit to Home. The site uses a light base palette with dark styling scoped to individual sections.
+- Home opens directly on the hero, with the name and primary links visible during a short entrance animation. The site uses a light base palette with dark styling scoped to individual sections.
 - Home and About show **2+ years of experience**. The downloadable résumé uses the name **Sunny Kapur** and the same experience figure.
 - Sher Tax remains in the project collection without a live link. The résumé also omits the Cricket project link that incorrectly pointed to Sher Tax.
 
@@ -45,14 +45,16 @@ portfolio/
         └── middlewares/     # Contact rate limiter and error responses
 ```
 
-The client uses React 19, TypeScript, Vite, React Router, Tailwind CSS v4, GSAP, and Lenis. Redux Toolkit tracks contact submission state. The API uses Express, TypeScript, Zod, Mongoose, and Resend.
+The client uses React 19, TypeScript, Vite, React Router, Tailwind CSS v4, and GSAP. Redux Toolkit tracks contact submission state. The API uses Express, TypeScript, Zod, Mongoose, and Resend.
 
 To edit portfolio content, start with [projects](client/src/entities/project/api/projects.data.ts), [skills](client/src/entities/skill/api/skills.data.ts), [experience](client/src/entities/experience/api/experience.data.ts), or [profile and navigation settings](client/src/shared/config/site.ts). The [résumé PDF](client/public/resume.pdf) is served from the client’s public directory.
 
 ### Client performance
 
-- Project data and page components load in parallel during navigation.
-- Full-size showcase backdrops wait until their section enters the viewport. The header updates only when its visible state changes, and the hand animation shares one set of measurements per layout refresh.
+- The hero renders without waiting for project data. The remaining Home sections load in a separate chunk. Redux and the contact store load with the contact page.
+- The site serves Inter locally. The hero uses responsive WebP versions of the [Earth backdrop](https://images.unsplash.com/photo-1451187580459-43490279c0fa) and pauses ambient effects offscreen.
+- Scrolling uses native browser input. GSAP still controls the pinned project showcases and hand animation.
+- Visible showcases fetch the current backdrop and its immediate neighbours. The header updates only when its visible state changes, and the hand animation shares one set of measurements per layout refresh.
 - The contact form uses the browser’s `fetch` API and clears its fields on a successful response. Field-level validation errors preserve the draft.
 
 ## Run locally

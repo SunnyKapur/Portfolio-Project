@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { usePauseOffscreen } from '@/shared/lib/hooks/usePauseOffscreen'
 
 interface MarqueeProps {
   items: string[]
@@ -7,7 +8,7 @@ interface MarqueeProps {
 }
 
 export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
+  const containerRef = usePauseOffscreen<HTMLDivElement>()
   const trackRef = useRef<HTMLDivElement>(null)
   const [copies, setCopies] = useState(2)
   const [duration, setDuration] = useState<number | null>(null)
@@ -42,7 +43,7 @@ export function Marquee({ items, speed = 40, direction = 'left' }: MarqueeProps)
     // slightly-off speed before fonts finish loading is a harmless
     // cosmetic nit; a snap is not.
     setDuration(unit / speed)
-  }, [items, speed, copies, prefersReducedMotion])
+  }, [items, speed, copies, prefersReducedMotion, containerRef])
 
   const repeated = prefersReducedMotion ? items : Array.from({ length: copies }, () => items).flat()
 

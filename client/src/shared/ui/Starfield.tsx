@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 
 interface WarpStar {
   angle: number
@@ -17,7 +18,7 @@ function makeStars(count: number): WarpStar[] {
       distance,
       size: Math.random() < 0.15 ? 3 : Math.random() < 0.5 ? 2 : 1,
       duration: 3 + Math.random() * 4,
-      delay: Math.random() * 7,
+      delay: -Math.random() * 7,
     }
   })
 }
@@ -25,13 +26,13 @@ function makeStars(count: number): WarpStar[] {
 // A "warp" starfield: stars streak outward from the center and fade, on a
 // loop — pure CSS (per-star translate computed once in JS, not relying on
 // newer CSS trig functions for broader browser support), no canvas/video.
-export function Starfield({ count = 90, className = '' }: { count?: number; className?: string }) {
-  const stars = useMemo(() => makeStars(count), [count])
-  const prefersReducedMotion =
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export function Starfield() {
+  const mobile = useMediaQuery('(max-width: 767px)')
+  const stars = useMemo(() => makeStars(mobile ? 16 : 36), [mobile])
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
   return (
-    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="absolute left-1/2 top-1/2">
         {stars.map((star, index) => {
           const dx = Math.cos(star.angle) * star.distance

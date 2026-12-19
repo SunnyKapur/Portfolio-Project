@@ -28,6 +28,7 @@ export function HeroVisual() {
   }
 
   function handleMouseMove(event: React.MouseEvent<HTMLDivElement>) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const wrap = wrapRef.current
     const { tilt: tiltSetter, glowPos: glowSetter } = ensureQuick()
     if (!wrap) return
@@ -43,7 +44,7 @@ export function HeroVisual() {
   }
 
   function handleMouseLeave() {
-    const { tilt: tiltSetter } = ensureQuick()
+    const tiltSetter = tilt.current
     tiltSetter?.x(0)
     tiltSetter?.y(0)
   }

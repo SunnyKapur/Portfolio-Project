@@ -1,5 +1,6 @@
 import { createBrowserRouter, type LoaderFunctionArgs } from 'react-router-dom'
 import { RootLayout } from './RootLayout'
+import { HomePage } from '@/pages/home/HomePage'
 
 async function loadProjects() {
   const { getProjects } = await import('@/entities/project/api/projects.api')
@@ -20,11 +21,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        loader: loadProjects,
-        lazy: async () => {
-          const { HomePage } = await import('@/pages/home/HomePage')
-          return { Component: HomePage }
-        },
+        Component: HomePage,
       },
       {
         path: 'projects',

@@ -1,34 +1,15 @@
-import { useLoaderData } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { HeroSection } from '@/widgets/hero/ui/HeroSection'
-import { Marquee } from '@/widgets/marquee/ui/Marquee'
-import { FeaturedProjects } from '@/widgets/featured-projects/ui/FeaturedProjects'
-import { ConvergenceSection } from '@/widgets/convergence/ui/ConvergenceSection'
-import { ProcessSection } from '@/widgets/process/ui/ProcessSection'
-import { AboutTeaser } from '@/widgets/about-teaser/ui/AboutTeaser'
-import { skills } from '@/entities/skill/api/skills.data'
-import type { Project } from '@/entities/project/lib/project.types'
 
-// Computed once at module scope (not per-render) so the array references
-// passed to Marquee stay stable — Marquee restarts its scroll position
-// whenever its `items` reference changes, so a fresh array on every render
-// would visibly reset it.
-const frontendSkills = skills.filter((skill) => skill.category === 'Frontend').map((skill) => skill.name)
-const otherSkills = skills.filter((skill) => skill.category !== 'Frontend').map((skill) => skill.name)
+const HomeSections = lazy(() => import('./HomeSections'))
 
 export function HomePage() {
-  const featuredProjects = useLoaderData<Project[]>()
-
   return (
     <>
       <HeroSection />
-      <div className="flex flex-col gap-4 border-b border-border bg-surface py-8 sm:py-10">
-        <Marquee items={frontendSkills} direction="left" />
-        <Marquee items={otherSkills} direction="right" speed={32} />
-      </div>
-      <FeaturedProjects projects={featuredProjects} />
-      <ConvergenceSection />
-      <ProcessSection />
-      <AboutTeaser />
+      <Suspense fallback={<div aria-hidden className="min-h-screen bg-surface" />}>
+        <HomeSections />
+      </Suspense>
     </>
   )
 }

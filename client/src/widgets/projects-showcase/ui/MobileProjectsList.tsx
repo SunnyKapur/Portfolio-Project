@@ -13,7 +13,7 @@ interface MobileProjectsListProps {
 // A dedicated ambient backdrop (same photo ProcessSection uses) rather than
 // one of the project photos — otherwise it's just the first card's own
 // image duplicated as its blurred backdrop directly behind it.
-const AMBIENT_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80'
+const AMBIENT_BACKGROUND_IMAGE = 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1120&q=60'
 
 export function MobileProjectsList({ projects }: MobileProjectsListProps) {
   const rootRef = useScrollReveal<HTMLDivElement>()

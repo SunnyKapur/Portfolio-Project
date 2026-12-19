@@ -1,3 +1,4 @@
+import { AppProviders } from '@/app/providers/AppProviders'
 import { Section } from '@/shared/ui/Section'
 import { ContactForm } from '@/features/contact-form/ui/ContactForm'
 import { siteConfig } from '@/shared/config/site'
@@ -31,7 +32,9 @@ export function ContactPage() {
         </div>
         <div className="min-w-0 rounded-3xl border border-border bg-bg-elevated p-6 shadow-(--shadow-soft) sm:p-10">
           <h2 className="mb-6 text-2xl font-semibold tracking-tight text-text">Send a message</h2>
-          <ContactForm />
+          <AppProviders>
+            <ContactForm />
+          </AppProviders>
         </div>
       </div>
     </Section>

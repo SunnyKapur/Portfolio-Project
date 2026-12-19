@@ -10,9 +10,7 @@ interface MouseRevealHeadingProps {
 
 const SPOTLIGHT_MASK = 'radial-gradient(circle, black 0%, black 32%, rgba(0,0,0,0.55) 52%, transparent 72%)'
 
-// Same feTurbulence noise as the page's `.bg-grain` overlay (index.css),
-// reused here as a second mask layer so the reveal's edge is a rough,
-// grainy texture instead of a clean gradient circle.
+// A second mask gives the spotlight a grainy edge.
 const GRAIN_MASK =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
