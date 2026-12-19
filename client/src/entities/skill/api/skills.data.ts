@@ -1,6 +1,6 @@
 export const skills = {
   Frontend: [
-    'React.js', 'Redux Toolkit', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'HTML5', 'CSS3',
+    'React.js', 'Next.js', 'Redux Toolkit', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'HTML5', 'CSS3',
     'Bootstrap', 'Responsive design', 'UI design', 'Performance optimization',
   ],
   Backend: [

@@ -11,7 +11,7 @@ import type { SkillName } from '@/entities/skill/api/skills.data'
 // whenever its `items` reference changes, so a fresh array on every render
 // would visibly reset it.
 const frontendSkills: SkillName[] = [
-  'React.js', 'TypeScript', 'Redux Toolkit', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'Flutter', 'Dart',
+  'React.js', 'Next.js', 'TypeScript', 'Redux Toolkit', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'Flutter', 'Dart',
 ]
 const otherSkills: SkillName[] = [
   'Node.js', 'Express.js', 'MongoDB', 'Socket.io', 'Jest', 'Supertest', 'AWS', 'Docker', 'GitHub Actions', 'Vercel',

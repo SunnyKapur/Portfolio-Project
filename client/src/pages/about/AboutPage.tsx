@@ -6,12 +6,6 @@ import { MagneticButton } from '@/shared/ui/MagneticButton'
 import { siteConfig } from '@/shared/config/site'
 import { experience } from '@/entities/experience/api/experience.data'
 
-const education = [
-  { year: 2021, qualification: 'Graduation', institution: 'Ram Lakhan Singh Yadav College' },
-  { year: 2017, qualification: 'Intermediate (Science)', institution: 'Inter Science College' },
-  { year: 2015, qualification: 'Matriculation', institution: 'Moti Krishna Public School' },
-]
-
 export function AboutPage() {
   return (
     <>
@@ -67,23 +61,6 @@ export function AboutPage() {
         <h2 className="text-4xl font-semibold tracking-[-0.045em]">Skills</h2>
         <div className="mt-8">
           <SkillsGrid />
-        </div>
-      </Section>
-
-      <Section className="border-y border-border bg-bg-elevated">
-        <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14">
-          <h2 className="text-4xl font-semibold tracking-[-0.045em]">Education</h2>
-          <ol className="divide-y divide-border">
-            {education.map(({ year, qualification, institution }) => (
-              <li key={year} className="flex items-baseline gap-5 py-5 first:pt-0 last:pb-0 sm:gap-8">
-                <time className="font-mono text-sm text-accent-deep">{year}</time>
-                <div>
-                  <h3 className="text-lg font-semibold">{qualification}</h3>
-                  <p className="mt-1 text-sm text-text-muted">{institution} · 1st&nbsp;Division</p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </div>
       </Section>
     </>
