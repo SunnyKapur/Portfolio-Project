@@ -4,6 +4,7 @@ import { test } from 'node:test'
 
 const origin = 'https://portfolio.example'
 Object.assign(process.env, {
+  CONTACT_PROXY_SECRET: '',
   CLIENT_ORIGIN: origin + '/',
   MONGODB_URI: 'mongodb://127.0.0.1:27017/test',
   RESEND_API_KEY: 'test-only',

@@ -1,8 +1,9 @@
 import { json, Router } from 'express'
 import { postContact } from './contact.controller.js'
-import { contactRateLimiter } from '../../middlewares/rateLimiter.js'
+import { contactRateLimiter, identifyVisitor } from '../../middlewares/rateLimiter.js'
 
 export const contactRouter = Router()
+contactRouter.use('/', identifyVisitor)
 
 contactRouter.post(
   '/',

@@ -9,9 +9,10 @@
 ## Release and next steps
 
 - On 20 December 2026, `da73e9e` (server dependencies) and `8ca83b8` (frontend) reached `main`. Production checks matched the frontend build on all ten public routes. The sitemap, robots file, AVIF portrait, résumé and API health check passed.
-- Next priority is Google Search Console ownership verification, sitemap submission and indexing checks. See [production follow-up](README.md#production-follow-up) for manual browser checks and Render verification.
-- The online server audit reported zero vulnerabilities locally after the update. API health alone cannot confirm the versions deployed on Render.
-- On 21 December 2026, root and client dependency updates cleared the remaining npm audit findings. Run `npm test --prefix server` for mocked contact security checks. Preserve Vercel security headers and verify proxy routing before changing Express IP trust.
+- On 21 December 2026, security release `256a537` reached `main`. The production build and security headers matched on all ten routes. Public files, API health and Render CORS preflight passed. Local online npm audits reported zero findings across root, client and server. Render’s installed versions remain unconfirmed.
+- Signed visitor identification passed lint, both builds, three server tests and a local middleware-to-Express check. Two simulated IPv4 visitors received separate quotas. The owner deferred secret configuration, so production activation remains pending.
+- When the owner resumes the [rate-limit rollout](README.md#contact-rate-limiting-behind-vercel), set the same server-only `CONTACT_PROXY_SECRET` on Vercel Production first and Render after middleware deployment. Keep Express proxy trust disabled. Without the secret, visitors can still share a proxy quota.
+- Verify routing with GET only. Expect HTTP 405 on the public contact API and 200 on health. Direct Render contact access should return 405 before activation and 403 afterward. See [production follow-up](README.md#production-follow-up) for Search Console, indexing and manual browser checks.
 - The owner deferred MongoDB password and Resend key rotation and asked to skip further live contact tests. Leave those on hold until requested.
 
 ## Content decisions
@@ -27,6 +28,7 @@
 ## Verification
 
 - Run `npm run lint`, `npm run build:client` and `npm run build:server` from the repository root. Check the Home marquee and About grid at mobile and desktop widths after content edits.
+- Run `npm test --prefix server` for local contact validation and proxy quota tests. Keep real contact submissions out of verification unless the owner requests one.
 - When editing the reload animation, verify that the counter climbs from `000` to `100` as the bar fills. The GSAP `fromTo` tween drives both. See [production follow-up](README.md#production-follow-up) for pending browser checks.
 - Direct navigation to React routes depends on `client/vercel.json`. Keep the API rewrite first. After a release, check sitemap routes and their canonical URLs, `robots.txt`, the portrait, the public résumé and `/api/health`.
 - Keep credentials and private contact submissions out of project notes, commits and logs.

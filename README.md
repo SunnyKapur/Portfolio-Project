@@ -4,7 +4,10 @@ Sunny Kapur’s full-stack developer portfolio. It showcases selected web projec
 
 [Live portfolio](https://www.sunnykapur.online/) · [About and skills](https://www.sunnykapur.online/about) · [Download résumé](https://www.sunnykapur.online/resume.pdf) · [API health check](https://www.sunnykapur.online/api/health)
 
-**Production verified on 20 December 2026.** All ten public pages served the latest frontend build. The résumé, portrait, [sitemap](https://www.sunnykapur.online/sitemap.xml), [robots.txt](https://www.sunnykapur.online/robots.txt) and API health check passed. [Google Search Console and indexing](#production-follow-up) are next.
+**Security release verified · 21 December 2026 · `256a537`**
+All ten public pages served the expected JavaScript bundle, canonical URLs and security headers. The résumé, portrait, [sitemap](https://www.sunnykapur.online/sitemap.xml), [robots.txt](https://www.sunnykapur.online/robots.txt) and API health check passed. Render’s CORS preflight returned HTTP 204 with the expected methods and headers.
+
+**Activation pending** — [Signed visitor identification](#contact-rate-limiting-behind-vercel) passed local tests. Deploying the code without the shared secret keeps the existing socket-based rate limit in place.
 
 A live contact form test reached Gmail on 19 December 2026. The matching Atlas document has not been independently verified.
 
@@ -117,12 +120,30 @@ By default the client runs at `http://localhost:5173` and the API runs at `http:
 - `GET /api/health` returns `{"status":"ok"}` when the server is running.
 - `POST /api/contact` accepts uncompressed JSON up to 10 KiB with exactly `name`, `email` and `message`. The name must fit on one line. Messages may span multiple lines.
 - Set `CLIENT_ORIGIN` to the exact frontend origin, including the port in development. Contact requests with a different browser origin receive HTTP 403. Non-browser clients can omit the origin, so this check alone cannot stop spam.
-- The in-memory limiter counts five contact attempts per ten minutes per IP seen by Express, including invalid bodies. Each process has its own counters. Behind a proxy, visitors may share a limit. Verify the Vercel and direct Render proxy paths before changing Express proxy trust.
+- The in-memory limiter counts five attempts per ten minutes, including invalid bodies. Each process has its own counters, which reset on restart. The live release uses the address Express sees, so unrelated visitors behind a proxy may share a quota.
 - A valid submission is saved to MongoDB before Resend sends the notification. If Resend reports a delivery error, the API returns `502` and the saved message remains in MongoDB.
 
 ## Production deployment
 
 ### Security controls
+
+#### Contact rate limiting behind Vercel
+
+**Local verification · 21 December 2026**
+Two simulated visitors behind one proxy originally shared a counter. With the fix, visitor A’s sixth attempt returned HTTP 429 while visitor B still had four attempts after their first request. Lint, both builds and all three server tests passed. A separate local check confirmed that Express accepted the actual middleware output. No live contact form was submitted.
+
+Once configured, [Vercel middleware](client/middleware.ts) signs the visitor IP and a timestamp before the existing API rewrite. [Express](server/src/middlewares/rateLimiter.ts) checks the signature and a two-minute freshness window before counting attempts per IPv4 address or IPv6 /56. Keep Express proxy trust disabled. Without the secret, the server continues to use the socket address.
+
+**Rollout after owner approval**
+
+1. Generate a new random 32-byte secret encoded as hex in a secure password manager. Keep it out of source control, logs, chat and all `VITE_` variables.
+2. Set `CONTACT_PROXY_SECRET` in Vercel Production and deploy the middleware before enabling enforcement on Render. Leave it unset for local Vite development.
+3. Configure the same value on the Render API and redeploy. Missing or invalid proofs now return HTTP 403. Keep `/api/health` public.
+4. Verify with **GET** requests only. The public `/api/contact` should return 405 with `Allow: POST, OPTIONS`, while direct Render access should return 403. Neither request submits a message or consumes an attempt. If the public route returns 403, check that the middleware deployed and the values match. For rollback, unset the Render variable first.
+
+Run `npm test --prefix server` for [local proxy tests](server/test/proxy.test.mjs). They check separate visitors, IPv6 grouping, expired proofs and direct requests.
+
+#### Browser and server protections
 
 The [Vercel configuration](client/vercel.json) restricts scripts and API connections to the site’s own origin, blocks framing, and limits camera, microphone, location, payment and USB access. Keep the image allowlist aligned with project photography. The API uses Helmet, request timeouts and generic error responses.
 
@@ -170,7 +191,8 @@ The health check only confirms that Express can respond. To test the full contac
 
 ### Production follow-up
 
-- [ ] After deploying the security changes, verify Vercel response headers on Home and a project page, check for blocked assets and confirm Render is running the updated API. Keep the API rewrite first.
+- [ ] When the owner resumes secret configuration, activate [signed visitor identification](#contact-rate-limiting-behind-vercel). Verify both GET responses and API health. These checks confirm request routing and signature enforcement. Separate visitor quotas have only been tested locally.
+- [ ] Check for blocked assets under the live Content Security Policy.
 - [ ] Verify ownership in Google Search Console, submit [the live sitemap](https://www.sunnykapur.online/sitemap.xml) and inspect indexing for the homepage and project pages.
 - [ ] Check WhatsApp and LinkedIn previews for Home and a project detail page.
 - [ ] Measure production mobile LCP and compare repeated runs under the same conditions.
