@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { useNearViewport } from '@/shared/lib/hooks/useNearViewport'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Container } from '@/shared/ui/Container'
@@ -119,6 +120,7 @@ const CONNECTED_SKILLS = [
 
 export function ConvergenceSection() {
   const handsBoxRef = useRef<HTMLDivElement>(null)
+  const loadHands = useNearViewport(handsBoxRef)
   const leftRef = useRef<HTMLImageElement>(null)
   const rightRef = useRef<HTMLImageElement>(null)
   const sparkRef = useRef<HTMLDivElement>(null)
@@ -295,7 +297,7 @@ export function ConvergenceSection() {
             image finished loading. */}
         <img
           ref={leftRef}
-          src={HUMAN_HAND_IMAGE}
+          src={loadHands ? HUMAN_HAND_IMAGE : undefined}
           alt=""
           aria-hidden
           loading="lazy"
@@ -307,7 +309,7 @@ export function ConvergenceSection() {
         />
         <img
           ref={rightRef}
-          src={ROBOT_HAND_IMAGE}
+          src={loadHands ? ROBOT_HAND_IMAGE : undefined}
           alt=""
           aria-hidden
           loading="lazy"

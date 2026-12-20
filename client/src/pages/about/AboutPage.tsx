@@ -1,4 +1,5 @@
 import { Section } from '@/shared/ui/Section'
+import { Avatar } from '@/shared/ui/Avatar'
 import { HeroStats } from '@/widgets/hero/ui/HeroStats'
 import { ExperienceTimeline } from '@/widgets/experience-timeline/ui/ExperienceTimeline'
 import { SkillsGrid } from '@/widgets/skills-grid/ui/SkillsGrid'
@@ -40,12 +41,7 @@ export function AboutPage() {
             </div>
           </div>
           <div className="aspect-square w-full max-w-sm overflow-hidden rounded-3xl border border-border bg-surface shadow-(--shadow-soft) lg:col-start-1 lg:row-start-1">
-            <img
-              src={siteConfig.avatarUrl}
-              alt={siteConfig.name}
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
+            <Avatar fetchPriority="high" className="h-full w-full object-cover" />
           </div>
         </div>
       </Section>

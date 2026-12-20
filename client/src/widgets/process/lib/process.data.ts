@@ -1,4 +1,4 @@
-export interface ProcessStep {
+interface ProcessStep {
   number: string
   title: string
   description: string

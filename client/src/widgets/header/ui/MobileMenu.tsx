@@ -9,39 +9,42 @@ interface MobileMenuProps {
 }
 
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDialogElement>(null)
 
   useLayoutEffect(() => {
     const root = rootRef.current
-    if (!root) return
+    if (!root || !open) return
+    root.showModal()
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) root.close()
+    }
+    desktop.addEventListener('change', closeOnDesktop)
 
     const ctx = gsap.context(() => {
-      if (open) {
-        gsap.set(root, { display: 'flex' })
-        gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' })
-        gsap.fromTo(
-          '[data-mobile-link]',
-          { opacity: 0, y: 24 },
-          { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, delay: 0.1, ease: 'power3.out' },
-        )
-      } else {
-        gsap.to(root, {
-          opacity: 0,
-          duration: 0.25,
-          ease: 'power2.in',
-          onComplete: () => gsap.set(root, { display: 'none' }),
-        })
-      }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      gsap.fromTo(root, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' })
+      gsap.fromTo(
+        '[data-mobile-link]',
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, delay: 0.1, ease: 'power3.out' },
+      )
     }, root)
 
-    return () => ctx.revert()
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop)
+      ctx.revert()
+      root.close()
+    }
   }, [open])
 
   return (
-    <div
+    <dialog
+      id="mobile-menu"
+      aria-label="Main navigation"
+      onClose={onClose}
       ref={rootRef}
-      className="fixed inset-0 z-998 hidden flex-col items-center justify-center gap-8 bg-bg md:hidden"
-      style={{ display: 'none' }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center-safe overflow-y-auto overscroll-contain bg-bg py-20 text-text open:flex"
     >
       <button
         type="button"
@@ -69,6 +72,6 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           </NavLink>
         ))}
       </nav>
-    </div>
+    </dialog>
   )
 }

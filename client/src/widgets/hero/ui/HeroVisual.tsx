@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
-import { siteConfig } from '@/shared/config/site'
+import { Avatar } from '@/shared/ui/Avatar'
 
 export function HeroVisual() {
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -72,11 +72,8 @@ export function HeroVisual() {
         style={{ transformStyle: 'preserve-3d' }}
       >
         <div ref={photoRef} className="relative h-full w-full overflow-hidden rounded-[1.55rem]">
-          <img
-            src={siteConfig.avatarUrl}
-            alt={siteConfig.name}
+          <Avatar
             fetchPriority="high"
-            decoding="async"
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
 

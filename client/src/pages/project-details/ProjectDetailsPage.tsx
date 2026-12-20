@@ -1,6 +1,7 @@
 import { Link, useLoaderData } from 'react-router-dom'
 import { Section } from '@/shared/ui/Section'
 import type { Project } from '@/entities/project/lib/project.types'
+import { projectImageSrcSet } from '@/entities/project/lib/projectImage'
 
 export function ProjectDetailsPage() {
   const project = useLoaderData<Project>()
@@ -14,7 +15,15 @@ export function ProjectDetailsPage() {
       <article className="mt-6 overflow-hidden rounded-3xl border border-border bg-bg-elevated shadow-(--shadow-soft)">
         {project.image && (
           <div className="relative aspect-[2/1] max-h-80 overflow-hidden bg-surface sm:aspect-[3/1]">
-            <img src={project.image} alt="" fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
+            <img
+              src={project.image}
+              srcSet={projectImageSrcSet(project.image, [420, 700, 900, 1120, 1440, 1920])}
+              sizes="(min-width: 1152px) 1072px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
             <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
           </div>
         )}

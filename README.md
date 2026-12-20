@@ -122,7 +122,9 @@ By default the client runs at `http://localhost:5173` and the API runs at `http:
 | Database | Render logs confirmed that Express connected to MongoDB Atlas before accepting requests. Contact messages are stored in `portfolio.contactmessages`. |
 | Email | Resend verified `sunnykapur.online` for sending in Tokyo. Vercel DNS hosts the DKIM TXT record at `resend._domainkey` and the sending CNAME records at `rsend` and `send`. The configured sender is `contact@sunnykapur.online`. |
 
-Vercel serves `index.html` for direct visits and refreshes on `/projects`, `/projects/:id`, `/about`, and `/contact`. When adding a page, update both the [React router](client/src/app/router/index.tsx) and the [Vercel rewrites](client/vercel.json). Keep the API rewrite first.
+The [Vite SEO plugin](client/seo-plugin.ts) builds a separate HTML head for each public route, plus `sitemap.xml` and `robots.txt`. New projects inherit a sitemap entry and preview from their ID, title and summary. For other new pages, update the [React router](client/src/app/router/index.tsx), [page metadata](client/src/shared/config/seo.ts) and [Vercel rewrites](client/vercel.json). Keep the API rewrite first.
+
+The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the browser can display them before React loads. React hydrates this markup on Home, renders the other routes on the client and updates metadata during navigation. Keep browser-only effects and random values out of the initial prerender. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
 
 On 20 December 2026, Home and About served the frontend build from `824bef2`. The résumé download returned HTTP 200 with a PDF, and the proxied health check returned `{"status":"ok"}`. A local GSAP test confirmed that the counter matched the bar at 0%, 50% and 100%.
 
@@ -146,9 +148,9 @@ The health check only confirms that Express can respond. To test the full contac
 
 - [ ] Visually check the reload animation on Home and About at mobile and desktop widths. Confirm that it plays once per refresh and that enabling reduced motion skips it.
 - [ ] Rotate the MongoDB database password and Resend API key. Update Render and local server settings, then verify connectivity.
-- [ ] Review the six dependency vulnerabilities reported during the Render build (one moderate, two high, three critical). Run `npm audit` in `server` and test fixes before redeploying.
+- [ ] Verify the next Render deployment uses the patched server lockfile. On 20 December 2026, the local online audit dropped from six vulnerabilities to zero after updating dependencies. To repeat the check from the repository root, run `npm audit --prefix server --include=dev --offline=false`.
 - [ ] Match the delivered test email to its saved document in `portfolio.contactmessages` using Atlas or Compass.
-- [ ] Set `og:url` and absolute `og:image` and `twitter:image` URLs in [`client/index.html`](client/index.html). Check the social preview, sitemap, and Google Search Console indexing.
+- [ ] After deployment, check direct page visits and link previews, verify the site in Google Search Console, submit [the sitemap](https://www.sunnykapur.online/sitemap.xml) and inspect indexing.
 
 ### Content and follow-up
 

@@ -5,6 +5,7 @@ export const siteConfig = {
   email: 'kumarsunnykumar678@gmail.com',
   phone: '+91-9304773862',
   avatarUrl: '/avatar.jpg',
+  avatarAvif: '/avatar.avif',
   resumeUrl: '/resume.pdf',
   socials: {
     github: 'https://github.com/SunnyKapur',

@@ -23,6 +23,7 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
     const track = trackRef.current
     if (!section || !track) return
 
+    let trigger: ScrollTrigger | undefined
     const ctx = gsap.context(() => {
       const tween = gsap.to(track, {
         x: () => -(track.scrollWidth - window.innerWidth),
@@ -41,13 +42,30 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
         },
       })
 
+      trigger = tween.scrollTrigger
       return () => {
         tween.scrollTrigger?.kill()
         tween.kill()
       }
     }, section)
 
-    return () => ctx.revert()
+    // Tab can reach links outside the visible panel. Align the native scroll
+    // position with the focused article so the next scroll stays in sync.
+    function revealFocus(event: FocusEvent) {
+      if (!trigger || !track || !section || !(event.target instanceof HTMLElement)) return
+      const article = event.target.closest('article')
+      if (!article || !event.target.matches(':focus-visible')) return
+      const index = Array.from(track.children).indexOf(article)
+      if (index < 0) return
+      section.scrollLeft = 0
+      const progress = index / Math.max(1, projects.length - 1)
+      window.scrollTo(0, trigger.start + progress * (trigger.end - trigger.start))
+    }
+    track.addEventListener('focusin', revealFocus)
+    return () => {
+      track.removeEventListener('focusin', revealFocus)
+      ctx.revert()
+    }
   }, [projects.length])
 
   return (

@@ -1,13 +1,9 @@
-import type { ComponentPropsWithoutRef, PropsWithChildren } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 import { Container } from './Container'
 
-interface SectionProps extends ComponentPropsWithoutRef<'section'> {
-  className?: string
-}
-
-export function Section({ id, className = '', children, ...rest }: PropsWithChildren<SectionProps>) {
+export function Section({ className = '', children, ...rest }: ComponentPropsWithoutRef<'section'>) {
   return (
-    <section id={id} className={`py-16 sm:py-24 ${className}`} {...rest}>
+    <section className={`py-16 sm:py-24 ${className}`} {...rest}>
       <Container>{children}</Container>
     </section>
   )

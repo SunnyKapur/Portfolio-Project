@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { siteConfig } from '@/shared/config/site'
 import { Starfield } from '@/shared/ui/Starfield'
+import { useHydrated } from '@/shared/lib/hooks/useHydrated'
 
 function shouldPlayIntro() {
   const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
@@ -9,7 +10,9 @@ function shouldPlayIntro() {
 }
 
 export function ReloadIntro() {
-  const [visible, setVisible] = useState(shouldPlayIntro)
+  const hydrated = useHydrated()
+  const [finished, setFinished] = useState(false)
+  const visible = hydrated && !finished && shouldPlayIntro()
   const root = useRef<HTMLDivElement>(null)
   const count = useRef<HTMLSpanElement>(null)
 
@@ -19,7 +22,7 @@ export function ReloadIntro() {
     if (!overlay || !number) return
 
     const context = gsap.context(() => {
-      const timeline = gsap.timeline({ onComplete: () => setVisible(false) })
+      const timeline = gsap.timeline({ onComplete: () => setFinished(true) })
       timeline
         .from('[data-letter]', { yPercent: 110, opacity: 0, stagger: 0.025, duration: 0.45, ease: 'power4.out' })
         .fromTo('[data-progress]', { scaleX: 0 }, {

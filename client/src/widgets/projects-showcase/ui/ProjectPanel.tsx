@@ -33,7 +33,7 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
 
         <div className="mt-8 flex flex-wrap items-center gap-6 text-sm">
           {project.liveUrl && (
-            <a href={project.liveUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+            <a href={project.liveUrl} target="_blank" rel="noreferrer" className="text-violet-200 hover:underline">
               View live site →
             </a>
           )}
@@ -42,7 +42,7 @@ export function ProjectPanel({ project, index, total }: ProjectPanelProps) {
               Source code
             </a>
           )}
-          <Link to={`/projects/${project.id}`} className="inline-flex min-h-11 items-center rounded-full border border-white/25 bg-black/20 px-5 font-medium text-text transition-colors hover:border-violet-300">
+          <Link to={`/projects/${project.id}`} aria-label={`Full details for ${project.title}`} className="inline-flex min-h-11 items-center rounded-full border border-white/25 bg-black/20 px-5 font-medium text-text transition-colors hover:border-violet-300">
             Full details →
           </Link>
         </div>

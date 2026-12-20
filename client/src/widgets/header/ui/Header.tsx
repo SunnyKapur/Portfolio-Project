@@ -45,6 +45,8 @@ export function Header({ onDarkBackdrop = false }: { onDarkBackdrop?: boolean })
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
+              aria-haspopup="dialog"
+              aria-controls="mobile-menu"
               className="relative z-999 inline-flex h-9 w-9 flex-col items-center justify-center gap-1.5 rounded-full border border-border text-text transition-colors hover:border-accent hover:text-accent md:hidden"
             >
               <span

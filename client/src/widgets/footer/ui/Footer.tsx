@@ -1,6 +1,7 @@
 import { Container } from '@/shared/ui/Container'
 import { MouseRevealHeading } from '@/shared/ui/MouseRevealHeading'
 import { useMagnetic } from '@/shared/lib/hooks/useMagnetic'
+import { useHydrated } from '@/shared/lib/hooks/useHydrated'
 import { siteConfig } from '@/shared/config/site'
 import { MagneticButton } from '@/shared/ui/MagneticButton'
 
@@ -29,13 +30,13 @@ function SocialLink({ label, href }: { label: string; href: string }) {
 }
 
 export function Footer() {
+  const hydrated = useHydrated()
   return (
     <footer className="border-t border-border">
       <Container className="py-24">
         <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Got a project in mind?</p>
         <div className="mt-6 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <MouseRevealHeading
-            as="h2"
             className="max-w-xl text-4xl font-semibold leading-tight text-text-muted sm:text-5xl"
             revealClassName="max-w-xl text-4xl font-semibold leading-tight text-accent-deep sm:text-5xl"
           >
@@ -50,7 +51,7 @@ export function Footer() {
       <Container className="flex flex-col items-center justify-between gap-4 border-t border-border py-6 text-sm text-text-muted sm:flex-row">
         <span className="inline-flex items-center gap-2">
           <img src="/favicon.svg?v=2" alt="" width={24} height={24} />
-          © {new Date().getFullYear()} {siteConfig.name}
+          © {hydrated && new Date().getFullYear()} {siteConfig.name}
         </span>
         <div className="flex items-center gap-6">
           {socialLinks.map((social) => (

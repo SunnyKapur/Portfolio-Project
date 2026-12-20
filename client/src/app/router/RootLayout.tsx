@@ -4,11 +4,19 @@ import { Header } from '@/widgets/header/ui/Header'
 import { Footer } from '@/widgets/footer/ui/Footer'
 import { Starfield } from '@/shared/ui/Starfield'
 import { usePauseOffscreen } from '@/shared/lib/hooks/usePauseOffscreen'
+import { metadata } from '@/shared/config/seo'
+import { useHydrated } from '@/shared/lib/hooks/useHydrated'
 
 export function RootLayout() {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
   useLayoutEffect(() => {
+    const { title, url, tags } = metadata(pathname)
+    document.title = title
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
+    for (const [key, value] of Object.entries(tags)) {
+      document.querySelector(`meta[name="${key}"], meta[property="${key}"]`)?.setAttribute('content', value)
+    }
     window.scrollTo(0, 0)
   }, [pathname])
 
@@ -46,6 +54,7 @@ export function RootLayout() {
 }
 
 function HomeBackdrop() {
+  const hydrated = useHydrated()
   const backdropRef = usePauseOffscreen<HTMLDivElement>()
   return (
     <div
@@ -56,9 +65,9 @@ function HomeBackdrop() {
     >
       <picture>
         <source media="(max-width: 767px) and (orientation: portrait)" srcSet="/images/earth-tall.webp" />
-        <img src="/images/earth-wide.webp" alt="" decoding="async" className="animate-deep-dive absolute inset-0 h-full w-full object-cover opacity-70" />
+        <img src="/images/earth-wide.webp" alt="" decoding="async" fetchPriority="low" className="animate-deep-dive absolute inset-0 h-full w-full object-cover opacity-70" />
       </picture>
-      <Starfield />
+      {hydrated && <Starfield />}
       <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/45 to-transparent" />
       <div className="absolute inset-0 bg-linear-to-b from-bg/30 via-transparent to-bg" />
     </div>

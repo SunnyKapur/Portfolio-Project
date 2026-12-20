@@ -1,11 +1,10 @@
-import { createElement, useRef, type CSSProperties, type ElementType, type ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import gsap from 'gsap'
 
 interface MouseRevealHeadingProps {
   children: ReactNode
   className?: string
   revealClassName?: string
-  as?: ElementType
 }
 
 const SPOTLIGHT_MASK = 'radial-gradient(circle, black 0%, black 32%, rgba(0,0,0,0.55) 52%, transparent 72%)'
@@ -32,9 +31,9 @@ const maskStyle: CSSProperties = {
 
 // Duplicates the heading and reveals the top (accent) copy only in a soft
 // circular spotlight that follows the cursor, over the base (muted) copy.
-export function MouseRevealHeading({ children, className = '', revealClassName = '', as = 'span' }: MouseRevealHeadingProps) {
+export function MouseRevealHeading({ children, className = '', revealClassName = '' }: MouseRevealHeadingProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const revealRef = useRef<HTMLHeadingElement>(null)
+  const revealRef = useRef<HTMLSpanElement>(null)
   const pos = useRef({ x: -9999, y: -9999 })
   const quick = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null)
 
@@ -80,7 +79,7 @@ export function MouseRevealHeading({ children, className = '', revealClassName =
       <span ref={revealRef} aria-hidden style={maskStyle} className={`pointer-events-none absolute inset-0 ${revealClassName}`}>
         {children}
       </span>
-      {createElement(as, { className: 'sr-only' }, children)}
+      <h2 className="sr-only">{children}</h2>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-export interface HeroStat {
+interface HeroStat {
   label: string
   value: number
   suffix?: string

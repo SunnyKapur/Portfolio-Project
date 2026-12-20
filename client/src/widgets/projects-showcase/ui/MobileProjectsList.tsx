@@ -34,7 +34,7 @@ export function MobileProjectsList({ projects }: MobileProjectsListProps) {
         <div ref={rootRef} className="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-8">
           {projects.map((project) => (
             <div key={project.id} data-reveal>
-              <ProjectCard project={project} />
+              <ProjectCard project={project} heading="h2" />
             </div>
           ))}
         </div>

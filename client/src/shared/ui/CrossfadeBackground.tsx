@@ -4,12 +4,11 @@ interface CrossfadeBackgroundProps {
   images: (string | undefined)[]
   fallbacks: string[]
   activeIndex: number
-  className?: string
 }
 
 // Absolute-fill stack of layers that crossfades to `activeIndex`, with a
 // slow continuous Ken Burns zoom on whichever layer is currently active.
-export function CrossfadeBackground({ images, fallbacks, activeIndex, className = '' }: CrossfadeBackgroundProps) {
+export function CrossfadeBackground({ images, fallbacks, activeIndex }: CrossfadeBackgroundProps) {
   const backgroundRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
 
@@ -22,7 +21,7 @@ export function CrossfadeBackground({ images, fallbacks, activeIndex, className 
   }, [])
 
   return (
-    <div ref={backgroundRef} aria-hidden className={`absolute inset-0 overflow-hidden ${className}`}>
+    <div ref={backgroundRef} aria-hidden className="absolute inset-0 overflow-hidden">
       {images.map((image, index) => (
         <div
           key={index}
