@@ -4,7 +4,9 @@ Sunny Kapur’s full-stack developer portfolio. It showcases selected web projec
 
 [Live portfolio](https://www.sunnykapur.online/) · [About and skills](https://www.sunnykapur.online/about) · [Download résumé](https://www.sunnykapur.online/resume.pdf) · [API health check](https://www.sunnykapur.online/api/health)
 
-The frontend and API are live. On 19 December 2026, the homepage, HTTPS redirect, direct page loads and API health check passed. A test message sent through the live contact form reached the recipient’s Gmail inbox. The matching Atlas document still needs a manual check.
+**Production verified on 20 December 2026.** All ten public pages served the latest frontend build. The résumé, portrait, [sitemap](https://www.sunnykapur.online/sitemap.xml), [robots.txt](https://www.sunnykapur.online/robots.txt) and API health check passed. [Google Search Console and indexing](#production-follow-up) are next.
+
+A live contact form test reached Gmail on 19 December 2026. The matching Atlas document has not been independently verified.
 
 ## What’s implemented
 
@@ -58,8 +60,9 @@ The [Home marquee](client/src/pages/home/HomeSections.tsx) uses a selection of n
 
 ### Client performance
 
-- The hero renders without waiting for project data. The remaining Home sections load in a separate chunk. Redux and the contact store load with the contact page.
-- The site serves Inter locally. The hero uses responsive WebP versions of the [Earth backdrop](https://images.unsplash.com/photo-1451187580459-43490279c0fa) and pauses ambient effects offscreen.
+- The build prerenders the Home hero. The remaining Home sections load separately after the browser gets a frame to paint the hero. Redux and the contact store load with the contact page.
+- Home and About preload the AVIF portrait with a JPEG fallback. The site serves Inter locally, uses responsive WebP versions of the [Earth backdrop](https://images.unsplash.com/photo-1451187580459-43490279c0fa) and pauses ambient effects offscreen.
+- Project cards and hand images start loading near the viewport. Project details use responsive image sizes.
 - Scrolling uses native browser input. GSAP still controls the pinned project showcases and hand animation.
 - Visible showcases fetch the current backdrop and its immediate neighbours. The header updates only when its visible state changes, and the hand animation shares one set of measurements per layout refresh.
 - The contact form uses the browser’s `fetch` API and clears its fields on a successful response. Field-level validation errors preserve the draft.
@@ -105,14 +108,27 @@ By default the client runs at `http://localhost:5173` and the API runs at `http:
 | `npm run build:client` | Build the Vite client |
 | `npm run build:server` | Compile the server to `server/dist` |
 | `npm run lint` | Lint the client |
+| `npm run preview --prefix client` | Preview the production client after building it |
+| `npm audit --prefix server --include=dev --offline=false` | Check server dependencies against the online npm registry |
+| `npm test --prefix server` | Build the API and run local security tests with database and email calls mocked |
 
 ## Contact API
 
 - `GET /api/health` returns `{"status":"ok"}` when the server is running.
-- `POST /api/contact` accepts `name`, `email`, and `message`. The server validates the payload and applies a limit of five submissions per IP in ten minutes.
+- `POST /api/contact` accepts uncompressed JSON up to 10 KiB with exactly `name`, `email` and `message`. The name must fit on one line. Messages may span multiple lines.
+- Set `CLIENT_ORIGIN` to the exact frontend origin, including the port in development. Contact requests with a different browser origin receive HTTP 403. Non-browser clients can omit the origin, so this check alone cannot stop spam.
+- The in-memory limiter counts five contact attempts per ten minutes per IP seen by Express, including invalid bodies. Each process has its own counters. Behind a proxy, visitors may share a limit. Verify the Vercel and direct Render proxy paths before changing Express proxy trust.
 - A valid submission is saved to MongoDB before Resend sends the notification. If Resend reports a delivery error, the API returns `502` and the saved message remains in MongoDB.
 
 ## Production deployment
+
+### Security controls
+
+The [Vercel configuration](client/vercel.json) restricts scripts and API connections to the site’s own origin, blocks framing, and limits camera, microphone, location, payment and USB access. Keep the image allowlist aligned with project photography. The API uses Helmet, request timeouts and generic error responses.
+
+On 21 December 2026, online npm audits reported zero known vulnerabilities in the root, client and server lockfiles after dependency updates. Run `npm audit --offline=false` in each directory to recheck. The [local API tests](server/test/security.test.mjs) cover validation, origin handling, body limits, rate limiting and the order of database and email operations.
+
+### Hosting
 
 | Component | Configuration and verification |
 | --- | --- |
@@ -126,7 +142,15 @@ The [Vite SEO plugin](client/seo-plugin.ts) builds a separate HTML head for each
 
 The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the browser can display them before React loads. React hydrates this markup on Home, renders the other routes on the client and updates metadata during navigation. Keep browser-only effects and random values out of the initial prerender. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
 
-On 20 December 2026, Home and About served the frontend build from `824bef2`. The résumé download returned HTTP 200 with a PDF, and the proxied health check returned `{"status":"ok"}`. A local GSAP test confirmed that the counter matched the bar at 0%, 50% and 100%.
+### Release checks on 20 December 2026
+
+| Scope | Result |
+| --- | --- |
+| Production frontend · `8ca83b8` | Home, About, Projects, Contact and six project detail pages returned HTTP 200. Titles, canonical URLs and the JavaScript entry matched the local build. The sitemap, robots file, AVIF portrait and résumé matched local files. |
+| Server dependencies · `da73e9e` | The online npm audit went from six findings to zero locally. The public API returned `{"status":"ok"}`. Render’s installed versions still need verification. |
+| Local checks | Lint and both builds passed. The GSAP counter stayed in sync with the bar from `000` to `100`. |
+| Automated accessibility | Local Lighthouse accessibility checks scored 100 on mobile and desktop for Home, About, Projects, GramSabha details and Contact after correcting the mobile project heading order. Manual keyboard checks remain open. |
+| Local Home performance | The mobile transfer size fell from 390 to 326 KiB. Three optimization runs scored 97–98 with LCP between 2.419 and 2.497 seconds. A later combined audit scored 91 with LCP of 3.2 seconds. Production field performance remains unverified. |
 
 ### Render settings
 
@@ -146,15 +170,21 @@ The health check only confirms that Express can respond. To test the full contac
 
 ### Production follow-up
 
+- [ ] After deploying the security changes, verify Vercel response headers on Home and a project page, check for blocked assets and confirm Render is running the updated API. Keep the API rewrite first.
+- [ ] Verify ownership in Google Search Console, submit [the live sitemap](https://www.sunnykapur.online/sitemap.xml) and inspect indexing for the homepage and project pages.
+- [ ] Check WhatsApp and LinkedIn previews for Home and a project detail page.
+- [ ] Measure production mobile LCP and compare repeated runs under the same conditions.
+- [ ] Confirm that Render installed the patched dependencies from the `server/package-lock.json` in `da73e9e` or a later revision containing those fixes.
 - [ ] Visually check the reload animation on Home and About at mobile and desktop widths. Confirm that it plays once per refresh and that enabling reduced motion skips it.
-- [ ] Rotate the MongoDB database password and Resend API key. Update Render and local server settings, then verify connectivity.
-- [ ] Verify the next Render deployment uses the patched server lockfile. On 20 December 2026, the local online audit dropped from six vulnerabilities to zero after updating dependencies. To repeat the check from the repository root, run `npm audit --prefix server --include=dev --offline=false`.
-- [ ] Match the delivered test email to its saved document in `portfolio.contactmessages` using Atlas or Compass.
-- [ ] After deployment, check direct page visits and link previews, verify the site in Google Search Console, submit [the sitemap](https://www.sunnykapur.online/sitemap.xml) and inspect indexing.
+- [ ] Test Tab, Shift+Tab, Escape and focus return in the mobile menu. Verify that focused project links stay visible and that reduced motion disables the pinned showcase.
+
+### Deferred by the owner
+
+- MongoDB password and Resend API key rotation remain on hold.
+- Skip new live contact submissions. The existing Gmail delivery can be matched to its saved document in Atlas or Compass when contact verification resumes.
 
 ### Content and follow-up
 
-- [ ] Review keyboard navigation and reduced motion across the mobile menu, project showcase, and contact form.
 - [ ] Optional: add approved client testimonials.
 - [ ] Optional: add an authenticated admin dashboard if editing content without a redeploy becomes useful.
 

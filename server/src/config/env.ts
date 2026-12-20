@@ -10,7 +10,7 @@ function requireEnv(name: string): string {
 
 export const env = {
   port: Number(process.env.PORT ?? 4000),
-  clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
+  clientOrigin: new URL(process.env.CLIENT_ORIGIN ?? 'http://localhost:5173').origin,
   mongodbUri: process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/portfolio',
   resendApiKey: requireEnv('RESEND_API_KEY'),
   contactFromEmail: requireEnv('CONTACT_FROM_EMAIL'),
