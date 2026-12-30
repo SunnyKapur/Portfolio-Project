@@ -32,7 +32,7 @@ export function HeroSection() {
       />
       <HeroCurve />
 
-      <Container className="relative grid items-center gap-12 lg:grid-cols-[1.22fr_0.78fr] lg:gap-14">
+      <Container className="relative grid items-center gap-y-9 sm:gap-y-11 md:grid-cols-[1.22fr_0.78fr] md:gap-x-10 lg:gap-x-14">
         <div className="hero-copy">
           <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-text-muted sm:text-sm">
             <span aria-hidden className="h-px w-6 shrink-0 bg-accent" />
@@ -40,7 +40,7 @@ export function HeroSection() {
           </p>
 
           <h1
-            className="mt-5 max-w-[12ch] text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-text"
+            className="mt-5 max-w-[12ch] text-[clamp(min(11.4vw,2.75rem),7vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-text"
           >
             I build and ship <em className="text-violet-300 not-italic">full-stack</em> products.
           </h1>
@@ -49,19 +49,19 @@ export function HeroSection() {
             I build React interfaces, Node.js APIs, and Flutter apps, and take them from the first prototype to production.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-5">
-            <MagneticButton href="/projects">View my work</MagneticButton>
-            <Link to="/contact" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 px-5 text-sm font-medium text-text transition-colors hover:border-violet-300 hover:bg-white/10">
+          <div className="mt-8 flex flex-wrap items-center gap-2 min-[370px]:gap-5">
+            <MagneticButton href="/projects" className="max-[370px]:px-4">View my work</MagneticButton>
+            <Link to="/contact" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 px-4 min-[370px]:px-5 text-sm font-medium text-text transition-colors hover:border-violet-300 hover:bg-white/10">
               Get in touch <span aria-hidden>↗</span>
             </Link>
-          </div>
-
-          <div className="mt-9 border-t border-white/15 pt-6 sm:mt-11">
-            <HeroStats />
           </div>
         </div>
 
         <HeroVisual />
+
+        <div className="border-t border-white/15 pt-6 md:col-span-2 lg:col-span-1">
+          <HeroStats />
+        </div>
       </Container>
 
     </section>

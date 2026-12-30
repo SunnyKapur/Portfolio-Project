@@ -1,3 +1,4 @@
+import { AvatarThumbnail } from '@/shared/ui/Avatar'
 import { Container } from '@/shared/ui/Container'
 import { MouseRevealHeading } from '@/shared/ui/MouseRevealHeading'
 import { useMagnetic } from '@/shared/lib/hooks/useMagnetic'
@@ -49,8 +50,8 @@ export function Footer() {
       </Container>
 
       <Container className="flex flex-col items-center justify-between gap-4 border-t border-border py-6 text-sm text-text-muted sm:flex-row">
-        <span className="inline-flex items-center gap-2">
-          <img src="/favicon.svg?v=2" alt="" width={24} height={24} />
+        <span className="inline-flex items-center gap-3">
+          <AvatarThumbnail alt="" className="size-10 ring-1 ring-violet-300 ring-offset-2 ring-offset-bg" />
           © {hydrated && new Date().getFullYear()} {siteConfig.name}
         </span>
         <div className="flex items-center gap-6">

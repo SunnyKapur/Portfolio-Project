@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Avatar } from '@/shared/ui/Avatar'
+import { AvatarThumbnail } from '@/shared/ui/Avatar'
 import { Section } from '@/shared/ui/Section'
 import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
 import { siteConfig } from '@/shared/config/site'
@@ -11,13 +11,7 @@ export function AboutTeaser() {
     <Section data-theme="dark" className="bg-bg">
       <div ref={rootRef} className="grid gap-10 md:grid-cols-[0.4fr_0.6fr] md:gap-16">
         <div data-reveal>
-          <div className="h-24 w-24 overflow-hidden rounded-full border border-border">
-            <Avatar
-              loading="lazy"
-              className="h-full w-full object-cover"
-              style={{ transform: 'scale(2.6)', transformOrigin: '50% 38%' }}
-            />
-          </div>
+          <AvatarThumbnail className="size-24 ring-1 ring-violet-300/60 ring-offset-4 ring-offset-bg" />
           <p className="mt-4 text-sm uppercase tracking-[0.3em] text-text-muted">About</p>
         </div>
 

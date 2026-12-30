@@ -40,8 +40,8 @@ export function AboutPage() {
               </MagneticButton>
             </div>
           </div>
-          <div className="aspect-square w-full max-w-sm overflow-hidden rounded-3xl border border-border bg-surface shadow-(--shadow-soft) lg:col-start-1 lg:row-start-1">
-            <Avatar fetchPriority="high" className="h-full w-full object-cover" />
+          <div className="mx-auto aspect-square w-full max-w-sm rounded-3xl bg-linear-to-br from-sky-300 via-white to-violet-400 p-0.5 shadow-(--shadow-soft) lg:col-start-1 lg:row-start-1">
+            <Avatar fetchPriority="high" className="size-full rounded-[calc(1.5rem-2px)] object-cover" />
           </div>
         </div>
       </Section>
