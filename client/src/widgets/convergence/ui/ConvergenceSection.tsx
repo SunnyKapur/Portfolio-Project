@@ -1,11 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useNearViewport } from '@/shared/lib/hooks/useNearViewport'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useScrollTrigger } from '@/shared/lib/hooks/useScrollTrigger'
+import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import { Container } from '@/shared/ui/Container'
 import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
-
-gsap.registerPlugin(ScrollTrigger)
 
 // Two real hand renders (self-hosted in public/images, already lit in the
 // site's own violet on a pure-black backdrop) instead of one flattened
@@ -121,6 +120,10 @@ const CONNECTED_SKILLS = [
 export function ConvergenceSection() {
   const handsBoxRef = useRef<HTMLDivElement>(null)
   const loadHands = useNearViewport(handsBoxRef)
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const trigger = useScrollTrigger(loadHands && !prefersReducedMotion)
+  const staticScene = prefersReducedMotion || trigger === 'failed'
+  const sceneReady = loadHands && (staticScene || trigger === 'ready')
   const leftRef = useRef<HTMLImageElement>(null)
   const rightRef = useRef<HTMLImageElement>(null)
   const sparkRef = useRef<HTMLDivElement>(null)
@@ -129,6 +132,7 @@ export function ConvergenceSection() {
   const skillsRef = useScrollReveal<HTMLDivElement>()
 
   useLayoutEffect(() => {
+    if (!sceneReady) return
     const handsBox = handsBoxRef.current
     const left = leftRef.current
     const right = rightRef.current
@@ -168,9 +172,8 @@ export function ConvergenceSection() {
       }
     }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx = gsap.context(() => {
-      if (prefersReducedMotion) {
+      if (staticScene) {
         const placeStaticScene = () => {
           const scene = measureScene()
           gsap.set(left, { x: scene.leftClosedX, y: scene.leftLevelY, opacity: 1 })
@@ -244,7 +247,7 @@ export function ConvergenceSection() {
     }, handsBox)
 
     return () => ctx.revert()
-  }, [skillsRef])
+  }, [skillsRef, sceneReady, staticScene])
 
   return (
     <section data-theme="dark" className="relative overflow-hidden py-28">
@@ -276,7 +279,7 @@ export function ConvergenceSection() {
           seam because "black" and "the page's actual near-black" aren't
           the same color. Every layer here now shares one literal color,
           so there's no boundary left to seam at all. */}
-      <div ref={handsBoxRef} className="relative isolate mt-14 h-[85vh] min-h-120 w-full overflow-hidden bg-bg">
+      <div ref={handsBoxRef} style={{ visibility: sceneReady ? 'visible' : 'hidden' }} className="relative isolate mt-14 h-[85vh] min-h-120 w-full overflow-hidden bg-bg">
         {/* The scene measurement sets both image heights. The vertical offsets
             align the fingertips within those equally tall frames. */}
         {/* The image's own top edge — where it starts against the box's

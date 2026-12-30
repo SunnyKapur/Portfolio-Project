@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useScrollTrigger } from '@/shared/lib/hooks/useScrollTrigger'
 import { Container } from '@/shared/ui/Container'
 import { CrossfadeBackground } from '@/shared/ui/CrossfadeBackground'
 import { ProjectCard } from '@/entities/project/ui/ProjectCard'
@@ -9,8 +9,6 @@ import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import { panelBackgrounds } from '@/widgets/projects-showcase/lib/panelColors'
 import type { Project } from '@/entities/project/lib/project.types'
-
-gsap.registerPlugin(ScrollTrigger)
 
 interface FeaturedProjectsProps {
   projects: Project[]
@@ -29,13 +27,14 @@ interface DesktopScrollRowProps extends FeaturedProjectsProps {
 }
 
 function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowProps) {
+  const ready = useScrollTrigger(true) === 'ready'
   const pinRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     const pin = pinRef.current
     const track = trackRef.current
-    if (!pin || !track) return
+    if (!ready || !pin || !track) return
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
@@ -65,10 +64,10 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
     }, pin)
 
     return () => ctx.revert()
-  }, [projects.length, onActiveIndexChange])
+  }, [ready, projects.length, onActiveIndexChange])
 
   return (
-    <div ref={pinRef} className="relative overflow-hidden">
+    <div ref={pinRef} className={ready ? 'relative overflow-hidden' : 'relative overflow-x-auto'}>
       <div ref={trackRef} className="flex w-max gap-12 py-10 will-change-transform">
         {projects.map((project) => (
           <div key={project.id} style={{ width: CARD_WIDTH }} className="shrink-0">

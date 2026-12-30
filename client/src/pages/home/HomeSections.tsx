@@ -25,9 +25,11 @@ export default function HomeSections() {
         <Marquee items={otherSkills} direction="right" speed={32} />
       </div>
       <FeaturedProjects projects={projects} />
-      <ConvergenceSection />
-      <ProcessSection />
-      <AboutTeaser />
+      <div className="home-lower">
+        <ConvergenceSection />
+        <ProcessSection />
+        <AboutTeaser />
+      </div>
     </>
   )
 }

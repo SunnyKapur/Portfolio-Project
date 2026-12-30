@@ -75,6 +75,21 @@ body {
   animation: float-blob 16s ease-in-out infinite;
 }
 
+/* Use a soft gradient instead of blurring the hero glow on small screens. */
+@media (width < 768px) {
+  .animate-float-blob {
+    background: radial-gradient(closest-side, var(--color-accent-deep) 25%, transparent);
+    filter: none;
+  }
+
+  /* Keep the content available to search and keyboard navigation while
+     allowing the browser to skip layout and paint far below the hero. */
+  .home-lower {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 190rem;
+  }
+}
+
 @keyframes deep-dive-zoom {
   0%, 100% {
     transform: scale(1);

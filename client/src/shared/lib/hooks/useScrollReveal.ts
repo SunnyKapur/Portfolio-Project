@@ -1,45 +1,30 @@
-import { useLayoutEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useEffect, useRef } from 'react'
 
-gsap.registerPlugin(ScrollTrigger)
-
-// Fades/slides in every element matching `selector` inside the returned
-// ref as it scrolls into view. Intended for section-level reveal effects.
+// A one-time reveal needs no scroll listener or synchronous layout measurement.
 export function useScrollReveal<T extends HTMLElement>(selector = '[data-reveal]') {
   const ref = useRef<T>(null)
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const root = ref.current
-    if (!root) return
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    const ctx = gsap.context(() => {
-      const targets = root.querySelectorAll(selector)
-      if (!targets.length) return
-
-      if (prefersReducedMotion) {
-        gsap.set(targets, { opacity: 1, y: 0 })
-        return
-      }
-
-      gsap.set(targets, { opacity: 0, y: 40 })
-      gsap.to(targets, {
-        opacity: 1,
-        y: 0,
-        duration: 0.9,
-        ease: 'power3.out',
-        stagger: 0.12,
-        scrollTrigger: {
-          trigger: root,
-          start: 'top 80%',
-          once: true,
-        },
+    const animations: Animation[] = []
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      if (root.contains(document.activeElement)) return
+      root.querySelectorAll(selector).forEach((target, index) => {
+        animations.push(target.animate(
+          [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 900, delay: index * 120, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' },
+        ))
       })
-    }, root)
-
-    return () => ctx.revert()
+    })
+    observer.observe(root)
+    return () => {
+      observer.disconnect()
+      animations.forEach(animation => animation.cancel())
+    }
   }, [selector])
 
   return ref
