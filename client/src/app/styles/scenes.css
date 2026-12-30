@@ -15,17 +15,38 @@
 .scene-label::before { content: '✦'; margin-right: 12px; }
 .scene-title { margin-top: 16px; font: 720 clamp(48px,6.7vw,96px)/.99 var(--font-display); letter-spacing: -.062em; }
 .scene-title em { color: #c4b5fd; font-style: normal; }
-.bio-scene::before {
-  content: ''; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg,#080711 6%,#080711b5 42%,transparent),url('/images/earth-wide.webp') center/cover;
-  opacity: .45;
-}
+.bio-scene { background:radial-gradient(ellipse at 76% 48%,#221447,transparent 55%),#080711; }
 .bio-layout { position:relative; display:grid; grid-template-columns: 1.24fr 1fr; align-items:center; gap:0 6%; }
-.bio-orbit { position:relative; grid-area:1/2/3; margin: 9%; }
-.bio-print { aspect-ratio: .88; border-radius: 48% 48% 22px 22px; overflow:hidden; rotate:4deg; border: 1px solid #d7bcff99; box-shadow: 0 0 96px #8954fb44; }
+.bio-orbit { position:relative; grid-area:1/2/3; margin:9%; isolation:isolate; perspective:1000px; }
+.bio-orbit::before {
+  content:''; position:absolute; inset:-28% -44%; pointer-events:none;
+  background:radial-gradient(ellipse 29% 40% at 30% 40%,#2684ff54,transparent),
+    radial-gradient(ellipse 29% 36% at 70% 64%,#ad40ff66,transparent);
+}
+.portrait-waves {
+  position:absolute; width:200%; max-width:none; height:auto; left:-50%; top:50%;
+  translate:0 -50%; pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent 11%,black 21%,black 87%,transparent);
+  overflow:visible;
+}
+.wave-fan { transform-origin:400px 300px; }
+.wave-pulse { stroke-dasharray:3 47; }
+.bio-print {
+  position:relative; aspect-ratio:.94; border-radius:clamp(24px,3vw,44px);
+  overflow:hidden; border:1px solid transparent;
+  background:linear-gradient(#111022,#111022) padding-box,
+    linear-gradient(130deg,#aff6ff,#8170bc55 36%,#b78bff66 65%,#ffd3ff) border-box;
+  box-shadow:0 24px 52px #05021188,0 0 32px #8059ff30;
+}
 .bio-print img { transition:transform .85s cubic-bezier(.18,.8,.2,1); }
-.bio-orbit .motion-chip { position:absolute; left:-11%; top:19%; }
-.bio-orbit .motion-chip:last-child { left:auto; right:-11%; top:81%; }
+.bio-orbit .motion-chip { position:absolute; left:-10%; top:14%; pointer-events:none; }
+.bio-orbit .motion-chip:last-child { left:auto; right:-10%; top:80%; }
+@keyframes wave-drift { from { transform:rotate(-9deg) scaleY(.93); } to { transform:rotate(12deg) scaleY(1.14); } }
+@keyframes wave-travel { to { stroke-dashoffset:-100; } }
+@keyframes photo-scroll { from { translate:0 6%; } to { translate:0 -6%; } }
+@media (max-width:1023px) {
+  .bio-orbit .motion-chip { padding:6px 10px; gap:6px; font-size:12px; }
+}
 .bio-body dd { color:#e3d7ff; }
 .bio-path .scene-title { font-size:clamp(46px,5.3vw,78px); }
 .bio-path :is(.scene-label,em) { color:#6d36d1; }
@@ -87,7 +108,22 @@
   .flight > path { animation:flight-trail 5s linear infinite; }
   .flight g, .bio-orbit .motion-chip { animation:plane-float 2.8s ease-in-out infinite alternate; }
   .bio-orbit .motion-chip:last-child { animation-direction:alternate-reverse; }
-  .bio-orbit:hover img { transform:scale(1.075); }
+  .wave-fan { animation:wave-drift 7s ease-in-out infinite alternate; }
+  .portrait-waves > g:last-child .wave-fan { animation-duration:9s; animation-delay:-4s; }
+  .wave-pulse { animation:wave-travel 5s linear infinite; }
+  .portrait-waves > g:last-child .wave-pulse { animation-direction:reverse; }
+  .portrait-waves {
+    transform:translate(calc(var(--tilt-x,0) * -38px),calc(var(--tilt-y,0) * -32px));
+    transition:transform .65s ease-out;
+  }
+  .bio-print {
+    transform:rotateY(calc(var(--tilt-x,0) * 12deg)) rotateX(calc(var(--tilt-y,0) * -12deg));
+    transition:transform .45s ease-out;
+  }
+  @supports (animation-timeline:view()) {
+    .bio-print { animation:photo-scroll linear both; animation-timeline:view(); }
+  }
+  @media (hover:hover) { .bio-orbit:hover img { transform:scale(1.04); } }
   .inner-scene h1,.bio-body,.signal-form { animation:inner-enter .75s cubic-bezier(.2,.76,.2,1) backwards; }
   .signal-form,.bio-body { animation-delay:.14s; }
 }
@@ -97,8 +133,7 @@
 }
 @media (max-width:767px) {
   .bio-layout { display:block; }
-  .bio-scene::before { background-image:url('/images/earth-tall.webp'); opacity:.18; }
-  .bio-orbit { width:min(72%,310px); margin:48px auto; }
+  .bio-orbit { width:min(78%,320px); margin:56px auto; }
   .bio-heading { text-align:center; }
   .bio-heading .scene-title { font-size:13vw; }
   .bio-body p { margin-inline:auto; }

@@ -24,7 +24,17 @@
   content:''; position:absolute; inset:6%; border:1px solid #cabdff24; border-radius:50%; pointer-events:none;
 }
 .star-sculpture::after { inset:0; border-style:dashed; opacity:.68; }
+.star-options { display:flex; gap:8px; margin-top:26px; flex-wrap:wrap; }
+.star-options button {
+  min-height:46px; padding:8px clamp(12px,1.6vw,24px);
+  border:1px solid #ffffff45; border-radius:999px; background:#ffffff08;
+  font-size:clamp(14px,1.2vw,17px); font-weight:600; cursor:pointer;
+}
+.star-options button:hover { border-color:#cbb9ff; }
+.star-options button[aria-pressed=true] { background:#cebaff; color:#1d0e39; }
+.star-options button:focus-visible { outline:2px solid white; outline-offset:4px; }
 @media(max-width:800px){
+  .star-options { justify-content:center; }
   .particle-play { grid-template-columns:1fr; gap:20px; text-align:center; padding:66px 6vw; }
   .star-sculpture { width:min(100%,420px); margin:auto; }
   .particle-play h2 { font-size:clamp(48px,11vw,72px); margin:16px 0; }

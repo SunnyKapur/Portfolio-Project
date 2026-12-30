@@ -11,6 +11,7 @@ import { followLight } from '@/shared/motion/followLight'
 import { ParticleWord } from '@/widgets/hero/ui/ParticleWord'
 import { Starfield } from '@/shared/ui/Starfield'
 import { usePauseOffscreen } from '@/shared/lib/hooks/usePauseOffscreen'
+import { PortraitWaves } from './PortraitWaves'
 
 export function AboutPage() {
   const skills = useRef<HTMLDivElement>(null)
@@ -62,13 +63,34 @@ export function AboutPage() {
             </h1>
             <p className="mt-2 text-text-muted">{siteConfig.role}</p>
           </div>
-          <div className="bio-orbit">
-            <div className="portrait-orbit" aria-hidden><i /><i /></div>
+          <div className="bio-orbit"
+            onPointerMove={event => {
+              if (event.pointerType !== 'mouse') return
+              const frame = event.currentTarget
+              const box = frame.getBoundingClientRect()
+              frame.style.setProperty('--tilt-x', String((event.clientX - box.left) / box.width - .5))
+              frame.style.setProperty('--tilt-y', String((event.clientY - box.top) / box.height - .5))
+            }}
+            onPointerLeave={({ currentTarget }) => {
+              currentTarget.style.removeProperty('--tilt-x')
+              currentTarget.style.removeProperty('--tilt-y')
+            }}>
+            <PortraitWaves />
             <div ref={portrait} className="bio-print">
               <Avatar fetchPriority="high" className="size-full object-cover" />
             </div>
-            <span className="motion-chip" aria-hidden>〈/〉 React</span>
-            <span className="motion-chip" aria-hidden>✦ Flutter</span>
+            <span className="motion-chip" aria-hidden>
+              <svg width="22" height="22" viewBox="-12 -12 24 24" fill="none" stroke="#76e4ff">
+                <circle r="1.6" fill="#76e4ff"/>
+                {[0,60,120].map(angle => <ellipse key={angle} rx="11" ry="4.2" transform={`rotate(${angle})`} />)}
+              </svg>React
+            </span>
+            <span className="motion-chip" aria-hidden>
+              <svg width="18" height="21" viewBox="0 0 18 22">
+                <path fill="#60deff" d="M1 11 12 0h6L4 14zm5 5 6-6h6l-9 9z"/>
+                <path fill="#5099ff" d="m6 16 3-3 9 9h-6z"/>
+              </svg>Flutter
+            </span>
           </div>
           <div className="bio-body">
             <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-text-muted sm:text-lg">

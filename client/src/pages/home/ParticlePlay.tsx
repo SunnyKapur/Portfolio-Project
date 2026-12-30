@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 
 const tau = Math.PI * 2
+const shapes = ['Knot', 'Galaxy', 'Globe']
 
 // Stable point identities let the same stars travel between shapes.
 function points(count: number) {
@@ -24,6 +25,9 @@ function points(count: number) {
 
 export function ParticlePlay() {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const [active, setActive] = useState(0)
+  const selected = useRef(0)
+  const redraw = useRef<(() => void) | null>(null)
 
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const pointer = useRef({ x: -2, y: -2, burst: 0 })
@@ -32,8 +36,7 @@ export function ParticlePlay() {
     const ctx = el?.getContext('2d')
     if (!el || !ctx) return
     const cloud = points(el.clientWidth < 500 ? 1550 : 3000)
-    let selected = 0
-    const current = cloud.map(p => [...p[selected]])
+    const current = cloud.map(p => [...p[selected.current]])
     let frame = 0, last = 0, time = 0, visible = false, galaxy = 0
     function draw(now: number) {
       if (!el || !ctx || !visible) return
@@ -45,7 +48,7 @@ export function ParticlePlay() {
       const size = el.width
       const mouse = pointer.current
       mouse.burst *= .9
-      galaxy += ((selected === 1 ? 1 : 0) - galaxy) * (reduced ? 1 : .09)
+      galaxy += ((selected.current === 1 ? 1 : 0) - galaxy) * (reduced ? 1 : .09)
       const angle = reduced ? .2 : time*.24
       const c = Math.cos(angle), s = Math.sin(angle)
       const spin = reduced ? 0 : .38 * Math.sin(time*.42)
@@ -53,7 +56,7 @@ export function ParticlePlay() {
       ctx.clearRect(0,0,size,size)
       ctx.globalCompositeOperation = 'lighter'
       current.forEach((p,i) => {
-        const goal = cloud[i][selected]
+        const goal = cloud[i][selected.current]
         for (let k=0;k<3;k++) p[k] += (goal[k]-p[k]) * (reduced ? 1 : .095)
         // Orbit the galaxy in its own plane so its arms never turn edge-on.
         const z = (p[2]*c - p[0]*s)*(1-galaxy) + p[2]*galaxy
@@ -81,29 +84,47 @@ export function ParticlePlay() {
     observer.observe(el)
     const resize = new ResizeObserver(refresh)
     resize.observe(el)
+    redraw.current = reduced ? refresh : null
+    // Keep a manual choice until scrolling crosses the next shape boundary.
+    let scrollShape = -1
     function morph() {
       if (!el || reduced) return
       const box = el.getBoundingClientRect()
       const progress = (window.innerHeight - box.top) / (window.innerHeight + box.height)
       const next = progress < .36 ? 0 : progress < .62 ? 1 : 2
-      if (next === selected) return
-      selected = next
-      pointer.current.burst = .24
+      if (next === scrollShape) return
+      scrollShape = next
+      choose(next)
     }
     morph()
     if (!reduced) window.addEventListener('scroll', morph, { passive: true })
     return () => {
+      redraw.current = null
       cancelAnimationFrame(frame)
       resize.disconnect()
       observer.disconnect()
       window.removeEventListener('scroll', morph)
     }
   },[reduced])
+  function choose(index: number) {
+    if (selected.current === index) return
+    selected.current = index
+    setActive(index)
+    pointer.current.burst = .24
+    redraw.current?.()
+  }
   return <section id="particles" className="particle-play" data-theme="dark">
     <div>
       <p className="scene-label">Interactive playground</p>
       <h2>Shape the <em>stars.</em></h2>
-      <p>{reduced ? 'A knot drawn with stars.' : 'Scroll from a knot to a galaxy and a globe. Move through the stars to scatter them.'}</p>
+      <p>{reduced ? 'Choose a shape to see it drawn in stars.' : 'Scroll or choose a shape. Move through the stars to scatter them.'}</p>
+      <div className="star-options" role="group" aria-label="Star shape">
+        {shapes.map((shape, index) => (
+          <button key={shape} type="button" aria-pressed={active === index} onClick={() => choose(index)}>
+            {shape}
+          </button>
+        ))}
+      </div>
     </div>
     <div className="star-sculpture" aria-hidden
       onPointerMove={e=>{

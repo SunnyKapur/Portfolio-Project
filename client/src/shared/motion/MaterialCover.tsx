@@ -39,7 +39,7 @@ export function MaterialCover({ src, effect, variant, previewReady, sizes = '(mi
     const renderer = await import('./materials').catch(() => null)
     if (token !== request.current || !renderer || !canvas.current || !image.current || document.hidden) return
     stop.current = renderer.playMaterial(canvas.current, image.current, effect, x, y, 1050)
-  }, [cancel, effect, ready, reduced, variant])
+  }, [cancel, effect, ready, reduced])
 
   useEffect(() => {
     if (!ready || reduced || !image.current || previewReady === false) return
