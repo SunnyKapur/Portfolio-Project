@@ -8,6 +8,8 @@
 
 ## Release and next steps
 
+- On 30 December 2026, `a20b0e5` restored the Home shape controls and refreshed the About portrait. Local lint, builds, three server tests and 60 Chromium route and viewport checks passed. See [release checks](README.md#release-checks-on-30-december-2026).
+- On 30 December 2026, `b66ef13` shipped the [responsive motion update](README.md#motion-and-responsive-layouts). Chromium checked ten routes at six simulated viewport sizes. All ten production routes and 49 files matched the build. The earlier performance figures apply to `c3bafc9`.
 - On 30 December 2026, `585bad0` deferred Home content and scroll animations, `cf1c82e` added the workspace portrait and `c3bafc9` shipped the branding, typography, hover effects and six project covers. All ten live routes and 46 files matched the build. See [release checks](README.md#release-checks-on-30-december-2026) for the responsive and performance results.
 - Render and the Vercel proxy initially returned 502s or timed out on 30 December. Both health endpoints recovered to 200 and public GET contact returned 405. The cause is unconfirmed. If this recurs, compare the two health endpoints and review Render logs before diagnosing the issue.
 - On 20 December 2026, `da73e9e` (server dependencies) and `8ca83b8` (frontend) reached `main`. Production checks matched the frontend build on all ten public routes. The sitemap, robots file, AVIF portrait, résumé and API health check passed.
@@ -19,6 +21,8 @@
 
 ## Content decisions
 
+- Keep the Knot, Galaxy and Globe buttons in Home’s [Shape the stars](client/src/pages/home/ParticlePlay.tsx) section alongside scroll controls. Preserve manual selection with reduced motion. On About, keep the original portrait, [SVG light waves](client/src/pages/about/PortraitWaves.tsx), pointer tilt and static reduced-motion fallback.
+- Keep each project's cover effect distinct across Home, Projects and detail pages using [coverEffects.ts](client/src/shared/motion/coverEffects.ts). Trigger playback on entry and replay on hover without Play buttons. Preserve reduced motion, mobile swipe and the short-screen card fallback. Keep `studio.html` development-only.
 - Keep Education in the downloadable résumé only. The About page focuses on experience, technical skills and project examples.
 - The skills catalog lives in `client/src/entities/skill/api/skills.data.ts`. The Home marquee uses a shorter typed list in `client/src/pages/home/HomeSections.tsx`. Next.js is a listed skill. The application uses Vite.
 - The two-page résumé is `client/public/resume.pdf`. GitHub, Portfolio and LinkedIn have separate clickable areas. The portfolio target is https://www.sunnykapur.online/. The résumé includes Next.js, GSAP and Framer Motion and omits Agile/Scrum wording.

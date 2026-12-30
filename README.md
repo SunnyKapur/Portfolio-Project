@@ -4,9 +4,9 @@ Sunny Kapur’s full-stack developer portfolio. It showcases selected web projec
 
 [Live portfolio](https://www.sunnykapur.online/) · [About and skills](https://www.sunnykapur.online/about) · [Download résumé](https://www.sunnykapur.online/resume.pdf) · [API health check](https://www.sunnykapur.online/api/health)
 
-**Live release · 30 December 2026 · [`c3bafc9`](https://github.com/SunnyKapur/Portfolio-Project/commit/c3bafc98d3d2f34243c2f8950cc957e419cc42e3)**
+**Frontend release · 30 December 2026 · [`a20b0e5`](https://github.com/SunnyKapur/Portfolio-Project/commit/a20b0e5ce5d9bd5a6679c0bbb5b5fcb58086904a)**
 
-The [portfolio](https://www.sunnykapur.online/) now features a workspace portrait, a handwritten S monogram, locally hosted typography and six responsive [project covers](https://www.sunnykapur.online/projects). All ten public routes and 46 files matched the production build. See the [release checks](#release-checks-on-30-december-2026) for performance measurements and API recovery.
+The [portfolio](https://www.sunnykapur.online/) includes selectable star shapes on Home, an animated portrait on About and six distinct [project cover effects](https://www.sunnykapur.online/projects). See the [release checks](#release-checks-on-30-december-2026) for responsive testing and deployment history.
 
 **Activation pending** — [Signed visitor identification](#contact-rate-limiting-behind-vercel) passed local tests. Deploying the code without the shared secret keeps the existing socket-based rate limit in place.
 
@@ -73,7 +73,9 @@ The [Home marquee](client/src/pages/home/HomeSections.tsx) uses a selection of n
 
 ## Motion and responsive layouts
 
-Home stars morph from a knot into a galaxy and a globe as the visitor scrolls. On About, scrolling or moving the pointer lights up the skills grid. Contact keeps the form independent of the animated background.
+In [Shape the stars](client/src/pages/home/ParticlePlay.tsx), scroll or select **Knot**, **Galaxy** or **Globe** with a mouse, touch or keyboard. The selected button stays highlighted until the next scroll boundary. With reduced motion, the buttons switch between static shapes.
+
+On [About](client/src/pages/about/AboutPage.tsx), two [SVG light waves](client/src/pages/about/PortraitWaves.tsx) move behind the original workspace portrait. The frame tilts with the mouse and shifts on scroll in browsers supporting CSS view timelines. Reduced motion keeps the portrait and waves still. Scrolling or moving the pointer lights up the skills grid. Contact keeps the form independent of the animated background.
 
 [Project covers](client/src/shared/motion/MaterialCover.tsx) play as they enter the viewport and replay on mouse hover. The same [effect mapping](client/src/shared/motion/coverEffects.ts) applies to Home cards, the Projects showcase and detail banners. In the showcase, the cover waits for its [GSAP entrance](client/src/widgets/projects-showcase/lib/projectTransition.ts) to finish. Moving on cancels pending playback.
 
@@ -188,6 +190,19 @@ The [Vite SEO plugin](client/seo-plugin.ts) builds a separate HTML head for each
 The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the browser can display them before React loads. React hydrates this markup on Home, renders the other routes on the client and updates metadata during navigation. Keep browser-only effects and random values out of the initial prerender. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
 
 ### Release checks on 30 December 2026
+
+#### Home and About update `a20b0e5`
+
+Lint, both builds and three server tests passed. Chromium checked all ten routes at the six viewport sizes listed below. Separate checks covered mobile tap and desktop click on the three shape buttons, portrait motion, desktop tilt and reduced motion. These checks used browser emulation.
+
+#### Motion release `b66ef13`
+
+- Lint, both builds and all three local server tests passed.
+- Chromium checked all ten routes at 320 × 600, 390 × 844, 768 × 1024, 844 × 390, 1024 × 768 and 1440 × 900. These were simulated viewports. Separate checks covered scroll playback, hover replay and reduced motion.
+- All ten live routes matched the build, canonical URLs and security headers. All 49 checked files matched, including the 18 cover variants, fonts, portrait, résumé, sitemap and robots file.
+- After temporary HTTP 502 responses, Render and Vercel both returned 200 for `GET /api/health`. Public `GET /api/contact` returned 405. No message was submitted.
+
+#### Earlier branding release `c3bafc9`
 
 The release included deferred Home content and scroll animations (`585bad0`), the workspace portrait (`cf1c82e`) and the branding, typography, hover effects and project covers (`c3bafc9`).
 
