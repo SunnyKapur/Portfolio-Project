@@ -8,7 +8,7 @@ interface MagneticButtonProps {
   // For a real file (e.g. a resume PDF) rather than an internal route —
   // renders a plain <a download> instead of a router <Link>, since Link
   // would try to client-side-navigate to it instead of downloading it.
-  download?: boolean
+  download?: boolean | string
 }
 
 export function MagneticButton({ href, className = '', download, children }: PropsWithChildren<MagneticButtonProps>) {
@@ -30,7 +30,7 @@ export function MagneticButton({ href, className = '', download, children }: Pro
 
   if (download) {
     return (
-      <a ref={ref} href={href} download onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} className={sharedClassName}>
+      <a ref={ref} href={href} download={download} onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} className={sharedClassName}>
         {content}
       </a>
     )

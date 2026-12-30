@@ -8,5 +8,6 @@ build/
 Thumbs.db
 *.log
 npm-debug.log*
+/output/pdf/Sunny-Kapur-Resume-*.pdf
 .vscode/*
 !.vscode/extensions.json

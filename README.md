@@ -4,7 +4,7 @@ Sunny Kapur’s full-stack developer portfolio. It showcases selected web projec
 
 [Live portfolio](https://www.sunnykapur.online/) · [About and skills](https://www.sunnykapur.online/about) · [Download résumé](https://www.sunnykapur.online/resume.pdf) · [API health check](https://www.sunnykapur.online/api/health)
 
-**Frontend release · 31 December 2026 · [`df31bad`](https://github.com/SunnyKapur/Portfolio-Project/commit/df31bada72d7f62a2baaa85148557c5aa796e8c2)**
+**Résumé and portfolio update · 31 December 2026**
 
 The [portfolio](https://www.sunnykapur.online/) includes selectable star shapes on Home, an illustrated skills grid on About and six distinct [project cover effects](https://www.sunnykapur.online/projects). See the [release checks](#release-checks-on-31-december-2026) for responsive testing and performance results.
 
@@ -32,6 +32,8 @@ A live contact form test reached Gmail on 19 December 2026. The matching Atlas d
 - About includes an [experience timeline](https://www.sunnykapur.online/about#experience) and [nine skill categories](https://www.sunnykapur.online/about#skills). The first three cards link to project examples. The other six use [inline SVG illustrations](client/src/widgets/skills-grid/ui/SkillArt.tsx). The contact invitation replaces the standard footer invitation on About only.
 - Next.js, GSAP and Framer Motion appear in the Home marquee, About skills and résumé. The portfolio itself runs on React and Vite.
 - Education appears only in the résumé. The PDF header has independent GitHub, Portfolio and LinkedIn links. Portfolio opens the canonical HTTPS site.
+- The two-page résumé lists GramSabha, HariShanti and [Personal Twilio Dialer](https://twillio-caller-application.vercel.app/). The dialer replaces Live Cricket only in the PDF. Live Cricket remains in the portfolio.
+- The [About page](https://www.sunnykapur.online/about) and local studio download the PDF as `Sunny-Kapur-Resume-2026-12-31.pdf`. For the next revision, replace `client/public/resume.pdf` and update both the URL version and filename in [site settings](client/src/shared/config/site.ts). Keep the public path `/resume.pdf` stable for existing links.
 - Home and Projects share the same order — GramSabha, HariShanti, Personal Twilio Dialer, Live Cricket Score & Commentary, BidArena and Sher Tax. Twilio has a live demo. Cricket and Sher Tax have detail pages only.
 - BidArena retains the repository name and route ID `bidnaam`. Its [detail page](https://www.sunnykapur.online/projects/bidnaam) explains concurrent bid processing. The dashboard, profile, watchlist and replay views use mock data.
 - [Personal Twilio Dialer](https://www.sunnykapur.online/projects/personal-twilio-dialer) explains browser calling with WebRTC and the Twilio Voice SDK. International destinations depend on the account’s dialing permissions.
@@ -192,6 +194,8 @@ The [Vite SEO plugin](client/seo-plugin.ts) builds a separate HTML head for each
 The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the browser can display them before React loads. React hydrates this markup on Home, renders the other routes on the client and updates metadata during navigation. Keep browser-only effects and random values out of the initial prerender. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
 
 ### Release checks on 31 December 2026
+
+The résumé check confirmed two pages, the original first page and Education text, six existing hyperlinks and the new Twilio link. Local Chromium downloads from About matched the public PDF byte for byte at 390 and 1440 px and used the dated filename.
 
 Server commit `da4fb5c` updates the email SDK. Frontend commit `df31bad` updates About, the project descriptions and the reload intro.
 

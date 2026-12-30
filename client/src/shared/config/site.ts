@@ -6,7 +6,8 @@ export const siteConfig = {
   phone: '+91-9304773862',
   avatarUrl: '/avatar.jpg',
   avatarAvif: '/avatar.avif',
-  resumeUrl: '/resume.pdf',
+  resumeUrl: '/resume.pdf?v=2026-12-31',
+  resumeFilename: 'Sunny-Kapur-Resume-2026-12-31.pdf',
   socials: {
     github: 'https://github.com/SunnyKapur',
     linkedin: 'https://www.linkedin.com/in/sunny-kapur-025821261/',

@@ -122,7 +122,7 @@ export function AboutPage() {
             </div>
 
             <div className="mt-8">
-              <MagneticButton href={siteConfig.resumeUrl} download>
+              <MagneticButton href={siteConfig.resumeUrl} download={siteConfig.resumeFilename}>
                 Download resume
               </MagneticButton>
             </div>

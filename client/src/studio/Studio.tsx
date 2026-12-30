@@ -104,7 +104,7 @@ function Hero({ quiet }: { quiet: boolean }) {
         </svg>
         <span>↓</span>
       </a>
-      <a href={siteConfig.resumeUrl} download className="resume">Download résumé <span>↓</span></a>
+      <a href={siteConfig.resumeUrl} download={siteConfig.resumeFilename} className="resume">Download résumé <span>↓</span></a>
     </section>
   )
 }
@@ -251,7 +251,7 @@ function Story() {
         </div>
       </section>
       <section id="experience" className="studio-section journey">
-        <div className="section-label"><span>04 / Experience</span><a href={siteConfig.resumeUrl} download>Résumé ↓</a></div>
+        <div className="section-label"><span>04 / Experience</span><a href={siteConfig.resumeUrl} download={siteConfig.resumeFilename}>Résumé ↓</a></div>
         <h2 className="display">My path<span>.</span></h2>
         {experience.map((job, i) => (
           <details key={job.id} open={!i}>
