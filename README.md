@@ -4,8 +4,9 @@ Sunny Kapur’s full-stack developer portfolio. It showcases selected web projec
 
 [Live portfolio](https://www.sunnykapur.online/) · [About and skills](https://www.sunnykapur.online/about) · [Download résumé](https://www.sunnykapur.online/resume.pdf) · [API health check](https://www.sunnykapur.online/api/health)
 
-**Security release verified · 21 December 2026 · `256a537`**
-All ten public pages served the expected JavaScript bundle, canonical URLs and security headers. The résumé, portrait, [sitemap](https://www.sunnykapur.online/sitemap.xml), [robots.txt](https://www.sunnykapur.online/robots.txt) and API health check passed. Render’s CORS preflight returned HTTP 204 with the expected methods and headers.
+**Live release · 30 December 2026 · [`c3bafc9`](https://github.com/SunnyKapur/Portfolio-Project/commit/c3bafc98d3d2f34243c2f8950cc957e419cc42e3)**
+
+The [portfolio](https://www.sunnykapur.online/) now features a workspace portrait, a handwritten S monogram, locally hosted typography and six responsive [project covers](https://www.sunnykapur.online/projects). All ten public routes and 46 files matched the production build. See the [release checks](#release-checks-on-30-december-2026) for performance measurements and API recovery.
 
 **Activation pending** — [Signed visitor identification](#contact-rate-limiting-behind-vercel) passed local tests. Deploying the code without the shared secret keeps the existing socket-based rate limit in place.
 
@@ -15,11 +16,11 @@ A live contact form test reached Gmail on 19 December 2026. The matching Atlas d
 
 | Route | Page |
 | --- | --- |
-| `/` | Animated hero, skills marquee, featured projects, scroll-driven hand animation, work process, and About teaser |
-| `/projects` | Horizontal showcase on taller desktop viewports and a readable card grid on smaller screens or with reduced motion enabled |
-| `/projects/:id` | Project image, description, technology tags, and external links where available |
+| `/` | Particle hero, skills marquee, featured projects, GramSabha performance story, interactive stars, hand animation, work process and About teaser |
+| `/projects` | Scroll and swipe showcase with a card list for short screens and reduced motion |
+| `/projects/:id` | Animated banner, description, technology tags, available external links and a Next project preview |
 | `/about` | Profile, experience timeline, skills with project examples, and résumé download |
-| `/contact` | Contact details and form with sending, validation, error, and success feedback |
+| `/contact` | Animated paper plane, contact links and a form with validation and delivery feedback |
 | Unmatched paths | A 404 page with a link back to Home |
 
 - The Home header, project cards, About layout, and contact form adapt to desktop and mobile. Project card descriptions, tags, and actions remain visible without hover.
@@ -27,18 +28,18 @@ A live contact form test reached Gmail on 19 December 2026. The matching Atlas d
 - First visits to Home open directly on the hero. The site uses a light base palette with dark styling scoped to individual sections.
 - Refreshing any page plays a 1.4-second [reload animation](client/src/widgets/preloader/ui/ReloadIntro.tsx). Sunny Kapur’s name appears over a starfield as the counter advances from `000` to `100` with the progress bar. Both follow the same animation timeline. First visits, in-app navigation and reduced-motion sessions skip the animation.
 - Home and About show **2+ years of experience**. The downloadable résumé uses the name **Sunny Kapur** and the same experience figure.
-- The Sunny Kapur monogram appears in the header, footer, browser tab and Apple touch icon.
+- The handwritten S monogram appears in the header, browser tab and Apple touch icon. Home and About use the same workspace portrait, with cropped thumbnails in the About teaser and footer. The hero portrait tilts, zooms and catches light on hover when motion is enabled.
 - About groups skills into nine categories. The frontend, backend and testing cards link to GramSabha, the live cricket platform and HariShanti as examples of how those skills were used.
 - Next.js, GSAP and Framer Motion appear in the Home marquee, About skills and résumé. The portfolio itself runs on React and Vite.
 - Education appears only in the résumé. The PDF header has independent GitHub, Portfolio and LinkedIn links. Portfolio opens the canonical HTTPS site.
-- Sher Tax remains in the project collection without a live link. The résumé also omits the Cricket project link that incorrectly pointed to Sher Tax.
+- Home and Projects share the same order — GramSabha, HariShanti, Personal Twilio Dialer, Live Cricket Score & Commentary, BidNaam and Sher Tax. Twilio has a live demo. Cricket and Sher Tax have detail pages only.
 
 ## Repository structure
 
 ```text
 portfolio/
 ├── client/
-│   ├── public/              # Résumé, avatar, favicon, and hand images
+│   ├── public/              # Résumé, portrait, icons, project covers and backgrounds
 │   └── src/
 │       ├── app/             # Router, root layout, Redux store, and theme
 │       ├── pages/           # Route components and data loaders
@@ -65,10 +66,29 @@ The [Home marquee](client/src/pages/home/HomeSections.tsx) uses a selection of n
 
 - The build prerenders the Home hero. The remaining Home sections load separately after the browser gets a frame to paint the hero. Redux and the contact store load with the contact page.
 - Home and About preload the AVIF portrait with a JPEG fallback. The site serves Bricolage Grotesque for headings and DM Sans for body text locally, uses responsive WebP versions of the [Earth backdrop](https://images.unsplash.com/photo-1451187580459-43490279c0fa) and pauses ambient effects offscreen.
-- Project cards and hand images start loading near the viewport. Project details use responsive image sizes.
+- Project cards and hand images start loading near the viewport. Each of the six [illustrative covers](client/public/images/projects) has three local WebP sizes. When replacing a cover, keep `<id>-480.webp`, `<id>-960.webp` and `<id>.webp` (1774 px) in sync with [the image helper](client/src/entities/project/lib/projectImage.ts). Check the card, full-screen showcase and wide detail banner crops.
 - Scrolling uses native browser input. GSAP still controls the pinned project showcases and hand animation.
 - Visible showcases fetch the current backdrop and its immediate neighbours. The header updates only when its visible state changes, and the hand animation shares one set of measurements per layout refresh.
 - The contact form uses the browser’s `fetch` API and clears its fields on a successful response. Field-level validation errors preserve the draft.
+
+## Motion and responsive layouts
+
+Home stars morph from a knot into a galaxy and a globe as the visitor scrolls. On About, scrolling or moving the pointer lights up the skills grid. Contact keeps the form independent of the animated background.
+
+[Project covers](client/src/shared/motion/MaterialCover.tsx) play as they enter the viewport and replay on mouse hover. The same [effect mapping](client/src/shared/motion/coverEffects.ts) applies to Home cards, the Projects showcase and detail banners. In the showcase, the cover waits for its [GSAP entrance](client/src/widgets/projects-showcase/lib/projectTransition.ts) to finish. Moving on cancels pending playback.
+
+| Project | Slide entrance | Cover effect |
+| --- | --- | --- |
+| GramSabha News CMS | Paper roll | Paper Burn |
+| HariShanti | Lens opening | Ink Reveal |
+| Personal Twilio Dialer | Waveform bars | Portal Zoom |
+| Live Cricket | Diagonal sweep | Pond Ripple |
+| BidNaam | Card slide | Glass Shatter |
+| Sher Tax | Centre unfold | Silk Wave |
+
+At 320 ? 600 CSS pixels or larger, scroll vertically or swipe horizontally on [Projects](http://localhost:5173/projects). The arrows, progress markers and left/right keys inside the showcase also navigate projects. Shorter or narrower viewports use cards. Reduced motion switches to cards and disables cover playback.
+
+For a responsive release check, open every sitemap route at phone, landscape, tablet and desktop sizes. Check the Home marquee, mobile menu, About skills grid, project controls and Contact fields for clipping. Test navigation with reduced motion enabled. Keep contact checks read-only.
 
 ## Run locally
 
@@ -79,6 +99,10 @@ npm run install:all
 ```
 
 For UI-only work, run `npm run dev:client`. To run the full stack, copy [`server/.env.example`](server/.env.example) to `server/.env` and fill in the MongoDB and email settings.
+
+The [local studio preview](http://localhost:5173/studio.html) is a separate Vite development entry. Compare it with the [regular local homepage](http://localhost:5173/). The production build excludes `studio.html`. The preview shares the portrait, project covers, skills, experience and contact links with the main app.
+
+To review motion, hover the name, hover the portrait, scroll through Work on a tall desktop or swipe the cover on mobile. Filter and drag skills, hover the About portrait, expand an experience entry and try the three cover demos. At the bottom, hover the walking crowd to slow it down. The system reduced-motion preference disables the animated demos and scroll-driven project switching.
 
 ```dotenv
 PORT=4000
@@ -163,6 +187,24 @@ The [Vite SEO plugin](client/seo-plugin.ts) builds a separate HTML head for each
 
 The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the browser can display them before React loads. React hydrates this markup on Home, renders the other routes on the client and updates metadata during navigation. Keep browser-only effects and random values out of the initial prerender. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
 
+### Release checks on 30 December 2026
+
+The release included deferred Home content and scroll animations (`585bad0`), the workspace portrait (`cf1c82e`) and the branding, typography, hover effects and project covers (`c3bafc9`).
+
+| Check | Result |
+| --- | --- |
+| Local build | Client lint, both builds and all three server tests passed. |
+| Responsive layouts | Chromium checked all ten routes at 320, 390, 768, 1024 and 1440 px. The Home marquee, About skills grid and project order passed. The reload counter matched the progress bar from `000` to `100` at 390 and 1440 px. |
+| Live deployment | All ten routes served the expected JavaScript, CSS, canonical URLs and security headers. All 46 checked files matched, including the 18 cover variants, fonts, icons, portrait, résumé, sitemap and robots file. |
+| Live interactions | Mobile navigation, desktop portrait tilt and reset, reduced-motion project cards and all six covers passed. |
+| API | Initial requests returned HTTP 502 or timed out. On the final check, both Render and Vercel returned HTTP 200 for `GET /api/health`. Public `GET /api/contact` returned the expected 405. No message was submitted. |
+
+In one live Chromium run, Home’s largest contentful paint (LCP) was **1.02 s at 390 px** and **0.95 s at 1440 px**. Cumulative layout shift was below 0.001 at both widths. These are single browser measurements. Real-user performance remains unverified.
+
+### Earlier release checks
+
+On 21 December 2026, security release `256a537` passed the ten-route deployment checks and Render’s CORS preflight returned HTTP 204. Signed visitor identification (`24296c6`) remains pending configuration.
+
 ### Release checks on 20 December 2026
 
 | Scope | Result |
@@ -195,7 +237,8 @@ The health check only confirms that Express can respond. To test the full contac
 - [ ] Check for blocked assets under the live Content Security Policy.
 - [ ] Verify ownership in Google Search Console, submit [the live sitemap](https://www.sunnykapur.online/sitemap.xml) and inspect indexing for the homepage and project pages.
 - [ ] Check WhatsApp and LinkedIn previews for Home and a project detail page.
-- [ ] Measure production mobile LCP and compare repeated runs under the same conditions.
+- [ ] Repeat the mobile LCP measurement under consistent conditions and compare it with real-user data when available.
+- [ ] If API timeouts or 502s recur, compare the direct Render and public health endpoints and inspect Render logs. The cause of the 30 December interruption was not confirmed.
 - [ ] Confirm that Render installed the patched dependencies from the `server/package-lock.json` in `da73e9e` or a later revision containing those fixes.
 - [ ] Visually check the reload animation on Home and About at mobile and desktop widths. Confirm that it plays once per refresh and that enabling reduced motion skips it.
 - [ ] Test Tab, Shift+Tab, Escape and focus return in the mobile menu. Verify that focused project links stay visible and that reduced motion disables the pinned showcase.

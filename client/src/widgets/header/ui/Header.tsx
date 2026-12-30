@@ -6,6 +6,7 @@ import { useScrollDirection } from '@/shared/lib/hooks/useScrollDirection'
 import { navItems, siteConfig } from '@/shared/config/site'
 import { MagneticNavLink } from './MagneticNavLink'
 import { MobileMenu } from './MobileMenu'
+import { followLight } from '@/shared/motion/followLight'
 
 export function Header({ onDarkBackdrop = false }: { onDarkBackdrop?: boolean }) {
   const { scrolled, hidden } = useScrollDirection()
@@ -19,7 +20,8 @@ export function Header({ onDarkBackdrop = false }: { onDarkBackdrop?: boolean })
       >
         <Container>
           <div
-            className={`mx-auto flex max-w-4xl items-center justify-between rounded-full border border-border bg-bg-elevated/85 px-5 py-2.5 text-text backdrop-blur-md transition-colors duration-300 ${
+            onPointerMove={followLight}
+            className={`liquid-nav mx-auto flex max-w-4xl items-center justify-between rounded-full border border-border bg-bg-elevated/85 px-5 py-2.5 text-text backdrop-blur-md transition-colors duration-300 ${
               scrolled ? 'shadow-lg shadow-black/20' : 'shadow-none'
             }`}
           >

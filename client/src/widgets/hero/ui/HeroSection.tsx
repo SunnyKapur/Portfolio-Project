@@ -7,9 +7,46 @@ import { MagneticButton } from '@/shared/ui/MagneticButton'
 import { HeroVisual } from './HeroVisual'
 import { HeroBackdrop } from './HeroBackdrop'
 import { HeroCurve } from './HeroCurve'
+import { ParticleWord } from './ParticleWord'
+import { useEffect } from 'react'
+import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
+
 
 export function HeroSection() {
   const heroRef = usePauseOffscreen<HTMLElement>()
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  useEffect(() => {
+    const hero = heroRef.current
+    if (!hero || reduced) return
+    let frame = 0
+    let last = -1
+    let distance = hero.offsetHeight * 0.68
+    function update() {
+      frame = 0
+      if (!hero) return
+      const ratio = Math.min(1, Math.max(0, scrollY / distance))
+      if (last !== ratio) {
+        hero.style.setProperty('--dusk', ratio.toFixed(3))
+        last = ratio
+      }
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    const resize = new ResizeObserver(() => {
+      distance = hero.offsetHeight * 0.68
+      schedule()
+    })
+    resize.observe(hero)
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      resize.disconnect()
+      hero.style.removeProperty('--dusk')
+    }
+  }, [heroRef, reduced])
   return (
     <section
       ref={heroRef}
@@ -30,6 +67,7 @@ export function HeroSection() {
         aria-hidden
         className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-128 w-128 -translate-y-1/2 rounded-full bg-accent-deep opacity-20 blur-3xl"
       />
+      <div aria-hidden className="sunset"><div className="sunset-disc" /></div>
       <HeroCurve />
 
       <Container className="relative grid items-center gap-y-9 sm:gap-y-11 md:grid-cols-[1.22fr_0.78fr] md:gap-x-10 lg:gap-x-14">
@@ -42,7 +80,7 @@ export function HeroSection() {
           <h1
             className="mt-5 max-w-[7em] text-[clamp(min(11.4vw,2.75rem),7vw,5.5rem)] font-[680] leading-[1.04] tracking-[-0.035em] text-text"
           >
-            I build and ship <em className="whitespace-nowrap text-violet-300 not-italic">full-stack</em> products.
+            I build and ship <ParticleWord>full-stack</ParticleWord> products.
           </h1>
 
           <p className="mt-6 max-w-lg text-pretty text-base leading-relaxed text-text-muted sm:text-lg">

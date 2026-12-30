@@ -49,8 +49,9 @@ export function HeroVisual() {
   return (
     <div
       ref={wrapRef}
-      className="group mx-auto aspect-square w-full max-w-[21rem] perspective-[900px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[26rem]"
+      className="group relative mx-auto aspect-square w-full max-w-[21rem] perspective-[900px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[26rem]"
     >
+      <div className="portrait-orbit" aria-hidden><i /><i /></div>
       <div
         ref={photoRef}
         className="size-full rounded-3xl bg-linear-to-br from-sky-300 via-violet-200/25 to-violet-400 p-0.5 shadow-[0_0_48px_#7c3aed38] motion-safe:transition-shadow motion-safe:duration-500 motion-safe:group-hover:shadow-[0_0_50px_10px_rgba(196,181,253,0.24)]"

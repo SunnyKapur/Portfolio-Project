@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from '@/widgets/header/ui/Header'
 import { Footer } from '@/widgets/footer/ui/Footer'
@@ -10,6 +10,8 @@ import { useHydrated } from '@/shared/lib/hooks/useHydrated'
 export function RootLayout() {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
+  const previous = useRef(pathname)
+  const veil = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const { title, url, tags } = metadata(pathname)
     document.title = title
@@ -18,6 +20,15 @@ export function RootLayout() {
       document.querySelector(`meta[name="${key}"], meta[property="${key}"]`)?.setAttribute('content', value)
     }
     window.scrollTo(0, 0)
+    if (previous.current !== pathname && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const layer = veil.current
+      layer?.getAnimations().forEach(animation => animation.cancel())
+      layer?.animate([
+        { transform: 'translateY(0) skewY(-5deg)', opacity: 0.34 },
+        { transform: 'translateY(-115%) skewY(7deg)', opacity: 0 },
+      ], { duration: 440, easing: 'cubic-bezier(.35,0,.2,1)' })
+    }
+    previous.current = pathname
   }, [pathname])
 
   return (
@@ -44,7 +55,8 @@ export function RootLayout() {
           fixes. These breakpoint heights carry a safety margin above the
           measured worst case at each tier. */}
       {isHome && <HomeBackdrop />}
-      <Header onDarkBackdrop={isHome} />
+      <Header onDarkBackdrop={isHome || pathname === '/about' || pathname === '/contact' || pathname === '/projects'} />
+      <div ref={veil} aria-hidden className="silk-page" />
       <main id="main-content" className="flex-1">
         <Outlet />
       </main>

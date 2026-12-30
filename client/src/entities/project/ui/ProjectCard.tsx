@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useRef } from 'react'
 import { useNearViewport } from '@/shared/lib/hooks/useNearViewport'
-import { projectImageSrcSet } from '../lib/projectImage'
+import { MaterialCover } from '@/shared/motion/MaterialCover'
+import { coverEffect } from '@/shared/motion/coverEffects'
 import type { Project } from '../lib/project.types'
 
 interface ProjectCardProps {
@@ -21,16 +22,12 @@ export function ProjectCard({ project, heading: Heading = 'h3' }: ProjectCardPro
     <article className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-bg-elevated shadow-(--shadow-soft) transition-colors hover:border-accent focus-within:border-accent">
       {project.image && (
         <div ref={imageRef} className="relative aspect-[2/1] overflow-hidden bg-surface">
-          {loadImage && <img
+          {loadImage && <MaterialCover
             src={project.image}
-            srcSet={projectImageSrcSet(project.image)}
+            variant="card"
+            effect={coverEffect(project.id)}
             sizes="(min-width: 768px) 480px, (min-width: 640px) 50vw, 90vw"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
           />}
-          <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
         </div>
       )}
       <div className="flex grow flex-col p-5 sm:p-6">

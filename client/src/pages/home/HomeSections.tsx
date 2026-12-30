@@ -4,6 +4,9 @@ import { FeaturedProjects } from '@/widgets/featured-projects/ui/FeaturedProject
 import { ConvergenceSection } from '@/widgets/convergence/ui/ConvergenceSection'
 import { ProcessSection } from '@/widgets/process/ui/ProcessSection'
 import { AboutTeaser } from '@/widgets/about-teaser/ui/AboutTeaser'
+import { ProjectPortal } from './ProjectPortal'
+import { ParticlePlay } from './ParticlePlay'
+import './experiments.css'
 import type { SkillName } from '@/entities/skill/api/skills.data'
 
 // Computed once at module scope (not per-render) so the array references
@@ -27,7 +30,9 @@ export default function HomeSections() {
       <FeaturedProjects projects={projects} />
       <div className="home-lower">
         <ConvergenceSection />
+        <ProjectPortal />
         <ProcessSection />
+        <ParticlePlay />
         <AboutTeaser />
       </div>
     </>

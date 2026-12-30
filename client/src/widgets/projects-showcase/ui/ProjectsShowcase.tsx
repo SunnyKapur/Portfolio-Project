@@ -1,11 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ProjectPanel } from './ProjectPanel'
 import { ProgressDots } from './ProgressDots'
-import { CrossfadeBackground } from '@/shared/ui/CrossfadeBackground'
-import { panelBackgrounds } from '../lib/panelColors'
+import { projectTransition } from '../lib/projectTransition'
+import { followLight } from '@/shared/motion/followLight'
 import type { Project } from '@/entities/project/lib/project.types'
+import './showcase.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -14,85 +15,114 @@ interface ProjectsShowcaseProps {
 }
 
 export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
-  const sectionRef = useRef<HTMLDivElement>(null)
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [activeIndex, setActiveIndex] = useState(0)
+  const section = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const [{ active, previous, settled }, setSlide] = useState({ active: 0, previous: 0, settled: false })
+  const last = projects.length - 1
+  // Even a quick reversal to the last project must wait for its new entrance.
+  const setActive = useCallback((index: number) => {
+    setSlide(slide => slide.active === index ? slide : {
+      previous: slide.active, active: index, settled: false,
+    })
+  }, [])
+
+  // Vertical scrolling and horizontal gestures share one native scroll position.
+  function select(index: number) {
+    const root = section.current
+    const panel = stage.current
+    if (!root || !panel || index < 0 || index > last) return
+    const distance = root.offsetHeight - panel.offsetHeight
+    window.scrollBy({ top: root.getBoundingClientRect().top + distance * index / last, behavior: 'instant' })
+    setActive(index)
+  }
 
   useLayoutEffect(() => {
-    const section = sectionRef.current
-    const track = trackRef.current
-    if (!section || !track) return
+    const root = section.current!
+    const panel = stage.current!
+    const trigger = ScrollTrigger.create({
+      trigger: root,
+      start: 'top top',
+      end: () => '+=' + (root.offsetHeight - panel.offsetHeight),
+      onUpdate: self => {
+        const position = self.progress * last
+        const index = Math.round(position)
+        setActive(index)
+        const image = panel.querySelectorAll('article')[index]?.querySelector('.cover-art')
+        if (image) gsap.set(image, { xPercent: (index - position) * 7, scale: 1.08 })
+      },
+    })
+    return () => trigger.kill()
+  }, [last, setActive])
 
-    let trigger: ScrollTrigger | undefined
-    const ctx = gsap.context(() => {
-      const tween = gsap.to(track, {
-        x: () => -(track.scrollWidth - window.innerWidth),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${track.scrollWidth - window.innerWidth}`,
-          pin: true,
-          scrub: 0.25,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const index = Math.min(projects.length - 1, Math.round(self.progress * (projects.length - 1)))
-            setActiveIndex((prev) => (prev === index ? prev : index))
-          },
-        },
+  useLayoutEffect(() => {
+    const root = stage.current!
+    const panels = root.querySelectorAll('article')
+    const outgoing = panels[previous]
+    const incoming = panels[active]
+    const direction = active >= previous ? 1 : -1
+    const context = gsap.context(() => {
+      projectTransition({
+        stage: root,
+        incoming,
+        outgoing,
+        direction,
+        id: projects[active].id,
+        complete: () => setSlide(slide => slide.active === active ? { ...slide, settled: true } : slide),
       })
-
-      trigger = tween.scrollTrigger
-      return () => {
-        tween.scrollTrigger?.kill()
-        tween.kill()
-      }
-    }, section)
-
-    // Tab can reach links outside the visible panel. Align the native scroll
-    // position with the focused article so the next scroll stays in sync.
-    function revealFocus(event: FocusEvent) {
-      if (!trigger || !track || !section || !(event.target instanceof HTMLElement)) return
-      const article = event.target.closest('article')
-      if (!article || !event.target.matches(':focus-visible')) return
-      const index = Array.from(track.children).indexOf(article)
-      if (index < 0) return
-      section.scrollLeft = 0
-      const progress = index / Math.max(1, projects.length - 1)
-      window.scrollTo(0, trigger.start + progress * (trigger.end - trigger.start))
-    }
-    track.addEventListener('focusin', revealFocus)
-    return () => {
-      track.removeEventListener('focusin', revealFocus)
-      ctx.revert()
-    }
-  }, [projects.length])
+    }, root)
+    return () => context.revert()
+  }, [active, previous, projects])
 
   return (
-    // Pinned dark regardless of the site-wide theme toggle — every panel is
-    // bare text directly on the CrossfadeBackground photo, no opaque card
-    // behind it, so it needs to stay light-on-dark either way.
-    <section ref={sectionRef} data-theme="dark" className="relative isolate h-screen overflow-hidden" aria-label="Projects">
-      <CrossfadeBackground
-        images={projects.map((project) => project.image)}
-        showOverlay={false}
-        fallbacks={panelBackgrounds}
-        activeIndex={activeIndex}
-      />
-      {/* Keep contrast behind the copy as the photos crossfade beneath it. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-r from-bg/90 via-bg/75 via-60% to-transparent xl:via-bg/65 xl:via-45%" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-t from-bg/85 via-bg/10 to-bg/10" />
-
-      <h1 className="pointer-events-none absolute top-20 left-10 z-10 text-xs font-semibold uppercase tracking-[0.24em] text-violet-300 md:left-24">
-        Projects
-      </h1>
-      <div ref={trackRef} className="relative flex h-full will-change-transform">
+    <section ref={section} data-theme="dark" aria-label="Projects" className="project-scroll"
+      style={{ height: (100 + last * 76) + 'svh' }}>
+      <div ref={stage} className="project-stage showcase-light" onPointerMove={followLight}
+        onKeyDown={event => {
+          if (event.altKey || event.metaKey || event.ctrlKey) return
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault()
+            select(active + (event.key === 'ArrowRight' ? 1 : -1))
+          }
+        }}
+        onTouchStart={event => {
+          const finger = event.touches[0]
+          touch.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null
+        }}
+        onTouchCancel={() => { touch.current = null }}
+        onTouchEnd={event => {
+          const start = touch.current
+          touch.current = null
+          if (!start) return
+          const finger = event.changedTouches[0]
+          const dx = start.x - finger.clientX
+          if (Math.abs(dx) > Math.max(46, Math.abs(start.y - finger.clientY) * 1.4)) {
+            if (event.cancelable) event.preventDefault()
+            select(active + Math.sign(dx))
+          }
+        }}>
+        <h1>Projects <span>{String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span></h1>
+        <div className="sr-only" aria-live="polite">{projects[active].title}</div>
         {projects.map((project, index) => (
-          <ProjectPanel key={project.id} project={project} index={index} total={projects.length} />
+          <ProjectPanel key={project.id} project={project} index={index} active={index === active}
+            previewReady={index === active && settled}
+            loadCover={Math.abs(index - active) <= 1 || (!settled && index === previous)} />
         ))}
+        <div className="slide-fx" aria-hidden />
+        <svg aria-hidden className="slide-glint" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="glass-edge">
+              <stop stopColor="#c4aaff" stopOpacity="0" />
+              <stop offset=".48" stopColor="#bc9eff" stopOpacity=".32" />
+              <stop offset=".5" stopColor="white" stopOpacity=".92" />
+              <stop offset=".52" stopColor="#c4aaff" stopOpacity=".18" />
+              <stop offset="1" stopColor="#c4aaff" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect x="51.5" width="12" height="100" transform="matrix(1 0 -.15 1 0 0)" fill="url(#glass-edge)" />
+        </svg>
+        <ProgressDots projects={projects} activeIndex={active} select={select} />
       </div>
-
-      <ProgressDots total={projects.length} activeIndex={activeIndex} />
     </section>
   )
 }

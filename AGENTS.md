@@ -4,10 +4,12 @@
 
 - The public site is https://www.sunnykapur.online/. BigRock handles registration, Vercel handles DNS and the React/Vite frontend, and Render hosts the Express API. See [README.md](README.md) for deployment settings and pending work.
 - The contact form posts to `/api/contact`. Vercel forwards API requests to Render. The server saves the message to MongoDB Atlas before requesting a Resend notification. Inbox delivery was confirmed on 19 December 2026. The matching Atlas document has not been independently inspected.
-- The owner approves pushes to `main`. Frontend changes on this branch deploy through Vercel.
+- Show visual changes locally first. For new imagery, compare the proposed covers with the existing ones before replacing them. Wait for owner approval before pushing to `main`, which deploys the frontend through Vercel.
 
 ## Release and next steps
 
+- On 30 December 2026, `585bad0` deferred Home content and scroll animations, `cf1c82e` added the workspace portrait and `c3bafc9` shipped the branding, typography, hover effects and six project covers. All ten live routes and 46 files matched the build. See [release checks](README.md#release-checks-on-30-december-2026) for the responsive and performance results.
+- Render and the Vercel proxy initially returned 502s or timed out on 30 December. Both health endpoints recovered to 200 and public GET contact returned 405. The cause is unconfirmed. If this recurs, compare the two health endpoints and review Render logs before diagnosing the issue.
 - On 20 December 2026, `da73e9e` (server dependencies) and `8ca83b8` (frontend) reached `main`. Production checks matched the frontend build on all ten public routes. The sitemap, robots file, AVIF portrait, résumé and API health check passed.
 - On 21 December 2026, security release `256a537` reached `main`. The production build and security headers matched on all ten routes. Public files, API health and Render CORS preflight passed. Local online npm audits reported zero findings across root, client and server. Render’s installed versions remain unconfirmed.
 - Signed visitor identification passed lint, both builds, three server tests and a local middleware-to-Express check. Two simulated IPv4 visitors received separate quotas. The owner deferred secret configuration, so production activation remains pending.
@@ -20,7 +22,9 @@
 - Keep Education in the downloadable résumé only. The About page focuses on experience, technical skills and project examples.
 - The skills catalog lives in `client/src/entities/skill/api/skills.data.ts`. The Home marquee uses a shorter typed list in `client/src/pages/home/HomeSections.tsx`. Next.js is a listed skill. The application uses Vite.
 - The two-page résumé is `client/public/resume.pdf`. GitHub, Portfolio and LinkedIn have separate clickable areas. The portfolio target is https://www.sunnykapur.online/. The résumé includes Next.js, GSAP and Framer Motion and omits Agile/Scrum wording.
-- The site uses the custom S monogram and a dark space-themed hero. Native scrolling, responsive WebP backgrounds, local Inter and offscreen animation pauses keep the page responsive.
+- Keep the handwritten S monogram consistent across the header and icons. Use local Bricolage Grotesque for headings and DM Sans for body text. Preserve native scrolling, deferred Home sections and offscreen animation pauses.
+- Use the approved blazer workspace portrait on Home and About and the shared thumbnail crop in the About teaser and footer. Preserve the face and keep the portrait tilt, zoom and light effects compatible with reduced motion.
+- [Project data](client/src/entities/project/api/projects.data.ts) controls Home and Projects. Keep Personal Twilio Dialer third, immediately before Live Cricket Score & Commentary. Cricket and Sher Tax have no live URL. Keep all six [covers](client/public/images/projects) in 480, 960 and 1774 px WebP variants. Check the subject crop and text contrast in cards, pinned panels and wide detail banners.
 - [Home prerendering](client/src/prerender.tsx) shares React components with the client. Keep the first render deterministic and defer browser-only effects until hydration. Update both `avatar.avif` and `avatar.jpg` when replacing the portrait.
 - [Page metadata](client/src/shared/config/seo.ts) and the [Vite plugin](client/seo-plugin.ts) generate route-specific HTML, the sitemap and robots file. Project metadata comes from each project's ID, title and summary. Keep new routes in sync with the router and Vercel rewrites.
 - Keep [ReloadIntro](client/src/widgets/preloader/ui/ReloadIntro.tsx) mounted alongside the router in [App.tsx](client/src/App.tsx). Play the 1.4-second starfield and name reveal once per browser reload on any route. Skip it on first visits, in-app navigation and when reduced motion is enabled.
