@@ -1,8 +1,5 @@
-export function projectImageSrcSet(image: string, widths: number[]) {
-  if (!image.startsWith('https://images.unsplash.com/')) return undefined
-  const url = new URL(image)
-  return widths.map(width => {
-    url.searchParams.set('w', String(width))
-    return `${url.href} ${width}w`
-  }).join(', ')
+export function projectImageSrcSet(image: string) {
+  if (!image.startsWith('/images/projects/') || !image.endsWith('.webp')) return undefined
+  const base = image.slice(0, -'.webp'.length)
+  return `${base}-480.webp 480w, ${base}-960.webp 960w, ${image} 1774w`
 }

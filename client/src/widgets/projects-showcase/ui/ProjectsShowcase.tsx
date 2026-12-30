@@ -75,9 +75,13 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
     <section ref={sectionRef} data-theme="dark" className="relative isolate h-screen overflow-hidden" aria-label="Projects">
       <CrossfadeBackground
         images={projects.map((project) => project.image)}
+        showOverlay={false}
         fallbacks={panelBackgrounds}
         activeIndex={activeIndex}
       />
+      {/* Keep contrast behind the copy as the photos crossfade beneath it. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-r from-bg/90 via-bg/75 via-60% to-transparent xl:via-bg/65 xl:via-45%" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-t from-bg/85 via-bg/10 to-bg/10" />
 
       <h1 className="pointer-events-none absolute top-20 left-10 z-10 text-xs font-semibold uppercase tracking-[0.24em] text-violet-300 md:left-24">
         Projects

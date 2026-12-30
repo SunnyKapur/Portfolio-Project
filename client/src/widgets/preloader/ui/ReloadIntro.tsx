@@ -47,7 +47,7 @@ export function ReloadIntro() {
       <Starfield />
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="absolute size-96 rounded-full bg-accent-deep opacity-30 blur-3xl" />
-        <div className="relative overflow-hidden whitespace-pre text-4xl font-semibold tracking-tight text-accent sm:text-6xl">
+        <div className="relative overflow-hidden whitespace-pre font-display text-4xl font-semibold tracking-tight text-accent sm:text-6xl">
           {Array.from(siteConfig.name, (letter, index) => (
             <span key={index} data-letter className="inline-block">{letter}</span>
           ))}

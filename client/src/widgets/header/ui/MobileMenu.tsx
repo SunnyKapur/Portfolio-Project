@@ -56,7 +56,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
         <span className="absolute h-px w-5 -rotate-45 bg-text" />
       </button>
 
-      <nav className="flex flex-col items-center gap-6">
+      <nav className="flex flex-col items-center gap-6 font-display tracking-tight">
         {navItems.map((item) => (
           <NavLink
             key={item.to}

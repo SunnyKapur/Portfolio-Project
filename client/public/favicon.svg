@@ -1,17 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <title>Sunny Kapur</title>
-  <defs>
-    <linearGradient id="night" x2=".8" y2="1">
-      <stop stop-color="#302052"/>
-      <stop offset="1" stop-color="#100b21"/>
-    </linearGradient>
-    <linearGradient id="silk" x1="0" y1="0" x2=".4" y2="1">
-      <stop stop-color="#fff"/>
-      <stop offset=".52" stop-color="#c4b5fd"/>
-      <stop offset="1" stop-color="#9970ff"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#night)"/>
-  <path fill="url(#silk)" d="M40 10H29C19 10 12 16 12 24c0 6 4 10 12 12l12 3c3 .8 3 5-2 5H16L8 54h25c11 0 18-6 18-14 0-7-5-10-13-12l-12-3c-3-.8-2-5 2-5h5Z"/>
-  <path fill="#f4eeff" d="M49 6Q50.5 15 59 16.5Q50.5 18 49 27Q47.5 18 39 16.5Q47.5 15 49 6Z"/>
+  <circle cx="32" cy="32" r="32" fill="#c8b5ff"/>
+  <path fill="#18122a" d="M39 26C45 21 50 13 45 13C38 13 20 23 20 27C20 30 44 30 47 38C51 49 23 58 13 54C5 50 13 42 24 41C18 45 14 49 21 48C29 48 41 43 40 41C38 38 14 38 12 30C9 19 36 5 47 8C59 11 50 24 39 26Z"/>
 </svg>

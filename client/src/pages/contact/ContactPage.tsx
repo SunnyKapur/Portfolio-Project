@@ -7,9 +7,9 @@ export function ContactPage() {
   return (
     <Section>
       <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-        <div data-theme="dark" className="min-w-0 rounded-3xl border border-border bg-[radial-gradient(ellipse_at_top_right,#291654,transparent_62%)] bg-bg p-6 text-text sm:p-10 lg:p-12">
+        <div data-theme="dark" className="min-w-0 rounded-3xl border border-border bg-[radial-gradient(ellipse_at_top_right,#291654,transparent_62%)] bg-bg p-6 text-text max-[350px]:px-4 sm:p-10 lg:p-12">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">Contact</p>
-          <h1 className="mt-5 max-w-[12ch] text-4xl font-semibold leading-[1.04] tracking-[-0.055em] sm:text-5xl">
+          <h1 className="mt-5 max-w-[12ch] text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.04em] max-[350px]:text-[2rem] sm:text-5xl">
             Let's talk about your project.
           </h1>
           <p className="mt-5 max-w-sm text-pretty leading-relaxed text-text-muted">
@@ -30,7 +30,7 @@ export function ContactPage() {
             </div>
           </address>
         </div>
-        <div className="min-w-0 rounded-3xl border border-border bg-bg-elevated p-6 shadow-(--shadow-soft) sm:p-10">
+        <div className="min-w-0 rounded-3xl border border-border bg-bg-elevated p-6 shadow-(--shadow-soft) max-[350px]:px-4 sm:p-10">
           <h2 className="mb-6 text-2xl font-semibold tracking-tight text-text">Send a message</h2>
           <AppProviders>
             <ContactForm />

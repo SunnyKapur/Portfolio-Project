@@ -23,8 +23,8 @@ export function Header({ onDarkBackdrop = false }: { onDarkBackdrop?: boolean })
               scrolled ? 'shadow-lg shadow-black/20' : 'shadow-none'
             }`}
           >
-            <Link to="/" className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight">
-              <img src="/favicon.svg?v=2" alt="" width={32} height={32} />
+            <Link to="/" className="inline-flex items-center gap-2.5 font-display text-base font-bold tracking-tight">
+              <img src="/favicon.svg?v=3" alt="" width={32} height={32} />
               {siteConfig.name}
             </Link>
 

@@ -14,10 +14,10 @@ export function ProjectDetailsPage() {
 
       <article className="mt-6 overflow-hidden rounded-3xl border border-border bg-bg-elevated shadow-(--shadow-soft)">
         {project.image && (
-          <div className="relative aspect-[2/1] max-h-80 overflow-hidden bg-surface sm:aspect-[3/1]">
+          <div className="relative aspect-[2/1] max-h-80 w-full overflow-hidden bg-surface sm:aspect-[3/1]">
             <img
               src={project.image}
-              srcSet={projectImageSrcSet(project.image, [420, 700, 900, 1120, 1440, 1920])}
+              srcSet={projectImageSrcSet(project.image)}
               sizes="(min-width: 1152px) 1072px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
               alt=""
               fetchPriority="high"

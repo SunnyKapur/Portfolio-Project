@@ -4,11 +4,12 @@ interface CrossfadeBackgroundProps {
   images: (string | undefined)[]
   fallbacks: string[]
   activeIndex: number
+  showOverlay?: boolean
 }
 
 // Absolute-fill stack of layers that crossfades to `activeIndex`, with a
 // slow continuous Ken Burns zoom on whichever layer is currently active.
-export function CrossfadeBackground({ images, fallbacks, activeIndex }: CrossfadeBackgroundProps) {
+export function CrossfadeBackground({ images, fallbacks, activeIndex, showOverlay = true }: CrossfadeBackgroundProps) {
   const backgroundRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
 
@@ -38,7 +39,7 @@ export function CrossfadeBackground({ images, fallbacks, activeIndex }: Crossfad
               className={`absolute inset-0 h-full w-full object-cover ${index === activeIndex ? 'panel-zoom' : ''}`}
             />
           )}
-          {image ? (
+          {showOverlay && (image ? (
             <>
               {/* A light brand tint ties the photo into the palette without flattening its own mood/drama. */}
               <div className="absolute inset-0 mix-blend-color bg-accent-deep opacity-30" />
@@ -47,7 +48,7 @@ export function CrossfadeBackground({ images, fallbacks, activeIndex }: Crossfad
             </>
           ) : (
             <div className="absolute inset-0 bg-bg/40" />
-          )}
+          ))}
         </div>
       ))}
     </div>

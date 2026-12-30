@@ -38,8 +38,8 @@ export function Footer() {
         <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Got a project in mind?</p>
         <div className="mt-6 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <MouseRevealHeading
-            className="max-w-xl text-4xl font-semibold leading-tight text-text-muted sm:text-5xl"
-            revealClassName="max-w-xl text-4xl font-semibold leading-tight text-accent-deep sm:text-5xl"
+            className="block max-w-xl font-display text-4xl font-semibold leading-tight tracking-tight text-text-muted sm:text-5xl"
+            revealClassName="max-w-xl font-display text-4xl font-semibold leading-tight tracking-tight text-accent-deep sm:text-5xl"
           >
             Let's build something worth shipping.
           </MouseRevealHeading>

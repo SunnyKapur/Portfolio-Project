@@ -40,9 +40,9 @@ export function HeroSection() {
           </p>
 
           <h1
-            className="mt-5 max-w-[12ch] text-[clamp(min(11.4vw,2.75rem),7vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-text"
+            className="mt-5 max-w-[7em] text-[clamp(min(11.4vw,2.75rem),7vw,5.5rem)] font-[680] leading-[1.04] tracking-[-0.035em] text-text"
           >
-            I build and ship <em className="text-violet-300 not-italic">full-stack</em> products.
+            I build and ship <em className="whitespace-nowrap text-violet-300 not-italic">full-stack</em> products.
           </h1>
 
           <p className="mt-6 max-w-lg text-pretty text-base leading-relaxed text-text-muted sm:text-lg">

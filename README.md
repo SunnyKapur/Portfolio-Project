@@ -64,7 +64,7 @@ The [Home marquee](client/src/pages/home/HomeSections.tsx) uses a selection of n
 ### Client performance
 
 - The build prerenders the Home hero. The remaining Home sections load separately after the browser gets a frame to paint the hero. Redux and the contact store load with the contact page.
-- Home and About preload the AVIF portrait with a JPEG fallback. The site serves Inter locally, uses responsive WebP versions of the [Earth backdrop](https://images.unsplash.com/photo-1451187580459-43490279c0fa) and pauses ambient effects offscreen.
+- Home and About preload the AVIF portrait with a JPEG fallback. The site serves Bricolage Grotesque for headings and DM Sans for body text locally, uses responsive WebP versions of the [Earth backdrop](https://images.unsplash.com/photo-1451187580459-43490279c0fa) and pauses ambient effects offscreen.
 - Project cards and hand images start loading near the viewport. Project details use responsive image sizes.
 - Scrolling uses native browser input. GSAP still controls the pinned project showcases and hand animation.
 - Visible showcases fetch the current backdrop and its immediate neighbours. The header updates only when its visible state changes, and the hand animation shares one set of measurements per layout refresh.

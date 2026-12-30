@@ -16,7 +16,7 @@ export function AboutPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-deep">
               About me
             </p>
-            <h1 className="mt-3 text-5xl font-semibold tracking-[-0.06em] sm:text-6xl">
+            <h1 className="mt-3 text-5xl font-semibold tracking-[-0.04em] sm:text-6xl">
               {siteConfig.name}
             </h1>
             <p className="mt-2 text-text-muted">{siteConfig.role}</p>

@@ -16,7 +16,7 @@ export function AboutTeaser() {
         </div>
 
         <div>
-          <p data-reveal className="text-balance text-2xl font-medium leading-snug text-text sm:text-3xl">
+          <p data-reveal className="text-balance font-display text-2xl font-medium leading-snug tracking-tight text-text sm:text-3xl">
             {siteConfig.tagline} Currently building production MERN apps at HighLeap Media, plus Flutter mobile apps
             on the side.
           </p>

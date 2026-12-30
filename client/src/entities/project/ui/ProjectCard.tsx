@@ -23,7 +23,7 @@ export function ProjectCard({ project, heading: Heading = 'h3' }: ProjectCardPro
         <div ref={imageRef} className="relative aspect-[2/1] overflow-hidden bg-surface">
           {loadImage && <img
             src={project.image}
-            srcSet={projectImageSrcSet(project.image, [420, 700, 900])}
+            srcSet={projectImageSrcSet(project.image)}
             sizes="(min-width: 768px) 480px, (min-width: 640px) 50vw, 90vw"
             alt=""
             loading="lazy"
