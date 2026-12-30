@@ -80,7 +80,16 @@ export function ParticlePlay() {
       el!.width = el!.height = Math.min(1200,Math.round(el!.clientWidth*devicePixelRatio))
       draw(0)
     }
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh() })
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !reduced) {
+        morph()
+        window.addEventListener('scroll', morph, { passive: true })
+      } else {
+        window.removeEventListener('scroll', morph)
+      }
+      refresh()
+    })
     observer.observe(el)
     const resize = new ResizeObserver(refresh)
     resize.observe(el)
@@ -96,8 +105,6 @@ export function ParticlePlay() {
       scrollShape = next
       choose(next)
     }
-    morph()
-    if (!reduced) window.addEventListener('scroll', morph, { passive: true })
     return () => {
       redraw.current = null
       cancelAnimationFrame(frame)

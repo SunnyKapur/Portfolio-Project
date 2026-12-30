@@ -4,4 +4,6 @@ export interface ExperienceEntry {
   organization: string
   period: string
   description: string
+  summary?: string
+  highlights?: { value: string; label: string }[]
 }

@@ -11,26 +11,40 @@ import { followLight } from '@/shared/motion/followLight'
 import { ParticleWord } from '@/widgets/hero/ui/ParticleWord'
 import { Starfield } from '@/shared/ui/Starfield'
 import { usePauseOffscreen } from '@/shared/lib/hooks/usePauseOffscreen'
+import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import { PortraitWaves } from './PortraitWaves'
+import './about.css'
 
 export function AboutPage() {
   const skills = useRef<HTMLDivElement>(null)
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   useEffect(() => {
     const grid = skills.current
-    if (!grid) return
+    if (!grid || reduced) return
     const light = () => {
       const box = grid.getBoundingClientRect()
       if (box.bottom < 0 || box.top > window.innerHeight) return
       const y = Math.max(0, Math.min(box.height, window.innerHeight * .52 - box.top))
       grid.style.setProperty('--light-y', y + 'px')
-      grid.style.setProperty('--light-x', (50 + 28 * Math.sin(y / 150)) + '%')
+      grid.style.setProperty('--light-x', box.width * (.5 + .28 * Math.sin(y / 150)) + 'px')
     }
-    light()
-    window.addEventListener('scroll', light, { passive: true })
-    return () => window.removeEventListener('scroll', light)
-  }, [])
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        light()
+        window.addEventListener('scroll', light, { passive: true })
+      } else {
+        window.removeEventListener('scroll', light)
+      }
+    })
+    observer.observe(grid)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', light)
+    }
+  }, [reduced])
   const portrait = useRef<HTMLDivElement>(null)
   const scene = usePauseOffscreen<HTMLElement>()
+  const invitation = usePauseOffscreen<HTMLElement>()
 
   useEffect(() => {
     const frame = portrait.current
@@ -65,7 +79,7 @@ export function AboutPage() {
           </div>
           <div className="bio-orbit"
             onPointerMove={event => {
-              if (event.pointerType !== 'mouse') return
+              if (reduced || event.pointerType !== 'mouse') return
               const frame = event.currentTarget
               const box = frame.getBoundingClientRect()
               frame.style.setProperty('--tilt-x', String((event.clientX - box.left) / box.width - .5))
@@ -116,19 +130,36 @@ export function AboutPage() {
         </div>
       </Section>
 
-      <Section className="bio-path border-y border-border bg-bg-elevated">
-        <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14">
-          <div><p className="scene-label">Experience</p>
-            <h2 className="scene-title">From sales to <em>software.</em></h2>
+      <Section id="experience" className="bio-path">
+        <div className="career-layout">
+          <div className="career-intro">
+            <p className="scene-label">Experience</p>
+            <h2 className="scene-title">From sales<br />to <em>software.</em></h2>
+            <svg className="career-sketch" viewBox="0 0 360 126" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M6 75 16 63H40L50 75 28 99ZM6 75H50M20 75 28 63 36 75 28 99Z" />
+              <path className="career-line" pathLength="1" d="M62 82C134 111 207 40 155 29C105 19 128 125 216 91C250 78 254 42 284 36m-15-6 16 6-8 15" />
+              <path d="m316 22-11 10 11 10m28-20 11 10-11 10m-19 6 10-32" />
+            </svg>
           </div>
           <ExperienceTimeline entries={experience} />
         </div>
       </Section>
 
-      <Section>
-        <h2 className="text-4xl font-semibold tracking-[-0.045em]">Skills</h2>
-        <div ref={skills} onPointerMove={followLight} className="skills-light mt-8">
+      <Section id="skills" className="bio-skills">
+        <p className="scene-label">Skills</p>
+        <h2 className="scene-title">What I <em>build with.</em></h2>
+        <div ref={skills} onPointerMove={reduced ? undefined : followLight} className="skills-light mt-8">
           <SkillsGrid />
+        </div>
+      </Section>
+
+      <Section ref={invitation} className="bio-invite" data-theme="dark" onPointerMove={followLight}>
+        <Starfield />
+        <div className="invite-horizon" aria-hidden />
+        <div className="invite-copy">
+          <p className="scene-label">Got a project in mind?</p>
+          <h2>Let’s build something <em>worth shipping.</em></h2>
+          <MagneticButton href="/contact">Start a conversation <span aria-hidden>↗</span></MagneticButton>
         </div>
       </Section>
     </>

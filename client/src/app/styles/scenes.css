@@ -48,10 +48,6 @@
   .bio-orbit .motion-chip { padding:6px 10px; gap:6px; font-size:12px; }
 }
 .bio-body dd { color:#e3d7ff; }
-.bio-path .scene-title { font-size:clamp(46px,5.3vw,78px); }
-.bio-path :is(.scene-label,em) { color:#6d36d1; }
-.bio-path h3 { font: 650 clamp(24px,2.3vw,36px)/1.1 var(--font-display); }
-.bio-path .rounded-full { box-shadow:0 0 0 6px #8b5cf622,0 0 20px #8954fb88; }
 .signal-scene { background: radial-gradient(ellipse at 10% 76%,#251453,transparent 48%),radial-gradient(ellipse at 88% 15%,#191d48,transparent 45%),#080711; }
 .signal-scene .silk { opacity:.56; }
 .signal-scene h1 + p, .signal-scene address p { color:#e2ddfa; text-shadow:0 1px 5px #080711; }

@@ -1,0 +1,83 @@
+.reload-intro {
+  background: radial-gradient(ellipse at 50% 66%, #342062, #130d2a 45%, #070610 76%);
+  color: #faf8ff;
+}
+.intro-horizon {
+  position: absolute;
+  top: 68%;
+  left: -28%;
+  width: 156%;
+  height: 85%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 0%, #573489, transparent 20%),
+    linear-gradient(#27164a, #0b0819 12%, #070610 32%);
+  border-top: 2px solid #f0eaff;
+  box-shadow: 0 -2px 8px #fff, 0 -10px 28px #bda0ff, 0 -24px 75px #883cff, 0 -50px 150px #562eb277;
+}
+.intro-horizon::before {
+  content: '';
+  position: absolute;
+  left: 30%;
+  width: 40%;
+  height: 14%;
+  top: -7%;
+  background: radial-gradient(ellipse, white, #d8bfff80 15%, transparent 68%);
+}
+.intro-signature {
+  position: absolute;
+  inset: 0 0 18%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: min(2.6vh, 24px);
+}
+.intro-mark {
+  width: min(30vw, 19vh, 158px);
+  filter: drop-shadow(0 0 18px #b494ff45);
+}
+.intro-comet { animation: intro-orbit 1.25s linear both; }
+@keyframes intro-orbit { to { stroke-dashoffset: -100; } }
+.intro-name {
+  font: 720 min(13vw, 12vh, 118px)/1.12 var(--font-display);
+  white-space: pre;
+  letter-spacing: -.06em;
+}
+.intro-name span:nth-child(n+7) { color: #c6afff; }
+.intro-meter {
+  position: absolute;
+  inset: auto 6vw max(5vh, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: #d1c5f2;
+  text-transform: uppercase;
+  font-size: clamp(10px, 1vw, 14px);
+  letter-spacing: .28em;
+}
+.intro-number {
+  color: white;
+  font: 620 min(13vw, 8vh, 76px)/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+}
+.intro-track {
+  position: absolute;
+  inset: auto 0 calc(100% + 2vh);
+  height: 2px;
+  background: #e4daff33;
+}
+.intro-track > div {
+  background: linear-gradient(90deg, #8152ff, #c7afff 80%, #fff);
+  box-shadow: 0 0 12px #9565ffaa;
+}
+.intro-track > div::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 7px;
+  height: 6px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 14px 4px #b68aff;
+}

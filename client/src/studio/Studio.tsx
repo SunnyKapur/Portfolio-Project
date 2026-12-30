@@ -28,9 +28,9 @@ function Roll({ text }: { text: string }) {
 const captions: Record<string, [string, string]> = {
   'gramsabha-news-cms': ['GramSabha', 'A newsroom CMS that cut Largest Contentful Paint from 13 seconds to 3.8 seconds.'],
   'harishanti-medical-college': ['HariShanti', 'A medical college admissions portal with validated applications and automated tests.'],
-  'personal-twilio-dialer': ['Twilio Dialer', 'A personal dialer for making calls right from a browser.'],
+  'personal-twilio-dialer': ['Twilio Dialer', 'International calls from your browser with the Twilio Voice SDK.'],
   'live-cricket-score': ['Live Cricket', 'Live scores and ball-by-ball commentary delivered to over 200 concurrent fans.'],
-  bidnaam: ['BidNaam', 'A web app for placing bids, built with React.'],
+  bidnaam: ['BidArena', 'Live auctions with synchronized countdowns, bidding and chat.'],
   'sher-tax': ['Sher Tax', 'A tax-focused web application built with React and Vite.'],
 }
 

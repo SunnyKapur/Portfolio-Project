@@ -42,6 +42,13 @@ export function ProjectDetailsPage() {
             ))}
           </ul>
 
+          {project.technicalNote && (
+            <section className="mt-7 max-w-3xl border-l-2 border-accent pl-4 sm:pl-6">
+              <h2 className="text-xl font-semibold">{project.technicalNote.title}</h2>
+              <p className="mt-2 leading-relaxed text-text-muted">{project.technicalNote.body}</p>
+            </section>
+          )}
+
           {(project.liveUrl || project.repoUrl) && (
             <div className="mt-7 flex flex-wrap gap-3 border-t border-border pt-6 text-sm">
               {project.liveUrl && (

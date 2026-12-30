@@ -30,11 +30,11 @@ function SocialLink({ label, href }: { label: string; href: string }) {
   )
 }
 
-export function Footer() {
+export function Footer({ showInvitation = true }: { showInvitation?: boolean }) {
   const hydrated = useHydrated()
   return (
     <footer className="border-t border-border">
-      <Container className="py-24">
+      {showInvitation && <Container className="py-24">
         <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Got a project in mind?</p>
         <div className="mt-6 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <MouseRevealHeading
@@ -47,7 +47,7 @@ export function Footer() {
             Start a conversation
           </MagneticButton>
         </div>
-      </Container>
+      </Container>}
 
       <Container className="flex flex-col items-center justify-between gap-4 border-t border-border py-6 text-sm text-text-muted sm:flex-row">
         <span className="inline-flex items-center gap-3">

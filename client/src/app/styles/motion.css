@@ -6,14 +6,12 @@
   backdrop-filter: blur(22px) saturate(155%);
   box-shadow: inset 0 1px 1px #fff5, inset 0 -1px 1px #9280bb29, 0 8px 30px #1207360d;
 }
-.liquid-nav::before, .skills-light::before {
+.liquid-nav::before {
   content: '';
   position: absolute;
   pointer-events: none;
   inset: 0;
   border-radius: inherit;
-}
-.liquid-nav::before {
   z-index: -1;
   background: radial-gradient(135px 65px at var(--light-x, 10%) var(--light-y, 0%), #b89aff40, transparent),
     linear-gradient(170deg, #ffffff0d, transparent 50%, #af91ff0d);
@@ -170,26 +168,6 @@
   .portrait-orbit { inset: -2% -5%; }
 }
 
-.skills-light {
-  position: relative;
-  isolation: isolate;
-  border-radius: 20px;
-  --beam: radial-gradient(circle 185px at var(--light-x, 50%) var(--light-y, 25%), #fff 0%, #fff9 45%, transparent);
-}
-.skills-light::before {
-  z-index: 1;
-  background: radial-gradient(circle, #8470ff73 1px, transparent 1.4px) 0 0 / 13px 13px,
-    linear-gradient(125deg, #c4b5fd30, #38bdf824);
-  mask-image: var(--beam);
-  opacity: 0;
-  transition: opacity 260ms;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .skills-light::before { opacity: 1; }
-}
-.skills-light > div > div { transition: border-color 240ms, background-color 240ms; }
-.skills-light > div > div:is(:hover, :focus-within) { border-color: var(--color-accent); }
-
 /* Light the photograph on the right while keeping the copy on a dark backdrop. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .showcase-beam {
@@ -279,7 +257,4 @@
     mask-size: 240% 240%;
     animation: spread-ink 950ms cubic-bezier(.35,.05,.18,1) both;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .skills-light::before, .skills-light > div > div { transition: none; }
 }

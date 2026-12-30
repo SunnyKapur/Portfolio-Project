@@ -15,9 +15,9 @@ interface ProjectPanelProps {
 const highlights: Record<string, string> = {
   'gramsabha-news-cms': 'A newsroom CMS and reader site. I cut Largest Contentful Paint from 13s to 3.8s.',
   'harishanti-medical-college': 'A college admissions portal with validated applications and automated API tests.',
-  'personal-twilio-dialer': 'A browser dialer that lets signed-in users make phone calls through Twilio.',
+  'personal-twilio-dialer': 'Call international numbers from your browser with the Twilio Voice SDK.',
   'live-cricket-score': 'Live scores and ball-by-ball commentary for over 200 fans at once.',
-  bidnaam: 'A React bidding platform deployed on Vercel.',
+  bidnaam: 'Live auctions with real-time chat, a shared countdown and server-validated bids.',
   'sher-tax': 'A tax app built with React and Vite.',
 }
 
