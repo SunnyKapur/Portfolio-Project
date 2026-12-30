@@ -16,6 +16,7 @@ const { app } = await import('../dist/app.js')
 const { ContactMessage } = await import('../dist/features/contact/contact.model.js')
 const { contactSchema } = await import('../dist/features/contact/contact.validation.js')
 const { resend } = await import('../dist/config/resend.js')
+const { submitContactMessage } = await import('../dist/features/contact/contact.service.js')
 const input = { name: 'Test User', email: 'test@example.com', message: 'A test message.\nSecond line.' }
 
 test('contact schema allows multiline messages but limits fields and subject text', () => {
@@ -27,6 +28,23 @@ test('contact schema allows multiline messages but limits fields and subject tex
   ]) {
     assert.equal(contactSchema.safeParse({ ...input, ...changes }).success, false)
   }
+})
+
+test('Resend serializes reply-to and reports delivery failures after saving', async t => {
+  const events = []
+  t.mock.method(ContactMessage, 'create', async () => { events.push('save') })
+  const request = t.mock.method(globalThis, 'fetch', async () => {
+    events.push('notify')
+    return Response.json({ name: 'application_error', message: 'Unavailable' }, { status: 503 })
+  })
+  await assert.rejects(submitContactMessage(input), { statusCode: 502 })
+  assert.deepEqual(events, ['save', 'notify'])
+  const [, options] = request.mock.calls[0].arguments
+  const body = JSON.parse(options.body)
+  assert.equal(body.reply_to, input.email)
+  assert.equal(body.from, 'from@example.com')
+  assert.deepEqual([body.to].flat(), ['to@example.com'])
+  assert.ok(body.text.includes(input.message))
 })
 
 test('local API enforces origin, payload and rate limits before external work', async t => {
