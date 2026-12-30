@@ -8,6 +8,7 @@
 
 ## Release and next steps
 
+- On 31 December 2026 the [release checks](README.md#release-checks-on-31-december-2026) for `df31bad` (frontend) and `da4fb5c` (server) covered 60 simulated layouts, local performance, lint, both builds and four server tests. The Resend 6.51.2 upgrade removed the affected domutils chain. All three npm audits passed. Confirm installed versions separately in Render logs.
 - On 30 December 2026, `a20b0e5` restored the Home shape controls and refreshed the About portrait. Local lint, builds, three server tests and 60 Chromium route and viewport checks passed. See [release checks](README.md#release-checks-on-30-december-2026).
 - On 30 December 2026, `b66ef13` shipped the [responsive motion update](README.md#motion-and-responsive-layouts). Chromium checked ten routes at six simulated viewport sizes. All ten production routes and 49 files matched the build. The earlier performance figures apply to `c3bafc9`.
 - On 30 December 2026, `585bad0` deferred Home content and scroll animations, `cf1c82e` added the workspace portrait and `c3bafc9` shipped the branding, typography, hover effects and six project covers. All ten live routes and 46 files matched the build. See [release checks](README.md#release-checks-on-30-december-2026) for the responsive and performance results.
@@ -21,6 +22,8 @@
 
 ## Content decisions
 
+- Keep the [About timeline and skill cards](client/src/pages/about/AboutPage.tsx) and the single About contact invitation. Three cards show project photos and six use inline SVGs. Check the `#experience` and `#skills` anchors when editing route scrolling.
+- Use BidArena as the public brand and keep `bidnaam` as the route and image ID. Dashboard, profile, watchlist and replay use mock data. Twilio dialing depends on account permissions. Preserve the project-specific technical notes on detail pages.
 - Keep the Knot, Galaxy and Globe buttons in Home’s [Shape the stars](client/src/pages/home/ParticlePlay.tsx) section alongside scroll controls. Preserve manual selection with reduced motion. On About, keep the original portrait, [SVG light waves](client/src/pages/about/PortraitWaves.tsx), pointer tilt and static reduced-motion fallback.
 - Keep each project's cover effect distinct across Home, Projects and detail pages using [coverEffects.ts](client/src/shared/motion/coverEffects.ts). Trigger playback on entry and replay on hover without Play buttons. Preserve reduced motion, mobile swipe and the short-screen card fallback. Keep `studio.html` development-only.
 - Keep Education in the downloadable résumé only. The About page focuses on experience, technical skills and project examples.
