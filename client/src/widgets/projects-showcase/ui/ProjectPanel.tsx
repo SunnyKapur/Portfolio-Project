@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { MaterialCover } from '@/shared/motion/MaterialCover'
 import { coverEffect } from '@/shared/motion/coverEffects'
@@ -12,12 +13,12 @@ interface ProjectPanelProps {
   loadCover: boolean
 }
 
-export function ProjectPanel({ project, index, active, previewReady, loadCover }: ProjectPanelProps) {
+export const ProjectPanel = memo(function ProjectPanel({ project, index, active, previewReady, loadCover }: ProjectPanelProps) {
   return (
     <article className="project-slide" inert={!active} aria-label={project.title}>
       <div className="slide-picture" style={{ background: panelBackgrounds[index % panelBackgrounds.length] }}>
         {project.image && loadCover && (
-          <MaterialCover src={project.image} effect={coverEffect(project.id)} variant="work" previewReady={previewReady}
+          <MaterialCover src={project.image} effect={coverEffect(project.id)} variant="work" active={active} previewReady={previewReady}
             sizes="(max-width: 900px) 100vh, (max-aspect-ratio: 16/9) 170vh, 100vw" />
         )}
         <div aria-hidden className="showcase-beam" />
@@ -36,4 +37,4 @@ export function ProjectPanel({ project, index, active, previewReady, loadCover }
       </div>
     </article>
   )
-}
+})

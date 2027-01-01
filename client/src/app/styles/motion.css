@@ -242,12 +242,30 @@
   background: repeating-radial-gradient(ellipse 115% 120% at 18% -28%,
     #150c36 0%, #36205e 10%, #8365cb 14%, #c1b4fd 15.2%, #6951b0 18%, #221245 26%, #150c36 35%);
 }
+@media (max-width: 767px) {
+  .silk-page {
+    inset: 0;
+    background: linear-gradient(160deg, #150c36, #8365cb 65%, #221245);
+  }
+  /* Avoid filtering the moving scene behind fixed controls every frame. */
+  .liquid-nav {
+    backdrop-filter: none;
+    background-color: color-mix(in srgb, var(--color-bg-elevated) 96%, transparent);
+  }
+  .motion-chip, .signal-scene .signal-form, .showcase-controls button.slide-arrow {
+    backdrop-filter: none;
+  }
+}
 @keyframes silk-flow {
   0% { transform: translate(-3%, -8%) rotate(-9deg) scale(1.15, 1.1); }
   100% { transform: translate(3%, 8%) rotate(10deg) scale(1.18, .8); }
 }
 @keyframes satellite { to { rotate: 1turn; } }
 @keyframes spread-ink {
+  from, to {
+    mask-image: radial-gradient(ellipse, black 48%, transparent 52%),
+      radial-gradient(ellipse, black 32%, transparent 36%), radial-gradient(ellipse, black 38%, transparent 41%);
+  }
   from { mask-size: 48% 48%, 14% 14%, 20% 20%; }
   to { mask-size: 240% 240%; }
 }
@@ -276,11 +294,8 @@
   .silk g { animation: silk-flow 6s ease-in-out infinite alternate; }
   .silk g + g { animation-duration: 8s; animation-direction: alternate-reverse; scale: -1 1; }
   .ink-portrait {
-    mask-image: radial-gradient(ellipse, black 48%, transparent 52%),
-      radial-gradient(ellipse, black 32%, transparent 36%), radial-gradient(ellipse, black 38%, transparent 41%);
     mask-repeat: no-repeat;
     mask-position: 47% 45%, 10% 65%, 75% 21%;
-    mask-size: 240% 240%;
-    animation: spread-ink 950ms cubic-bezier(.35,.05,.18,1) both;
+    animation: spread-ink 950ms cubic-bezier(.35,.05,.18,1) backwards;
   }
 }

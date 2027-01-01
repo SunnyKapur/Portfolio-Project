@@ -1,3 +1,8 @@
+.project-scroll[data-ready="false"] { display:none; }
+@media (min-width:320px) and (min-height:600px) and (prefers-reduced-motion:no-preference) {
+  .project-scroll[data-ready="false"] { display:block; }
+  .project-scroll[data-ready="false"] + .project-list { display:none; }
+}
 .project-scroll {
   margin-top:-66px;
   --side: clamp(40px, 7vw, 144px);
@@ -71,7 +76,10 @@ html:has(.project-index[open]) { overflow:hidden; }
 }
 .project-slide { visibility:hidden; background:#08070d; display:flex; align-items:center; padding:48px var(--side) 0; overflow:clip; }
 .project-slide[inert] { pointer-events:none; }
+.project-slide:not([inert]) { visibility:visible; }
+.project-scroll[data-ready="false"] :is(.showcase-controls,.project-index-trigger) { visibility:hidden; }
 .slide-picture { overflow:hidden; }
+.slide-picture .cover-art { transform:scale(1.08); }
 .slide-picture::after {
   content:'';
   pointer-events:none;

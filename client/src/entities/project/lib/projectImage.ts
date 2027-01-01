@@ -1,3 +1,7 @@
+export function mobileCover(image: string) {
+  return image.replace(/\.webp$/, '-960.webp')
+}
+
 export function projectImageSrcSet(image: string) {
   if (!image.startsWith('/images/projects/') || !image.endsWith('.webp')) return undefined
   const base = image.slice(0, -'.webp'.length)

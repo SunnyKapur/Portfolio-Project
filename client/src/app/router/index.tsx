@@ -1,11 +1,7 @@
 import { createBrowserRouter, type LoaderFunctionArgs } from 'react-router-dom'
 import { RootLayout } from './RootLayout'
+import { pageModules } from './pageModules'
 import { HomePage } from '@/pages/home/HomePage'
-
-async function loadProjects() {
-  const { getProjects } = await import('@/entities/project/api/projects.api')
-  return getProjects()
-}
 
 async function loadProject({ params }: LoaderFunctionArgs) {
   const { getProjectById } = await import('@/entities/project/api/projects.api')
@@ -25,9 +21,8 @@ export const router = createBrowserRouter([
       },
       {
         path: 'projects',
-        loader: loadProjects,
         lazy: async () => {
-          const { ProjectsPage } = await import('@/pages/projects/ProjectsPage')
+          const { ProjectsPage } = await pageModules.projects()
           return { Component: ProjectsPage }
         },
       },
@@ -42,14 +37,14 @@ export const router = createBrowserRouter([
       {
         path: 'about',
         lazy: async () => {
-          const { AboutPage } = await import('@/pages/about/AboutPage')
+          const { AboutPage } = await pageModules.about()
           return { Component: AboutPage }
         },
       },
       {
         path: 'contact',
         lazy: async () => {
-          const { ContactPage } = await import('@/pages/contact/ContactPage')
+          const { ContactPage } = await pageModules.contact()
           return { Component: ContactPage }
         },
       },

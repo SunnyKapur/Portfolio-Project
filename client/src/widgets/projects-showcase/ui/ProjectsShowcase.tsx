@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useHydrated } from '@/shared/lib/hooks/useHydrated'
 import { ProjectIndex } from './ProjectIndex'
 import { ProjectPanel } from './ProjectPanel'
 import { ProgressDots } from './ProgressDots'
@@ -8,8 +8,6 @@ import { projectTransition } from '../lib/projectTransition'
 import { followLight } from '@/shared/motion/followLight'
 import type { Project } from '@/entities/project/lib/project.types'
 import './showcase.css'
-
-gsap.registerPlugin(ScrollTrigger)
 
 interface ProjectsShowcaseProps {
   projects: Project[]
@@ -19,7 +17,9 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
   const section = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const touch = useRef<{ x: number; y: number } | null>(null)
-  const [{ active, previous, settled }, setSlide] = useState({ active: 0, previous: 0, settled: false })
+  const hydrated = useHydrated()
+  const [prerendered] = useState(!hydrated)
+  const [{ active, previous, settled }, setSlide] = useState({ active: 0, previous: 0, settled: prerendered })
   const last = projects.length - 1
   // Even a quick reversal to the last project must wait for its new entrance.
   const setActive = useCallback((index: number) => {
@@ -41,22 +41,45 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
   useLayoutEffect(() => {
     const root = section.current!
     const panel = stage.current!
-    const trigger = ScrollTrigger.create({
-      trigger: root,
-      start: 'top top',
-      end: () => '+=' + (root.offsetHeight - panel.offsetHeight),
-      onUpdate: self => {
-        const position = self.progress * last
-        const index = Math.round(position)
+    // CSS handles pinning. Measure the track on resize and only update React
+    // when the nearest slide changes, not on every scrolling frame.
+    const slides = panel.querySelectorAll('article')
+    let frame = 0
+    let start = 0
+    let distance = 1
+    let current = 0
+    const update = () => {
+      frame = 0
+      const position = Math.max(0, Math.min(1, (window.scrollY - start) / distance)) * last
+      const index = Math.round(position)
+      if (current !== index) {
+        current = index
         setActive(index)
-        const image = panel.querySelectorAll('article')[index]?.querySelector('.cover-art')
-        if (image) gsap.set(image, { xPercent: (index - position) * 7, scale: 1.08 })
-      },
-    })
-    return () => trigger.kill()
+      }
+      const image = slides[index]?.querySelector<HTMLElement>('.cover-art')
+      if (image) image.style.transform = `translate3d(${(index - position) * 7}%,0,0) scale(1.08)`
+    }
+    const schedule = () => { frame ||= requestAnimationFrame(update) }
+    const measure = () => {
+      start = root.getBoundingClientRect().top + window.scrollY
+      distance = Math.max(1, root.offsetHeight - panel.offsetHeight)
+      schedule()
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(root)
+    observer.observe(panel)
+    window.addEventListener('scroll', schedule, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', schedule)
+      cancelAnimationFrame(frame)
+    }
   }, [last, setActive])
 
   useLayoutEffect(() => {
+    // The first panel is already visible in the HTML. Don't slide it out
+    // of view a second time when the router attaches.
+    if (prerendered && active === previous) return
     const root = stage.current!
     const panels = root.querySelectorAll('article')
     const outgoing = panels[previous]
@@ -73,10 +96,10 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
       })
     }, root)
     return () => context.revert()
-  }, [active, previous, projects])
+  }, [active, previous, projects, prerendered])
 
   return (
-    <section ref={section} data-theme="dark" aria-label="Projects" className="project-scroll"
+    <section ref={section} data-theme="dark" aria-label="Projects" className="project-scroll" data-ready={hydrated}
       style={{ height: (100 + last * 76) + 'svh' }}>
       <div ref={stage} className="project-stage showcase-light" onPointerMove={followLight}
         onKeyDown={event => {
@@ -109,7 +132,7 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
         {projects.map((project, index) => (
           <ProjectPanel key={project.id} project={project} index={index} active={index === active}
             previewReady={index === active && settled}
-            loadCover={Math.abs(index - active) <= 1 || (!settled && index === previous)} />
+            loadCover={index === active || (hydrated && Math.abs(index - active) === 1) || (!settled && index === previous)} />
         ))}
         <div className="slide-fx" aria-hidden />
         <svg aria-hidden className="slide-glint" viewBox="0 0 100 100" preserveAspectRatio="none">

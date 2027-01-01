@@ -126,6 +126,11 @@
   .flight { width:min(90%,350px); margin-block:6px 18px; }
 }
 @media (max-width:767px) {
+  /* Keep both moving layers and the travelling highlights at phone sizes. */
+  .portrait-waves .wave-fan path:nth-child(even):not(.wave-pulse),
+  .signal-scene .silk g path:not(:nth-child(3n + 1)) { display:none; }
+  .portrait-waves .wave-fan { stroke-width:1.5; }
+  .signal-scene .silk g { stroke-width:1.8; }
   .bio-layout { display:block; }
   .bio-orbit { width:min(78%,320px); margin:56px auto; }
   .bio-heading { text-align:center; }

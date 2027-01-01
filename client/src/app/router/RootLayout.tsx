@@ -13,7 +13,7 @@ export function RootLayout() {
   const isAbout = pathname === '/about' || pathname === '/about/'
   const isContact = pathname === '/contact' || pathname === '/contact/'
   const isProjects = pathname === '/projects' || pathname === '/projects/'
-  const previous = useRef(pathname)
+  const previous = useRef<string | null>(null)
   const veil = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const { title, url, tags } = metadata(pathname)
@@ -24,14 +24,19 @@ export function RootLayout() {
     }
     const target = hash && document.getElementById(hash.slice(1))
     if (target) target.scrollIntoView()
-    else window.scrollTo(0, 0)
-    if (previous.current !== pathname && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // A visitor may already be reading the HTML before hydration completes.
+    else if (previous.current !== null) window.scrollTo(0, 0)
+    if (previous.current !== null && previous.current !== pathname && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const layer = veil.current
       layer?.getAnimations().forEach(animation => animation.cancel())
-      layer?.animate([
+      const mobile = window.matchMedia('(max-width: 767px)').matches
+      layer?.animate(mobile ? [
+        { transform: 'translateY(0)', opacity: 0.24 },
+        { transform: 'translateY(-100%)', opacity: 0 },
+      ] : [
         { transform: 'translateY(0) skewY(-5deg)', opacity: 0.34 },
         { transform: 'translateY(-115%) skewY(7deg)', opacity: 0 },
-      ], { duration: 440, easing: 'cubic-bezier(.35,0,.2,1)' })
+      ], { duration: mobile ? 240 : 440, easing: 'cubic-bezier(.35,0,.2,1)' })
     }
     previous.current = pathname
   }, [pathname, hash])

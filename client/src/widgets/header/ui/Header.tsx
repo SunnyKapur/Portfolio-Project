@@ -7,6 +7,7 @@ import { navItems, siteConfig } from '@/shared/config/site'
 import { MagneticNavLink } from './MagneticNavLink'
 import { MobileMenu } from './MobileMenu'
 import { followLight } from '@/shared/motion/followLight'
+import { warmMenuPages } from '@/app/router/pageModules'
 
 export function Header({ onDarkBackdrop = false }: { onDarkBackdrop?: boolean }) {
   const { scrolled, hidden } = useScrollDirection()
@@ -44,7 +45,10 @@ export function Header({ onDarkBackdrop = false }: { onDarkBackdrop?: boolean })
 
             <button
               type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={() => {
+                setMenuOpen(true)
+                warmMenuPages()
+              }}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               aria-haspopup="dialog"

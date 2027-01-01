@@ -6,6 +6,8 @@ Sunny Kapur’s full-stack developer portfolio. It showcases selected web projec
 
 **Portfolio update · 1 January 2027**
 
+The [latest release](https://github.com/SunnyKapur/Portfolio-Project/commit/972d4718fb63a4148cc4c897f5b727f772756c6c) adds interactive light between the fingertips on Home, arrow controls for the swipeable project row and background processing for GramSabha’s paper burn.
+
 Open **Index** in the [Projects showcase](https://www.sunnykapur.online/projects) to jump directly to any of the six projects. [GramSabha](https://www.sunnykapur.online/projects/gramsabha-news-cms) and [Live Cricket](https://www.sunnykapur.online/projects/live-cricket-score) include performance figures alongside the engineering work. These figures describe those projects. See the [release checks](#release-checks-on-1-january-2027) for portfolio testing.
 
 **Activation pending** — [Signed visitor identification](#contact-rate-limiting-behind-vercel) passed local tests. Deploying the code without the shared secret keeps the existing socket-based rate limit in place.
@@ -68,11 +70,11 @@ The [Home marquee](client/src/pages/home/HomeSections.tsx) uses a selection of n
 
 ### Client performance
 
-- The build prerenders the Home hero. The remaining Home sections load separately after the browser gets a frame to paint the hero. Redux and the contact store load with the contact page.
+- The build prerenders the Home hero, Projects, About and Contact. The remaining Home sections load separately after the browser gets a frame to paint the hero. Redux and the contact store load with the contact page.
 - Home and About preload the AVIF portrait with a JPEG fallback. The site serves Bricolage Grotesque for headings and DM Sans for body text locally, uses responsive WebP versions of the [Earth backdrop](https://images.unsplash.com/photo-1451187580459-43490279c0fa) and pauses ambient effects offscreen.
 - Project cards and hand images start loading near the viewport. Each of the six [illustrative covers](client/public/images/projects) has three local WebP sizes. When replacing a cover, keep `<id>-480.webp`, `<id>-960.webp` and `<id>.webp` (1774 px) in sync with [the image helper](client/src/entities/project/lib/projectImage.ts). Check the card, full-screen showcase and wide detail banner crops.
-- Scrolling uses native browser input. GSAP controls the pinned project showcases. The [hand animation](client/src/widgets/convergence/ui/ConvergenceSection.tsx) measures image geometry on resize and uses one scroll calculation for both fingertips. Move the pointer near the arc to bend it, or tap to replay the sparks. The light stops drawing offscreen.
-- Visible showcases fetch the current backdrop and its immediate neighbours. The header updates only when its visible state changes, and the hand animation shares one set of measurements per layout refresh.
+- Home uses GSAP ScrollTrigger for the pinned Featured Projects row. On Projects, CSS pins the stage and a passive scroll listener schedules a frame to update the cover position. React changes slides only when the nearest project changes. GSAP animates the transition. The [hand animation](client/src/widgets/convergence/ui/ConvergenceSection.tsx) measures image geometry on resize and uses one scroll calculation for both fingertips. Move the pointer near the arc to bend it, or tap to replay the sparks. The light stops drawing offscreen.
+- Visible showcases fetch the current backdrop and its immediate neighbours. The header updates only when its visible state changes.
 - The contact form uses the browser’s `fetch` API and clears its fields on a successful response. Field-level validation errors preserve the draft.
 
 ## Motion and responsive layouts
@@ -85,7 +87,7 @@ In [Shape the stars](client/src/pages/home/ParticlePlay.tsx), scroll or select *
 
 On [About](client/src/pages/about/AboutPage.tsx), two [SVG light waves](client/src/pages/about/PortraitWaves.tsx) move behind the original workspace portrait. The frame tilts with the mouse and shifts on scroll in browsers supporting CSS view timelines. Reduced motion keeps the portrait and waves still. Scrolling or moving the pointer lights up the skills grid. Contact keeps the form independent of the animated background.
 
-[Project covers](client/src/shared/motion/MaterialCover.tsx) play as they enter the viewport and replay on mouse hover. The same [effect mapping](client/src/shared/motion/coverEffects.ts) applies to Home cards, the Projects showcase and detail banners. In the showcase, the cover waits for its [GSAP entrance](client/src/widgets/projects-showcase/lib/projectTransition.ts) to finish. Moving on cancels pending playback.
+[Project covers](client/src/shared/motion/MaterialCover.tsx) play as they enter the viewport and replay on mouse hover. The same [effect mapping](client/src/shared/motion/coverEffects.ts) applies to Home cards, the Projects showcase and detail banners. Direct visits to Projects show the first panel immediately. Subsequent slides wait for their [GSAP entrance](client/src/widgets/projects-showcase/lib/projectTransition.ts) before playing the cover effect. Leaving cancels playback and clears the replay timer so a quick return works.
 
 | Project | Slide entrance | Cover effect | Duration |
 | --- | --- | --- | ---: |
@@ -197,12 +199,42 @@ On 21 December 2026, online npm audits reported zero known vulnerabilities in th
 
 The [Vite SEO plugin](client/seo-plugin.ts) builds a separate HTML head for each public route, plus `sitemap.xml` and `robots.txt`. New projects inherit a sitemap entry and preview from their ID, title and summary. For other new pages, update the [React router](client/src/app/router/index.tsx), [page metadata](client/src/shared/config/seo.ts) and [Vercel rewrites](client/vercel.json). Keep the API rewrite first.
 
-The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the browser can display them before React loads. React hydrates this markup on Home, renders the other routes on the client and updates metadata during navigation. Keep browser-only effects and random values out of the initial prerender. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
+The build [renders HTML](client/src/prerender.tsx) for Home, Projects, About and Contact. The [Vite plugin](client/seo-plugin.ts) includes the matching page styles and module hints. [Client startup](client/src/main.tsx) waits for the matching lazy route before hydrating the existing HTML. Detail pages still render on the client. Keep browser-only effects and random values out of the initial render. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
+
+Opening the mobile menu starts loading the three page modules unless the browser reports Data Saver. Projects uses a 960 px cover on phones. CSS selects the card list for short screens and reduced motion before React takes over. Keep its media query aligned with [ProjectsPage](client/src/pages/projects/ProjectsPage.tsx). Contact accepts a draft while scripts load and enables Send after hydration.
 
 ### Release checks on 1 January 2027
 
+**Page loading and motion update**
+
+- Local production HTML passed 120 Chromium layout checks across all ten sitemap routes, including short screens and reduced motion. Interaction checks at 320, 390, 768 and 1440 px covered the project index, slide controls, keyboard focus, résumé downloads, About anchors and clipboard fallback.
+- At 390 × 844, 768 × 1024 and 1440 × 900, Chromium checked text scatter and return, the featured row, hand movement and light, portal progress, star controls, playback on all six project slides, About waves, Contact motion and the reload counter and bar. The counter reached 100 and reduced motion skipped the intro.
+- With scripts delayed, the three inner pages displayed content, About retained its scroll position and Contact preserved a draft. GramSabha passed entry, cancellation, quick return and hover replay with the worker and the main-thread fallback. No contact message was submitted.
+
+The following figures are first contentful paint in seconds from one local Chromium run per page and viewport. Each visit used a fresh context, gzip, 100 ms latency, 500 KB/s download and 2× CPU slowdown. The external Unsplash backdrop was blocked. These measurements describe the local build. They do not predict speed on a physical device.
+
+| Simulated viewport | Home | Projects | About | Contact |
+| --- | ---: | ---: | ---: | ---: |
+| Phone 390 × 844 | 1.91 | 1.13 | 1.74 | 1.40 |
+| Tablet 768 × 1024 | 2.02 | 1.12 | 1.97 | 1.28 |
+| Desktop 1440 × 900 | 1.06 | 1.31 | 1.32 | 1.36 |
+
+Initial layout shift stayed at or below 0.002. Fast scripted scrolling still produced long frames. The 90th percentile frame gap on mobile Projects was 150 ms on the first pass and 50 ms on repeat. Desktop About measured 200 ms and 83 ms respectively. Tablet Home and About reached 133 ms on repeat. Recheck on physical devices in Chrome and Brave before drawing conclusions about smoothness.
+
+**Production verification · `972d471`**
+
+| Check | Result |
+| --- | --- |
+| Deployment | All ten sitemap routes matched the local JS and CSS entry points, canonical URLs and expected headers. All 56 checked files matched the build, including the sitemap, robots file, portraits, fonts, résumé and 18 project covers. |
+| Live browser | At 390 and 1440 px, Chromium verified the About results, nine skill cards, six project index links and the résumé download. The PDF bytes and dated filename matched. The GramSabha worker played on entry and replayed on hover. |
+| API routing | The public health and contact endpoints briefly returned 502. On retry, both Render and Vercel returned 200 for `GET /api/health`, and public `GET /api/contact` returned the expected 405. The cause remains unconfirmed. No message was submitted. |
+
+**Local audit**
+
+- In individual desktop Chromium traces, the Projects cover startup task took 394 ms before the worker change and 110 ms afterward. The 390 and 1440 px samples recorded no layout shifts on the ten routes. Cold Home loads still showed long tasks. These observations depend on the test machine and are not field measurements.
+
 - The scrolling audit covered the six featured cards, the hand scene, the performance story and the three star shapes. GramSabha's paper burn now runs in a [worker](client/src/shared/motion/burn.worker.ts) on supported browsers. Local Chromium verified initial playback, cleanup and hover replay with and without the worker. The star field initializes near the viewport.
-- The root, client and server dependency audits reported zero known vulnerabilities. Some long tasks remained on cold page loads. These local measurements depend on the machine and do not establish production performance.
+- The root, client and server dependency audits reported zero known vulnerabilities.
 
 - The motion update passed 120 local Chromium layout checks. The first timed run flagged possible overlap on Projects at 390 and 768 px. A repeat check after the slide entrance measured 32 and 48 px of clearance respectively between the text and controls.
 - Motion checks covered sustained hover and reassembly on all five particle words, touch and reduced motion, all three star shapes and all six project cover effects. Moving across the About portrait at 125% device scale kept at least 2 CSS pixels of photo beyond the crop on each edge. Home retained its original tilt, zoom and shine.
@@ -286,7 +318,7 @@ The health check only confirms that Express can respond. To test the full contac
 - [ ] Verify ownership in Google Search Console, submit [the live sitemap](https://www.sunnykapur.online/sitemap.xml) and inspect indexing for the homepage and project pages.
 - [ ] Check WhatsApp and LinkedIn previews for Home and a project detail page.
 - [ ] Repeat the mobile LCP measurement under consistent conditions and compare it with real-user data when available.
-- [ ] If API timeouts or 502s recur, compare the direct Render and public health endpoints and inspect Render logs. The cause of the 30 December interruption was not confirmed.
+- [ ] Review Render logs for the 30 December and 1 January interruptions. If timeouts or 502s recur, compare the direct Render and public health endpoints before diagnosing the cause.
 - [ ] Check the Render build logs for the current server lockfile and Resend 6.51.2. API health alone cannot confirm package versions.
 - [ ] Visually check the reload animation on Home and About at mobile and desktop widths. Confirm that it plays once per refresh and that enabling reduced motion skips it.
 - [ ] Test Tab, Shift+Tab, Escape and focus return in the mobile menu. Verify that focused project links stay visible and that reduced motion disables the pinned showcase.

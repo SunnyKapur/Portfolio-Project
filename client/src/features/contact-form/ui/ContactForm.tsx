@@ -1,11 +1,13 @@
 import { useEffect, useRef, type FormEvent } from 'react'
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks'
+import { useHydrated } from '@/shared/lib/hooks/useHydrated'
 import { submitContact, resetContactForm } from '../model/contactSlice'
 import type { ContactFormValues } from '../lib/contact.types'
 
 const inputClassName = 'w-full rounded-xl border border-border bg-bg px-4 py-3 text-base text-text outline-offset-2 placeholder:text-text-muted/75 focus:border-accent aria-invalid:border-red-600'
 
 export function ContactForm() {
+  const hydrated = useHydrated()
   const dispatch = useAppDispatch()
   const { status, message, fieldErrors } = useAppSelector((state) => state.contact)
   const submitting = useRef(false)
@@ -94,7 +96,7 @@ export function ContactForm() {
 
       <button
         type="submit"
-        disabled={isLoading}
+        disabled={!hydrated || isLoading}
         className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent-deep px-8 text-sm font-medium text-white transition-colors hover:bg-accent-deep-hover disabled:opacity-60 sm:w-fit"
       >
         {isLoading ? 'Sending…' : 'Send message'}

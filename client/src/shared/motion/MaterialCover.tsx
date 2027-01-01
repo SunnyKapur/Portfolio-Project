@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { projectImageSrcSet } from '@/entities/project/lib/projectImage'
+import { mobileCover, projectImageSrcSet } from '@/entities/project/lib/projectImage'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import type { Material } from './coverEffects'
 
@@ -14,9 +14,10 @@ interface Props {
   variant: 'card' | 'banner' | 'work'
   sizes?: string
   previewReady?: boolean
+  active?: boolean
 }
 
-export function MaterialCover({ src, effect, variant, previewReady, sizes = '(min-width: 900px) 800px, 95vw' }: Props) {
+export function MaterialCover({ src, effect, variant, previewReady, active, sizes = '(min-width: 900px) 800px, 95vw' }: Props) {
   const image = useRef<HTMLImageElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const stop = useRef<(() => void) | undefined>(undefined)
@@ -26,11 +27,18 @@ export function MaterialCover({ src, effect, variant, previewReady, sizes = '(mi
   const lastScroll = useRef(-Infinity)
   const request = useRef(0)
   const [ready, setReady] = useState(false)
+  useEffect(() => {
+    // A prerendered image can finish loading before React attaches onLoad.
+    if (image.current?.complete && image.current.naturalWidth) setReady(true)
+  }, [src])
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const priority = variant === 'banner' || active
 
   const cancel = useCallback(() => {
     window.clearTimeout(timer.current)
     window.clearTimeout(autoTimer.current)
+    // A cancelled reveal must not suppress a quick return to this slide.
+    hoverAfter.current = 0
     request.current++
     stop.current?.()
     stop.current = undefined
@@ -71,7 +79,7 @@ export function MaterialCover({ src, effect, variant, previewReady, sizes = '(mi
         }
       } else if (pending) {
         pending = false
-        if (variant === 'card') window.addEventListener('scroll', scrolling, { capture: true, passive: true })
+        if (variant !== 'banner') window.addEventListener('scroll', scrolling, { capture: true, passive: true })
         // Let entrances finish and stagger cards in the same row.
         const { left, width } = entry.boundingClientRect
         const stagger = variant === 'card' ? Math.max(0, left / width) * 160 : 0
@@ -102,10 +110,13 @@ export function MaterialCover({ src, effect, variant, previewReady, sizes = '(mi
   return (
     <div className={'cover-art cover-' + variant} data-effect={effect}
       onPointerEnter={preview} onPointerLeave={() => window.clearTimeout(timer.current)}>
-      <img ref={image} src={src} srcSet={projectImageSrcSet(src)} sizes={sizes}
-        loading={variant === 'card' || variant === 'work' ? 'lazy' : 'eager'}
-        alt="" fetchPriority={variant === 'banner' ? 'high' : 'auto'} decoding="async" onLoad={() => setReady(true)}
-        className="size-full object-cover" />
+      <picture className="block size-full">
+        {variant === 'work' && <source media="(max-width: 767px)" srcSet={mobileCover(src)} />}
+        <img ref={image} src={src} srcSet={projectImageSrcSet(src)} sizes={sizes}
+          loading={priority ? 'eager' : 'lazy'}
+          alt="" fetchPriority={priority ? 'high' : variant === 'work' ? 'low' : 'auto'} decoding="async" onLoad={() => setReady(true)}
+          className="size-full object-cover" />
+      </picture>
       {!reduced && <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 size-full" />}
     </div>
   )

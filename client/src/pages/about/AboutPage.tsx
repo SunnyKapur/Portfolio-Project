@@ -6,7 +6,8 @@ import { SkillsGrid } from '@/widgets/skills-grid/ui/SkillsGrid'
 import { MagneticButton } from '@/shared/ui/MagneticButton'
 import { siteConfig } from '@/shared/config/site'
 import { experience } from '@/entities/experience/api/experience.data'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useHydrated } from '@/shared/lib/hooks/useHydrated'
 import { followLight } from '@/shared/motion/followLight'
 import { portraitMotion } from '@/shared/motion/portraitMotion'
 import { ParticleWord } from '@/widgets/hero/ui/ParticleWord'
@@ -17,6 +18,8 @@ import { PortraitWaves } from './PortraitWaves'
 import './about.css'
 
 export function AboutPage() {
+  const hydrated = useHydrated()
+  const [prerendered] = useState(!hydrated)
   const skills = useRef<HTMLDivElement>(null)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   useEffect(() => {
@@ -50,7 +53,7 @@ export function AboutPage() {
   useEffect(() => {
     const frame = portrait.current
     const image = frame?.querySelector('img')
-    if (!frame || !image || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!frame || !image || prerendered || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const reveal = () => image.classList.add('ink-portrait')
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio < 0.25) return
@@ -63,7 +66,7 @@ export function AboutPage() {
       observer.disconnect()
       image.removeEventListener('load', reveal)
     }
-  }, [])
+  }, [prerendered])
   return (
     <>
       <Section ref={scene} data-theme="dark" className="inner-scene bio-scene" onPointerMove={followLight}>
@@ -81,7 +84,7 @@ export function AboutPage() {
           <div className="bio-orbit portrait-stage" {...portraitMotion}>
             <PortraitWaves />
             <div ref={portrait} className="bio-print portrait-frame">
-              <Avatar fetchPriority="high" className="size-full object-cover" />
+              <Avatar fetchPriority="high" className={`size-full object-cover${prerendered ? ' ink-portrait' : ''}`} />
               <div className="portrait-light" aria-hidden />
             </div>
             <span className="motion-chip" aria-hidden>

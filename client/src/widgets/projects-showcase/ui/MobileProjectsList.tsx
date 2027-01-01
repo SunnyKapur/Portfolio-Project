@@ -21,7 +21,7 @@ export function MobileProjectsList({ projects }: MobileProjectsListProps) {
   const showBackground = !prefersReducedMotion
 
   return (
-    <section data-theme={showBackground ? 'dark' : undefined} className="relative isolate overflow-hidden py-14 sm:py-20">
+    <section data-theme={showBackground ? 'dark' : undefined} className="project-list relative isolate overflow-hidden py-14 sm:py-20">
       {showBackground && (
         <div className="pointer-events-none absolute inset-0 -z-10">
           <CrossfadeBackground images={[AMBIENT_BACKGROUND_IMAGE]} fallbacks={panelBackgrounds} activeIndex={0} />

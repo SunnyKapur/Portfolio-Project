@@ -1,17 +1,21 @@
-import { useLoaderData } from 'react-router-dom'
+import { projects } from '@/entities/project/api/projects.data'
 import { ProjectsShowcase } from '@/widgets/projects-showcase/ui/ProjectsShowcase'
 import { MobileProjectsList } from '@/widgets/projects-showcase/ui/MobileProjectsList'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
-import type { Project } from '@/entities/project/lib/project.types'
+import { useHydrated } from '@/shared/lib/hooks/useHydrated'
 
 export function ProjectsPage() {
-  const projects = useLoaderData<Project[]>()
+  const hydrated = useHydrated()
   const canShowPinnedPanels = useMediaQuery('(min-width: 320px) and (min-height: 600px)')
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
-  if (canShowPinnedPanels && !prefersReducedMotion) {
-    return <ProjectsShowcase projects={projects} />
-  }
-
-  return <MobileProjectsList projects={projects} />
+  // Before matchMedia is available, CSS selects the same layout from the HTML.
+  // Drop the unused branch as soon as the browser preferences are known.
+  const pinned = canShowPinnedPanels && !prefersReducedMotion
+  return (
+    <>
+      {(!hydrated || pinned) && <ProjectsShowcase projects={projects} />}
+      {(!hydrated || !pinned) && <MobileProjectsList projects={projects} />}
+    </>
+  )
 }

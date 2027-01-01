@@ -1,9 +1,9 @@
-import { useRef } from 'react'
+import { memo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import type { Project } from '@/entities/project/lib/project.types'
 import { projectImageSrcSet } from '@/entities/project/lib/projectImage'
 
-export function ProjectIndex({ projects }: { projects: Project[] }) {
+export const ProjectIndex = memo(function ProjectIndex({ projects }: { projects: Project[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
 
   return (
@@ -26,7 +26,7 @@ export function ProjectIndex({ projects }: { projects: Project[] }) {
             <li key={project.id} className="border-t border-white/15">
               <Link to={'/projects/' + project.id} onClick={() => dialog.current?.close()}
                 className="flex items-center gap-3 py-4 hover:text-violet-200 sm:gap-5">
-                {project.image && <img alt="" src={project.image} srcSet={projectImageSrcSet(project.image)} sizes="80px"
+                {project.image && <img alt="" loading="lazy" src={project.image} srcSet={projectImageSrcSet(project.image)} sizes="80px"
                   className="h-12 w-16 shrink-0 rounded-md object-cover sm:w-20" />}
                 <span className="font-display text-base font-medium leading-tight sm:text-xl">{project.title}</span>
                 <span aria-hidden className="ml-auto">→</span>
@@ -37,4 +37,4 @@ export function ProjectIndex({ projects }: { projects: Project[] }) {
       </dialog>
     </>
   )
-}
+})

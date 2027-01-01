@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { useNearViewport } from '@/shared/lib/hooks/useNearViewport'
 import { skills, type SkillCategory } from '@/entities/skill/api/skills.data'
 import { projects } from '@/entities/project/api/projects.data'
 import { projectImageSrcSet } from '@/entities/project/lib/projectImage'
@@ -17,8 +19,10 @@ const examples: Partial<Record<SkillCategory, { id: string; label: string }>> = 
 }
 
 export function SkillsGrid() {
+  const deck = useRef<HTMLDivElement>(null)
+  const showArt = useNearViewport(deck)
   return (
-    <div className="skill-deck">
+    <div className="skill-deck" ref={deck}>
       {(Object.keys(skills) as SkillCategory[]).map((category) => {
         const example = examples[category]
         const cover = example && projects.find(project => project.id === example.id)?.image
@@ -32,7 +36,9 @@ export function SkillsGrid() {
                 <path d={icons[category]} />
               </svg>}
               {category}
-              {!cover && <SkillArt category={category} />}
+              {!cover && (showArt
+                ? <SkillArt category={category} />
+                : <span aria-hidden className="skill-art aspect-[4/3]" />)}
             </h3>
             <p className="text-sm leading-6 text-text-muted">{skills[category].join(', ')}</p>
             {example && (

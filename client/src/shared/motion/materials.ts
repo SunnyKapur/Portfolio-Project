@@ -235,12 +235,16 @@ export function playMaterial(canvas: HTMLCanvasElement, image: HTMLImageElement,
   if (!ctx || !image.naturalWidth || !canvas.clientWidth || !canvas.clientHeight) return
   const photo = document.createElement('canvas')
   const aspect = canvas.clientHeight / canvas.clientWidth
-  const limit = card ? 440 : effect === 'Pond ripple' ? 700 : effect === 'Paper burn' ? 800 : 1200
+  // Only the transient overlay needs a pixel buffer. Keep the photograph sharp
+  // underneath and cap CPU pixel loops separately on narrow touch screens.
+  const phone = window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches
+  const readsPixels = effect === 'Pond ripple' || effect === 'Paper burn'
+  const limit = card ? 440 : phone ? (readsPixels ? 520 : 760)
+    : effect === 'Pond ripple' ? 700 : effect === 'Paper burn' ? 800 : 1200
   const w = photo.width = canvas.width = Math.round(Math.min(limit, limit / Math.sqrt(2 * aspect), canvas.clientWidth * devicePixelRatio))
   const h = photo.height = canvas.height = Math.round(w * aspect)
   const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight)
   const sw = image.naturalWidth * scale, sh = image.naturalHeight * scale
-  const readsPixels = effect === 'Pond ripple' || effect === 'Paper burn'
   const brush = photo.getContext('2d', { willReadFrequently: readsPixels })!
   brush.drawImage(image, (w - sw) / 2, (h - sh) / 2, sw, sh)
   const origin = { x: w * x, y: h * y }
