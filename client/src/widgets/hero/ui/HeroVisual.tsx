@@ -54,9 +54,9 @@ export function HeroVisual() {
       <div className="portrait-orbit" aria-hidden><i /><i /></div>
       <div
         ref={photoRef}
-        className="size-full rounded-3xl bg-linear-to-br from-sky-200/70 via-violet-200/25 to-violet-300/60 p-px shadow-[0_12px_44px_#08061144] motion-safe:transition-shadow motion-safe:duration-500 motion-safe:group-hover:shadow-[0_10px_36px_#b5a0ff24]"
+        className="size-full rounded-3xl motion-safe:transition-shadow motion-safe:duration-500 motion-safe:group-hover:shadow-[0_10px_36px_#b5a0ff24]"
       >
-        <div className="relative isolate size-full overflow-hidden rounded-[calc(1.5rem-1px)]">
+        <div className="relative isolate size-full overflow-hidden rounded-3xl">
           <Avatar
             fetchPriority="high"
             className="size-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"

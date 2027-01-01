@@ -119,8 +119,8 @@ a:is(:hover,:focus-visible) .roll span { transform: translateY(-100%); }
   letter-spacing: -.077em;
 }
 .big-name em { color: inherit; }
-.big-name span { animation: studio-rise .9s var(--ease) both; }
-.big-name span + span { animation-delay: .12s; }
+.big-name > span { animation: studio-rise .9s var(--ease) both; }
+.big-name > span + span { animation-delay: .12s; }
 .photo-stage { position: relative; top: 1%; width: min(27vw,46svh); animation: print-in 1s var(--ease) backwards; }
 .photo-stage .group { rotate: -4deg; }
 .round-mark, .resume { position: absolute; bottom: 5%; }
@@ -141,13 +141,13 @@ a:is(:hover,:focus-visible) .roll span { transform: translateY(-100%); }
   .studio-hero { view-timeline-name: --hero; }
   .studio-hero .sunset { animation: dusk-glow linear both; animation-timeline: --hero; animation-range: exit 0% exit 46%; }
   .studio-hero .sunset-disc { animation: sun-drop linear both; animation-timeline: --hero; animation-range: exit 0% exit 80%; }
-  .big-name span {
+  .big-name > span {
     --drift: -12vw;
     animation: studio-rise .9s var(--ease) backwards, word-drift linear both;
     animation-timeline: auto, --hero;
     animation-range: normal, exit 0% exit 76%;
   }
-  .big-name span + span { --drift: 12vw; animation-delay: .12s, 0s; }
+  .big-name > span + span { --drift: 12vw; animation-delay: .12s, 0s; }
 }
 .studio-section { padding: clamp(60px,7vw,130px) var(--gutter); scroll-margin-top: 72px; }
 .work[data-pinned=true] { height: 345svh; }

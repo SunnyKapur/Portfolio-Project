@@ -77,20 +77,24 @@ The [Home marquee](client/src/pages/home/HomeSections.tsx) uses a selection of n
 
 ## Motion and responsive layouts
 
-In [Shape the stars](client/src/pages/home/ParticlePlay.tsx), scroll or select **Knot**, **Galaxy** or **Globe** with a mouse, touch or keyboard. The selected button stays highlighted until the next scroll boundary. With reduced motion, the buttons switch between static shapes.
+Hover **full-stack** on Home, **Kapur** on About or **touch.** on Contact. [ParticleWord](client/src/widgets/hero/ui/ParticleWord.tsx) samples the letter shapes and scatters them from the pointer. The dust keeps moving while the pointer rests. Move away to reassemble the letters, or tap for an automatic return. The original heading stays in the document and reduced motion keeps it visible. The development-only Studio uses the same effect on both names.
+
+Home keeps the original tilt, 5% zoom and moving highlight. Both portraits have borderless edges. About clips the image and lighting together, with 2 px of extra photo on each side to prevent gaps during tilt.
+
+In [Shape the stars](client/src/pages/home/ParticlePlay.tsx), scroll or select **Knot**, **Galaxy** or **Globe** with a mouse, touch or keyboard. Stars carry their momentum through shape changes, leave short trails during fast movement and respond to the pointer. The selected button stays highlighted until the next scroll boundary. With reduced motion, the buttons switch between static shapes.
 
 On [About](client/src/pages/about/AboutPage.tsx), two [SVG light waves](client/src/pages/about/PortraitWaves.tsx) move behind the original workspace portrait. The frame tilts with the mouse and shifts on scroll in browsers supporting CSS view timelines. Reduced motion keeps the portrait and waves still. Scrolling or moving the pointer lights up the skills grid. Contact keeps the form independent of the animated background.
 
 [Project covers](client/src/shared/motion/MaterialCover.tsx) play as they enter the viewport and replay on mouse hover. The same [effect mapping](client/src/shared/motion/coverEffects.ts) applies to Home cards, the Projects showcase and detail banners. In the showcase, the cover waits for its [GSAP entrance](client/src/widgets/projects-showcase/lib/projectTransition.ts) to finish. Moving on cancels pending playback.
 
-| Project | Slide entrance | Cover effect |
-| --- | --- | --- |
-| GramSabha News CMS | Paper roll | Paper Burn |
-| HariShanti | Lens opening | Ink Reveal |
-| Personal Twilio Dialer | Waveform bars | Portal Zoom |
-| Live Cricket | Diagonal sweep | Pond Ripple |
-| BidArena | Card slide | Glass Shatter |
-| Sher Tax | Centre unfold | Silk Wave |
+| Project | Slide entrance | Cover effect | Duration |
+| --- | --- | --- | ---: |
+| GramSabha News CMS | Paper roll | Paper burn with rising ash | 1.58 s |
+| HariShanti | Lens opening | Ink spreading along an uneven edge | 1.37 s |
+| Personal Twilio Dialer | Waveform bars | Portal zoom with accelerating stars | 1.28 s |
+| Live Cricket | Diagonal sweep | Expanding ripples with fading reflections | 1.49 s |
+| BidArena | Card slide | Cracks spreading from the impact point | 1.19 s |
+| Sher Tax | Centre unfold | Silk wave with a second fold | 1.42 s |
 
 At 320 × 600 CSS pixels or larger, scroll vertically or swipe horizontally on [Projects](http://localhost:5173/projects). The arrows, progress markers and left/right keys inside the showcase also navigate projects. Open **Index** for direct links and press Escape to return to the trigger. Shorter or narrower viewports use cards. Reduced motion switches to cards and disables cover playback.
 
@@ -197,6 +201,8 @@ The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the
 
 ### Release checks on 1 January 2027
 
+- The motion update passed 120 local Chromium layout checks. The first timed run flagged possible overlap on Projects at 390 and 768 px. A repeat check after the slide entrance measured 32 and 48 px of clearance respectively between the text and controls.
+- Motion checks covered sustained hover and reassembly on all five particle words, touch and reduced motion, all three star shapes and all six project cover effects. Moving across the About portrait at 125% device scale kept at least 2 CSS pixels of photo beyond the crop on each edge. Home retained its original tilt, zoom and shine.
 - Client lint, the client and server builds and all four server tests passed locally. No live contact message was sent.
 - Chromium checked the ten sitemap routes at 320 × 600, 360 × 800, 375 × 667, 390 × 844, 768 × 1024, 844 × 390, 960 × 600, 1024 × 768, 1280 × 720 and 1440 × 900. Repeating all routes with reduced motion at 390 × 844 and 1440 × 900 brought the total to 120 checks. These were simulated viewports.
 - The review caught a tablet statistics label overflowing its column and a scroll callback overriding a manual star selection. The statistics now use container queries. Choosing a star shape records the current scroll position before the next visibility callback.

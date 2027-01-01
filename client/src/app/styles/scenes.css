@@ -32,13 +32,12 @@
 .wave-fan { transform-origin:400px 300px; }
 .wave-pulse { stroke-dasharray:3 47; }
 .bio-print {
-  position:relative; aspect-ratio:.94; border-radius:clamp(24px,3vw,44px);
-  overflow:hidden; border:1px solid transparent;
-  background:linear-gradient(#111022,#111022) padding-box,
-    linear-gradient(130deg,#aff6ff,#8170bc55 36%,#b78bff66 65%,#ffd3ff) border-box;
-  box-shadow:0 24px 52px #05021188,0 0 32px #8059ff30;
+  position:relative; aspect-ratio:.94;
+  clip-path:inset(0 round clamp(24px,3vw,44px));
+  overflow:clip;
 }
-.bio-print img { transition:transform .85s cubic-bezier(.18,.8,.2,1); }
+/* Keep the photo behind the rounded crop even at fractional tilt angles. */
+.bio-print picture { position:absolute; inset:-2px; }
 .bio-orbit .motion-chip { position:absolute; left:-10%; top:14%; pointer-events:none; }
 .bio-orbit .motion-chip:last-child { left:auto; right:-10%; top:80%; }
 @keyframes wave-drift { from { transform:rotate(-9deg) scaleY(.93); } to { transform:rotate(12deg) scaleY(1.14); } }
@@ -112,14 +111,9 @@
     transform:translate(calc(var(--tilt-x,0) * -38px),calc(var(--tilt-y,0) * -32px));
     transition:transform .65s ease-out;
   }
-  .bio-print {
-    transform:rotateY(calc(var(--tilt-x,0) * 12deg)) rotateX(calc(var(--tilt-y,0) * -12deg));
-    transition:transform .45s ease-out;
-  }
   @supports (animation-timeline:view()) {
     .bio-print { animation:photo-scroll linear both; animation-timeline:view(); }
   }
-  @media (hover:hover) { .bio-orbit:hover img { transform:scale(1.04); } }
   .inner-scene h1,.bio-body,.signal-form { animation:inner-enter .75s cubic-bezier(.2,.76,.2,1) backwards; }
   .signal-form,.bio-body { animation-delay:.14s; }
 }

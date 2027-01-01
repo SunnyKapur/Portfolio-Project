@@ -9,7 +9,7 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n))
 
 function glass(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
   const { width: w, height: h } = photo
-  const fragments: { path: Path2D; x: number; y: number; speed: number; spin: number }[] = []
+  const fragments: { path: Path2D; x: number; y: number; speed: number; spin: number; delay: number }[] = []
   const rays = 19
   let inner = Array<Point>(rays).fill(origin)
   // Adjacent wedges share their vertices so cracks start at the impact point.
@@ -29,18 +29,20 @@ function glass(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
         path.lineTo(v.x, v.y)
         path.lineTo(z.x, z.y)
         path.closePath()
-        fragments.push({ path, x, y, speed: 0.45 + Math.random(), spin: (Math.random() - 0.5) * 5 })
+        const delay = .22 * clamp(Math.hypot(x-origin.x,y-origin.y) / Math.hypot(w,h))
+        fragments.push({ path, x, y, delay, speed: 0.45 + Math.random(), spin: (Math.random() - 0.5) * 5 })
       }
     })
     inner = outer
   }
 
   return (t: number) => {
-    const p = clamp((t - 0.1) / 0.9)
-    ctx.fillStyle = 'rgba(8,5,22,' + (0.82 * (1 - p) ** 2) + ')'
+    ctx.fillStyle = 'rgba(8,5,22,' + (0.82 * (1 - t) ** 2) + ')'
     ctx.fillRect(0, 0, w, h)
     ctx.strokeStyle = '#e0e7ff'
-    for (const { x, y, speed, spin, path } of fragments) {
+    for (const { x, y, speed, spin, path, delay } of fragments) {
+      const age = t - delay
+      const p = clamp((age - .09) / (.91 - delay))
       ctx.save()
       ctx.translate(x + (x - origin.x) * p * speed, y + (y - origin.y) * p * speed + h * (1.7 * p * p - 0.32 * p * speed))
       ctx.rotate(spin * p)
@@ -49,10 +51,13 @@ function glass(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
       ctx.globalAlpha = clamp((1 - p) * 3)
       ctx.clip(path)
       ctx.drawImage(photo, 0, 0)
-      ctx.fillStyle = 'rgba(195,207,255,' + (Math.abs(Math.sin(p * spin * 4)) * 0.23) + ')'
+      const glint = Math.abs(Math.sin(p * spin * 4)) ** 8
+      ctx.fillStyle = 'rgba(210,229,255,' + glint * .42 + ')'
       ctx.fillRect(0, 0, w, h)
-      ctx.lineWidth = 2 * clamp(t * 9)
-      ctx.stroke(path)
+      if (age > 0) {
+        ctx.lineWidth = .3 + clamp(age * 14) * (1.1 + glint)
+        ctx.stroke(path)
+      }
       ctx.restore()
     }
   }
@@ -63,16 +68,18 @@ function silk(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
   const { width: w, height: h } = photo
   const direction = origin.x < w / 2 ? -1 : 1
   return (t: number) => {
-    const fold = w * (.5 + direction * (t - .5) * 1.7)
+    const fold = w * (.5 + direction * (t*t*(3-2*t) - .5) * 1.8)
     const strength = Math.sin(Math.PI * t)
     const strip = Math.max(2, Math.ceil(w / 160))
     for (let x = 0; x < w; x += strip) {
       const d = (x - fold) / (.16 * w)
-      const wave = strength * Math.exp(-d * d)
-      const inset = h * .065 * wave
+      const echo = d + direction * 1.7
+      const wave = strength * (Math.exp(-d*d) + .34*Math.exp(-echo*echo*1.6))
+      const inset = h * .05 * wave
       ctx.drawImage(photo, x, inset, strip, h - 2 * inset, x, 0, strip, h)
-      ctx.fillStyle = d < 0 ? '#26104a' : '#efe6ff'
-      ctx.globalAlpha = Math.abs(d) * wave * .65
+      const slope = strength * (d*Math.exp(-d*d) + .54*echo*Math.exp(-echo*echo*1.6))
+      ctx.fillStyle = slope < 0 ? '#26104a' : '#fff4eb'
+      ctx.globalAlpha = Math.abs(slope) * .68
       ctx.fillRect(x, 0, strip, h)
       ctx.globalAlpha = 1
     }
@@ -84,7 +91,7 @@ function ripple(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
   const source = photo.getContext('2d')!.getImageData(0, 0, w, h)
   const dest = ctx.createImageData(w, h)
   const size = Math.min(w, h)
-  const radius = Math.hypot(w, h)
+  const radius = Math.hypot(Math.max(origin.x, w-origin.x), Math.max(origin.y, h-origin.y))
   const distances = new Float32Array(w * h)
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) distances[y * w + x] = Math.hypot(x - origin.x, y - origin.y)
@@ -94,10 +101,11 @@ function ripple(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
   const light = new Float32Array(shift.length)
   return (t: number) => {
     for (let d = 0; d < shift.length; d++) {
-      const a = (d - radius * t * 0.94) / size
-      const envelope = Math.exp(-a * a * 20) * (1 - t) ** 2
-      shift[d] = Math.sin(a * 53) * size * 0.037 * envelope / Math.max(1, d)
-      light[d] = Math.cos(a * 53) * 48 * envelope
+      const a = (d - radius * t * 1.13) / size
+      const envelope = Math.exp(-a*a*(a > 0 ? 58 : 10)) * (1-t)**1.4
+      const phase = a*45 - a*a*22
+      shift[d] = Math.sin(phase) * size * .025 * envelope / Math.max(1, d)
+      light[d] = Math.cos(phase) * 40 * envelope
     }
     for (let y = 0, i = 0; y < h; y++) {
       for (let x = 0; x < w; x++, i++) {
@@ -131,12 +139,17 @@ function dissolve(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
     a: Math.random() * tau, r: Math.random() * radius, size: (0.01 + Math.random() ** 2 * 0.14) * h,
   }))
   return (t: number) => {
-    const r = t * radius * 1.22
+    const r = (1 - (1-t)**1.65) * radius * 1.09
     // Overlapping pools leave an irregular, soft ink edge and small satellite drops.
     ink.shadowColor = '#000'
     ink.shadowBlur = 4
     ink.beginPath()
-    ink.arc(origin.x, origin.y, r, 0, tau)
+    for (let i=0; i<144; i++) {
+      const a = tau*i/144
+      const edge = r * (1 + .034*Math.sin(7*a) + .022*Math.cos(13*a) + .015*Math.sin(29*a))
+      ink.lineTo(origin.x + Math.cos(a)*edge, origin.y + Math.sin(a)*edge)
+    }
+    ink.closePath()
     ink.fill()
     for (const drop of drops) {
       const age = (r - drop.r) / h
@@ -155,18 +168,24 @@ function portal(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
   const { width: w, height: h } = photo
   const stars = Array.from({ length: 210 }, () => ({ a: Math.random() * tau, z: Math.random() }))
   return (t: number) => {
-    const radius = Math.hypot(w, h)
-    const r = radius * t ** 2.5
+    const radius = Math.hypot(Math.max(origin.x,w-origin.x), Math.max(origin.y,h-origin.y))
+    const r = radius * (.04 + 1.07*t**2)
     ctx.save()
     ctx.translate(origin.x, origin.y)
-    ctx.fillStyle = '#0c0820'
+    const tunnel = ctx.createRadialGradient(0,0,r,0,0,r+radius*.45)
+    tunnel.addColorStop(0,'#7854b8')
+    tunnel.addColorStop(.32,'#27194b')
+    tunnel.addColorStop(1,'#090717')
+    ctx.fillStyle = tunnel
     ctx.fillRect(-w, -h, w * 2, h * 2)
     for (const { a, z } of stars) {
-      const d = ((z + t * 0.85) % 1) ** 3
+      const d = ((z + t * (.36 + .58*t)) % 1) ** 3
+      const length = d * radius * (1.03 + t*.34)
+      ctx.lineWidth = .5 + d*1.5
       ctx.strokeStyle = 'rgba(196,170,255,' + Math.min(1, d * 2) + ')'
       ctx.beginPath()
-      ctx.moveTo(Math.cos(a) * d * w, Math.sin(a) * d * w)
-      ctx.lineTo(Math.cos(a) * d * w * 1.2, Math.sin(a) * d * w * 1.2)
+      ctx.moveTo(Math.cos(a) * d * radius, Math.sin(a) * d * radius)
+      ctx.lineTo(Math.cos(a) * length, Math.sin(a) * length)
       ctx.stroke()
     }
     ctx.beginPath()
@@ -174,10 +193,12 @@ function portal(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
     ctx.shadowBlur = 26
     ctx.shadowColor = '#9873ff'
     ctx.strokeStyle = '#dccaff'
-    ctx.lineWidth = 5
+    ctx.lineWidth = 1 + Math.sin(t*Math.PI)*3
     ctx.stroke()
+    ctx.shadowBlur = 0
     ctx.clip()
-    ctx.scale(1 + (1 - t) ** 2, 1 + (1 - t) ** 2)
+    const zoom = 1 + .48 * (1-t)**2
+    ctx.scale(zoom, zoom)
     ctx.drawImage(photo, -origin.x, -origin.y)
     ctx.restore()
   }

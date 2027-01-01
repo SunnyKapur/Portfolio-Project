@@ -81,9 +81,9 @@ export function paperBurn(ctx: CanvasRenderingContext2D, photo: HTMLCanvasElemen
       const age = (front - m.at) / (size * .31)
       if (age < -.05 || age > 1) continue
       const rise = Math.max(0, age)
-      const sway = Math.sin(m.x + t * 43)
-      const x = m.x + unit * rise * (m.drift * 62 + sway * 6)
-      const y = m.y - unit * rise * (42 + m.heat * 68)
+      const sway = Math.sin(m.x / size * 9 + t * 13 + m.drift)
+      const x = m.x + unit * rise * (m.drift * 48 + sway * 17)
+      const y = m.y - unit * rise * (42 + m.heat * 68) * (.6 + .4 * rise)
       ctx.save()
       ctx.translate(x, y)
       ctx.globalAlpha = (1 - rise) * Math.min(1, (1-t)*9)

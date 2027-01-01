@@ -4,7 +4,7 @@
 
 - The public site is https://www.sunnykapur.online/. BigRock handles registration, Vercel handles DNS and the React/Vite frontend, and Render hosts the Express API. See [README.md](README.md) for deployment settings and pending work.
 - The contact form posts to `/api/contact`. Vercel forwards API requests to Render. The server saves the message to MongoDB Atlas before requesting a Resend notification. Inbox delivery was confirmed on 19 December 2026. The matching Atlas document has not been independently inspected.
-- Keep work inside this portfolio repository. Show visual changes together in one local desktop/mobile comparison. For new imagery, compare proposed covers with existing ones before replacing them. Wait for owner approval before committing or pushing to `main`, which deploys the frontend through Vercel. Approval for one release does not cover future releases.
+- Keep work inside this portfolio repository. Review animations one at a time. Explain the intended change, implement it locally and show the owner what to check before moving to the next animation. For new imagery, compare proposed covers with existing ones before replacing them. Wait for owner approval before committing or pushing to `main`, which deploys the frontend through Vercel. Approval for one release does not cover future releases.
 
 ## Release and next steps
 
@@ -22,6 +22,9 @@
 - The owner deferred MongoDB password and Resend key rotation and asked to skip further live contact tests. Leave those on hold until requested.
 
 ## Content decisions
+
+- Keep [ParticleWord](client/src/widgets/hero/ui/ParticleWord.tsx) shared by Home, About, Contact and the two Studio name words. The letters themselves scatter. Dust keeps drifting under a stationary mouse, returns on leave and reassembles automatically after a tap. Test interrupted hovers and static reduced motion.
+- Keep Home’s original tilt, 5% zoom and moving shine. Both portrait edges should stay free of dark borders. On About, preserve the single rounded crop, 2 px photo overlap and bounded [pointer offsets](client/src/shared/motion/portraitMotion.ts). Check all four corners while entering, moving and leaving.
 
 - Preserve the original Home heading, two rows of rounded skill badges, green “Where idea meets code.” heading and description, Home About teaser, About introduction and “Let’s build something worth shipping.” footer invitation. Keep the general Discover, Design, Build and Launch steps with violet labels and dividers. Contact omits the extra invitation.
 - Keep the HighLeap timeline results on dark ink with lavender symbols and decorative SVG waves. Check the separate Home/About stats at tablet widths, especially 768 px. Their typography depends on available column width.

@@ -3,6 +3,11 @@ import { projectImageSrcSet } from '@/entities/project/lib/projectImage'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import type { Material } from './coverEffects'
 
+const durations: Record<Material, number> = {
+  'Paper burn': 1580, 'Ink reveal': 1370, 'Portal zoom': 1280,
+  'Pond ripple': 1490, 'Glass shatter': 1190, 'Silk wave': 1420,
+}
+
 interface Props {
   src: string
   effect: Material
@@ -35,10 +40,10 @@ export function MaterialCover({ src, effect, variant, previewReady, sizes = '(mi
     if (reduced || !ready || document.hidden) return
     const token = request.current
     // Ignore accidental re-entry across the title or controls during playback.
-    hoverAfter.current = performance.now() + (effect === 'Paper burn' ? 1900 : 1500)
+    hoverAfter.current = performance.now() + durations[effect] + 380
     const renderer = await import('./materials').catch(() => null)
     if (token !== request.current || !renderer || !canvas.current || !image.current || document.hidden) return
-    stop.current = renderer.playMaterial(canvas.current, image.current, effect, x, y, 1050)
+    stop.current = renderer.playMaterial(canvas.current, image.current, effect, x, y, durations[effect])
   }, [cancel, effect, ready, reduced])
 
   useEffect(() => {

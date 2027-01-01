@@ -4,6 +4,21 @@ import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 const tau = Math.PI * 2
 const shapes = ['Knot', 'Galaxy', 'Globe']
 
+// Cache a soft halo for the closest stars instead of blurring the entire canvas.
+function starlight() {
+  const sprite = document.createElement('canvas')
+  sprite.width = sprite.height = 48
+  const brush = sprite.getContext('2d')!
+  const glow = brush.createRadialGradient(24, 24, 0, 24, 24, 24)
+  glow.addColorStop(0, '#fffaff')
+  glow.addColorStop(.13, '#b6daffaf')
+  glow.addColorStop(.42, '#966fff42')
+  glow.addColorStop(1, '#644fff00')
+  brush.fillStyle = glow
+  brush.fillRect(0, 0, 48, 48)
+  return sprite
+}
+
 function shapeAtScrollPosition(canvas: HTMLCanvasElement) {
   const box = canvas.getBoundingClientRect()
   const progress = (window.innerHeight - box.top) / (window.innerHeight + box.height)
@@ -37,12 +52,11 @@ export function ParticlePlay() {
   const redraw = useRef<(() => void) | null>(null)
 
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const pointer = useRef({ x: -2, y: -2, burst: 0 })
+  const pointer = useRef({ x: -2, y: -2 })
   const choose = useCallback((index: number) => {
     if (selected.current === index) return
     selected.current = index
     setActive(index)
-    pointer.current.burst = .24
     redraw.current?.()
   }, [])
 
@@ -52,41 +66,79 @@ export function ParticlePlay() {
     if (!el || !ctx) return
     const cloud = points(el.clientWidth < 500 ? 1550 : 3000)
     const current = cloud.map(p => [...p[selected.current]])
+    const motion = cloud.map((_, i) => ({
+      velocity: [0, 0, 0], frequency: 5.4 + (i * .618033 % 1) * 4,
+      pushX: 0, pushY: 0, x: 0, y: 0,
+    }))
+    const halo = starlight()
     let frame = 0, last = 0, time = 0, visible = false, galaxy = 0
     function draw(now: number) {
       if (!el || !ctx || !visible) return
       if (!reduced) frame = requestAnimationFrame(draw)
-      if (now && now - last < 22) return
-      const dt = Math.min(.05, (now-last)/1000)
+      if (now && now - last < 15) return
+      const dt = last && now ? Math.min(.05, (now-last)/1000) : 0
       last = now
       time += Math.max(0,dt)
       const size = el.width
       const mouse = pointer.current
-      mouse.burst *= .9
-      galaxy += ((selected.current === 1 ? 1 : 0) - galaxy) * (reduced ? 1 : .09)
-      const angle = reduced ? .2 : time*.24
+      const follow = 1 - Math.exp(-dt * 9)
+      galaxy += ((selected.current === 1 ? 1 : 0) - galaxy) * (reduced ? 1 : 1 - Math.exp(-dt * 4))
+      const angle = reduced ? .2 : time*.19
       const c = Math.cos(angle), s = Math.sin(angle)
       const spin = reduced ? 0 : .38 * Math.sin(time*.42)
       const cos = Math.cos(spin), sin = Math.sin(spin)
       ctx.clearRect(0,0,size,size)
       ctx.globalCompositeOperation = 'lighter'
+      ctx.strokeStyle = '#bcbbff'
+      ctx.lineWidth = size * .0016
       current.forEach((p,i) => {
         const goal = cloud[i][selected.current]
-        for (let k=0;k<3;k++) p[k] += (goal[k]-p[k]) * (reduced ? 1 : .095)
+        const star = motion[i]
+        // A damped spring retains each star's momentum through interrupted morphs.
+        for (let k=0;k<3;k++) {
+          if (reduced) { p[k] = goal[k]; continue }
+          const f = star.frequency
+          star.velocity[k] += ((goal[k]-p[k])*f*f - 1.62*f*star.velocity[k])*dt
+          p[k] += star.velocity[k]*dt
+        }
         // Orbit the galaxy in its own plane so its arms never turn edge-on.
-        const z = (p[2]*c - p[0]*s)*(1-galaxy) + p[2]*galaxy
-        const scale = .43 / (1 - .21*z)
-        const px = (p[0]*c + (p[2]*(1-galaxy) - p[1]*galaxy/.58)*s)*scale
-        const py = (p[1]*(1-galaxy) + (p[0]*s*.58 + p[1]*c)*galaxy)*scale
+        const planeY = p[2] / .76
+        const orbitX = p[0]*c - planeY*s
+        const orbitY = p[0]*s + planeY*c
+        const z = (p[2]*c - p[0]*s)*(1-galaxy) + orbitY*.76*galaxy
+        const scale = (.43 - .032*galaxy) / (1 - .21*z)
+        const px = ((p[0]*c + p[2]*s)*(1-galaxy) + orbitX*galaxy)*scale
+        const py = (p[1] + (orbitY-planeY)*.58*galaxy)*scale
         const x = px*cos - py*sin
         const y = py*cos + px*sin
         const dx = x-mouse.x, dy = y-mouse.y
-        const force = reduced ? 0 : Math.max(0,1 - (dx*dx+dy*dy)*50)*1.85
-        const burst = reduced ? 1 : 1 + mouse.burst * (1 + i%8/5)
-        ctx.globalAlpha = .58 + z*.38
-        ctx.fillStyle = i%5===0 ? '#63deff' : i%3===0 ? '#ff9cf7' : '#ac91ff'
+        const force = reduced || mouse.x === -2 ? 0 : 2.6 / (1 + (dx*dx+dy*dy)*115) ** 2
+        star.pushX += ((dx - .5*dy)*force - star.pushX)*follow
+        star.pushY += ((dy + .5*dx)*force - star.pushY)*follow
+        const sx = size*(.5 + x + star.pushX)
+        const sy = size*(.5 + y + star.pushY)
+        const depth = Math.min(1, Math.max(0, .5 + .55*z))
+        const bright = i%17===0
+        const radius = size*(.0009 + .0023*depth + (bright ? .0013 : 0))
+        const light = (.27 + .63*depth) * (.89 + .11*Math.sin(i + time*star.frequency*.36))
+        // Short exposures only during fast travel. Never bridge a resize or a pause.
+        if (dt && !reduced && Math.abs(sx-star.x)+Math.abs(sy-star.y) > 3*radius) {
+          ctx.globalAlpha = light*.38
+          ctx.beginPath()
+          ctx.moveTo(star.x, star.y)
+          ctx.lineTo(sx, sy)
+          ctx.stroke()
+        }
+        star.x = sx
+        star.y = sy
+        ctx.globalAlpha = light
+        if (bright) {
+          const r = radius*6
+          ctx.drawImage(halo, sx-r, sy-r, r*2, r*2)
+        }
+        ctx.fillStyle = bright ? '#f0eeff' : i%5===0 ? '#69dfff' : i%3===0 ? '#f7abeb' : '#b7a2ff'
         ctx.beginPath()
-        ctx.arc(size*(.5 + x*burst + dx*force),size*(.5 + y*burst + dy*force),size*(.0023 + .0014*z + (i%19===0 ? .0019 : 0)),0,tau)
+        ctx.arc(sx,sy,radius,0,tau)
         ctx.fill()
       })
     }
@@ -150,7 +202,7 @@ export function ParticlePlay() {
         const box=e.currentTarget.getBoundingClientRect()
         pointer.current.x=(e.clientX-box.left)/box.width-.5
         pointer.current.y=(e.clientY-box.top)/box.height-.5
-      }} onPointerLeave={()=>{pointer.current.x=-2}}>
+      }} onPointerLeave={()=>{pointer.current.x=-2}} onPointerCancel={()=>{pointer.current.x=-2}}>
       <canvas ref={canvas} aria-hidden />
     </div>
   </section>

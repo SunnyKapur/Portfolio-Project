@@ -8,6 +8,7 @@ import { siteConfig } from '@/shared/config/site'
 import { experience } from '@/entities/experience/api/experience.data'
 import { useEffect, useRef } from 'react'
 import { followLight } from '@/shared/motion/followLight'
+import { portraitMotion } from '@/shared/motion/portraitMotion'
 import { ParticleWord } from '@/widgets/hero/ui/ParticleWord'
 import { Starfield } from '@/shared/ui/Starfield'
 import { usePauseOffscreen } from '@/shared/lib/hooks/usePauseOffscreen'
@@ -77,21 +78,11 @@ export function AboutPage() {
             </h1>
             <p className="mt-2 text-text-muted">{siteConfig.role}</p>
           </div>
-          <div className="bio-orbit"
-            onPointerMove={event => {
-              if (reduced || event.pointerType !== 'mouse') return
-              const frame = event.currentTarget
-              const box = frame.getBoundingClientRect()
-              frame.style.setProperty('--tilt-x', String((event.clientX - box.left) / box.width - .5))
-              frame.style.setProperty('--tilt-y', String((event.clientY - box.top) / box.height - .5))
-            }}
-            onPointerLeave={({ currentTarget }) => {
-              currentTarget.style.removeProperty('--tilt-x')
-              currentTarget.style.removeProperty('--tilt-y')
-            }}>
+          <div className="bio-orbit portrait-stage" {...portraitMotion}>
             <PortraitWaves />
-            <div ref={portrait} className="bio-print">
+            <div ref={portrait} className="bio-print portrait-frame">
               <Avatar fetchPriority="high" className="size-full object-cover" />
+              <div className="portrait-light" aria-hidden />
             </div>
             <span className="motion-chip" aria-hidden>
               <svg width="22" height="22" viewBox="-12 -12 24 24" fill="none" stroke="#76e4ff">
