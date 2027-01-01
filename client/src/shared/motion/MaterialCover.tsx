@@ -4,7 +4,7 @@ import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import type { Material } from './coverEffects'
 
 const durations: Record<Material, number> = {
-  'Paper burn': 1580, 'Ink reveal': 1370, 'Portal zoom': 1280,
+  'Paper burn': 2244, 'Ink reveal': 1370, 'Portal zoom': 1280,
   'Pond ripple': 1490, 'Glass shatter': 1190, 'Silk wave': 1420,
 }
 
@@ -23,6 +23,7 @@ export function MaterialCover({ src, effect, variant, previewReady, sizes = '(mi
   const timer = useRef<number | undefined>(undefined)
   const autoTimer = useRef<number | undefined>(undefined)
   const hoverAfter = useRef(0)
+  const lastScroll = useRef(-Infinity)
   const request = useRef(0)
   const [ready, setReady] = useState(false)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -35,39 +36,55 @@ export function MaterialCover({ src, effect, variant, previewReady, sizes = '(mi
     stop.current = undefined
   }, [])
 
-  const play = useCallback(async (x: number, y: number) => {
+  const play = useCallback(async (x: number, y: number, stagger = 0) => {
     cancel()
     if (reduced || !ready || document.hidden) return
     const token = request.current
-    // Ignore accidental re-entry across the title or controls during playback.
-    hoverAfter.current = performance.now() + durations[effect] + 380
     const renderer = await import('./materials').catch(() => null)
     if (token !== request.current || !renderer || !canvas.current || !image.current || document.hidden) return
-    stop.current = renderer.playMaterial(canvas.current, image.current, effect, x, y, durations[effect])
-  }, [cancel, effect, ready, reduced])
+    // Don't build pixel maps while the visitor is moving through the card row.
+    const start = () => {
+      if (token !== request.current || !canvas.current || !image.current || document.hidden) return
+      const wait = lastScroll.current + 160 + stagger - performance.now()
+      if (wait > 0) {
+        autoTimer.current = window.setTimeout(start, Math.ceil(wait))
+        return
+      }
+      hoverAfter.current = performance.now() + durations[effect] + 380
+      stop.current = renderer.playMaterial(canvas.current, image.current, effect, x, y, durations[effect], variant === 'card')
+    }
+    start()
+  }, [cancel, effect, ready, reduced, variant])
 
   useEffect(() => {
     if (!ready || reduced || !image.current || previewReady === false) return
     // Preloaded neighbours occupy the same space as the active slide. Wait
     // for GSAP to finish and for the photo to be visible before playing once.
     let pending = true
+    const scrolling = () => { lastScroll.current = performance.now() }
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) {
-        pending = true
-        cancel()
-      } else if (pending && entry.intersectionRatio >= .55) {
+      if (!entry.isIntersecting || entry.intersectionRatio < .55) {
+        window.removeEventListener('scroll', scrolling, true)
+        if (!entry.isIntersecting || !stop.current) {
+          pending = true
+          cancel()
+        }
+      } else if (pending) {
         pending = false
+        if (variant === 'card') window.addEventListener('scroll', scrolling, { capture: true, passive: true })
         // Let entrances finish and stagger cards in the same row.
         const { left, width } = entry.boundingClientRect
-        const delay = variant === 'card' ? 120 + Math.max(0, left / width) * 160
+        const stagger = variant === 'card' ? Math.max(0, left / width) * 160 : 0
+        const delay = variant === 'card' ? 120 + stagger
           : variant === 'banner' ? 680 : previewReady ? 140 : 950
         autoTimer.current = window.setTimeout(() => {
-          if (performance.now() >= hoverAfter.current) void play(width > 900 ? .73 : .55, .46)
+          if (performance.now() >= hoverAfter.current) void play(width > 900 ? .73 : .55, .46, stagger)
         }, delay)
       }
     }, { threshold: [0, .55] })
     observer.observe(image.current)
     return () => {
+      window.removeEventListener('scroll', scrolling, true)
       observer.disconnect()
       cancel()
     }

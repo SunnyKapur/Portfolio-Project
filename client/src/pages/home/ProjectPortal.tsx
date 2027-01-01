@@ -18,17 +18,21 @@ export function ProjectPortal() {
     const number = metric.current
     if (!section || !number || reduced || short) return
     let frame = 0
+    let previous = -1
     function paint() {
       frame = 0
       if (!section || !number) return
       const box = section.getBoundingClientRect()
       const progress = clamp(-box.top / Math.max(1, box.height - innerHeight))
+      if (progress === previous) return
+      previous = progress
       const open = clamp((progress - .12) / .58)
       const result = clamp((progress - .52) / .38)
       section.style.setProperty('--open', String(open))
       section.style.setProperty('--intro', String(1 - clamp(progress * 3.5)))
       section.style.setProperty('--result', String(clamp((progress - .39) * 5)))
-      number.textContent = (13 - 9.2 * result).toFixed(1)
+      const label = (13 - 9.2 * result).toFixed(1)
+      if (number.textContent !== label) number.textContent = label
     }
     function update() {
       if (!frame) frame = requestAnimationFrame(paint)
@@ -39,7 +43,7 @@ export function ProjectPortal() {
         window.addEventListener('scroll', update, { passive: true })
         update()
       } else window.removeEventListener('scroll', update)
-    })
+    }, { rootMargin: '120px 0px' })
     observer.observe(section)
     window.addEventListener('resize', update)
     paint()
@@ -52,7 +56,7 @@ export function ProjectPortal() {
     }
   }, [reduced, short])
   return (
-    <section id="portal" ref={track} data-theme="dark" aria-label="GramSabha performance story">
+    <section id="portal" ref={track} className="motion-paused" data-theme="dark" aria-label="GramSabha performance story">
       <div className="portal-stage">
         <Starfield />
         <div className="gateway" aria-hidden>

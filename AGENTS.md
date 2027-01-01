@@ -23,6 +23,8 @@
 
 ## Content decisions
 
+- Keep the Home hand scene's 16 px fingertip gap, reversible approach and interactive light. Verify the static reduced-motion fallback. On narrow or short screens, keep Featured Projects swipeable with keyboard and button navigation. Hide only the row's horizontal scrollbar.
+
 - Keep [ParticleWord](client/src/widgets/hero/ui/ParticleWord.tsx) shared by Home, About, Contact and the two Studio name words. The letters themselves scatter. Dust keeps drifting under a stationary mouse, returns on leave and reassembles automatically after a tap. Test interrupted hovers and static reduced motion.
 - Keep Home’s original tilt, 5% zoom and moving shine. Both portrait edges should stay free of dark borders. On About, preserve the single rounded crop, 2 px photo overlap and bounded [pointer offsets](client/src/shared/motion/portraitMotion.ts). Check all four corners while entering, moving and leaving.
 

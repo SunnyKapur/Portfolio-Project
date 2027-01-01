@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
+import { useNearViewport } from '@/shared/lib/hooks/useNearViewport'
 
 const tau = Math.PI * 2
 const shapes = ['Knot', 'Galaxy', 'Globe']
+const colors = ['#f0eeff', '#69dfff', '#f7abeb', '#b7a2ff']
 
 // Cache a soft halo for the closest stars instead of blurring the entire canvas.
 function starlight() {
@@ -46,6 +48,7 @@ function points(count: number) {
 
 export function ParticlePlay() {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const nearby = useNearViewport(canvas)
   const [active, setActive] = useState(0)
   const selected = useRef(0)
   const scrollShape = useRef(-1)
@@ -61,6 +64,7 @@ export function ParticlePlay() {
   }, [])
 
   useEffect(() => {
+    if (!nearby) return
     const el = canvas.current
     const ctx = el?.getContext('2d')
     if (!el || !ctx) return
@@ -71,6 +75,10 @@ export function ParticlePlay() {
       pushX: 0, pushY: 0, x: 0, y: 0,
     }))
     const halo = starlight()
+    // Group stars into a few brightness and colour buckets for batched painting.
+    const batches = Array.from({ length: colors.length * 8 }, () => [] as number[])
+    const trails: number[] = []
+    const halos: number[] = []
     let frame = 0, last = 0, time = 0, visible = false, galaxy = 0
     function draw(now: number) {
       if (!el || !ctx || !visible) return
@@ -91,6 +99,8 @@ export function ParticlePlay() {
       ctx.globalCompositeOperation = 'lighter'
       ctx.strokeStyle = '#bcbbff'
       ctx.lineWidth = size * .0016
+      for (const batch of batches) batch.length = 0
+      trails.length = halos.length = 0
       current.forEach((p,i) => {
         const goal = cloud[i][selected.current]
         const star = motion[i]
@@ -123,28 +133,45 @@ export function ParticlePlay() {
         const light = (.27 + .63*depth) * (.89 + .11*Math.sin(i + time*star.frequency*.36))
         // Short exposures only during fast travel. Never bridge a resize or a pause.
         if (dt && !reduced && Math.abs(sx-star.x)+Math.abs(sy-star.y) > 3*radius) {
-          ctx.globalAlpha = light*.38
-          ctx.beginPath()
-          ctx.moveTo(star.x, star.y)
-          ctx.lineTo(sx, sy)
-          ctx.stroke()
+          trails.push(star.x, star.y, sx, sy)
         }
         star.x = sx
         star.y = sy
-        ctx.globalAlpha = light
-        if (bright) {
-          const r = radius*6
-          ctx.drawImage(halo, sx-r, sy-r, r*2, r*2)
-        }
-        ctx.fillStyle = bright ? '#f0eeff' : i%5===0 ? '#69dfff' : i%3===0 ? '#f7abeb' : '#b7a2ff'
+        if (bright) halos.push(sx, sy, radius*6, light)
+        const color = bright ? 0 : i%5===0 ? 1 : i%3===0 ? 2 : 3
+        batches[color * 8 + Math.floor(light * 8)].push(sx, sy, radius)
+      })
+      if (trails.length) {
+        ctx.globalAlpha = .21
         ctx.beginPath()
-        ctx.arc(sx,sy,radius,0,tau)
+        for (let i=0; i<trails.length; i+=4) {
+          ctx.moveTo(trails[i], trails[i+1])
+          ctx.lineTo(trails[i+2], trails[i+3])
+        }
+        ctx.stroke()
+      }
+      for (let i=0; i<halos.length; i+=4) {
+        const r = halos[i+2]
+        ctx.globalAlpha = halos[i+3]
+        ctx.drawImage(halo, halos[i]-r, halos[i+1]-r, r*2, r*2)
+      }
+      batches.forEach((batch, index) => {
+        if (!batch.length) return
+        ctx.fillStyle = colors[Math.floor(index/8)]
+        ctx.globalAlpha = (index%8 + .5)/8
+        ctx.beginPath()
+        for (let i=0; i<batch.length; i+=3) {
+          const x = batch[i], y = batch[i+1], r = batch[i+2]
+          ctx.moveTo(x+r,y)
+          ctx.arc(x,y,r,0,tau)
+        }
         ctx.fill()
       })
     }
     function refresh() {
       cancelAnimationFrame(frame)
-      el!.width = el!.height = Math.min(1200,Math.round(el!.clientWidth*devicePixelRatio))
+      const pixels = Math.min(1000,Math.round(el!.clientWidth*Math.min(devicePixelRatio, 1.5)))
+      if (el!.width !== pixels || el!.height !== pixels) el!.width = el!.height = pixels
       draw(0)
     }
     const observer = new IntersectionObserver(([entry]) => {
@@ -176,7 +203,7 @@ export function ParticlePlay() {
       observer.disconnect()
       window.removeEventListener('scroll', morph)
     }
-  }, [choose, reduced])
+  }, [choose, nearby, reduced])
 
   function selectShape(index: number) {
     // A queued intersection callback can run after a click that brought the canvas into view.

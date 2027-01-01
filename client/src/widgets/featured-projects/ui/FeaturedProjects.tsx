@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { useScrollTrigger } from '@/shared/lib/hooks/useScrollTrigger'
@@ -27,7 +27,8 @@ interface DesktopScrollRowProps extends FeaturedProjectsProps {
 }
 
 function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowProps) {
-  const ready = useScrollTrigger(true) === 'ready'
+  const status = useScrollTrigger()
+  const ready = status === 'ready'
   const pinRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
 
@@ -36,11 +37,8 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
     const track = trackRef.current
     if (!ready || !pin || !track) return
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
-
     const ctx = gsap.context(() => {
-      const tween = gsap.to(track, {
+      gsap.to(track, {
         x: () => -(track.scrollWidth - pin.clientWidth),
         ease: 'none',
         scrollTrigger: {
@@ -57,17 +55,15 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
         },
       })
 
-      return () => {
-        tween.scrollTrigger?.kill()
-        tween.kill()
-      }
     }, pin)
 
     return () => ctx.revert()
   }, [ready, projects.length, onActiveIndexChange])
 
+  if (status === 'failed') return <MobileScrollRow projects={projects} />
+
   return (
-    <div ref={pinRef} className={ready ? 'relative overflow-hidden' : 'relative overflow-x-auto'}>
+    <div ref={pinRef} className="relative overflow-hidden">
       <div ref={trackRef} className="flex w-max gap-12 py-10 will-change-transform">
         {projects.map((project) => (
           <div key={project.id} style={{ width: CARD_WIDTH }} className="shrink-0">
@@ -80,14 +76,62 @@ function DesktopScrollRow({ projects, onActiveIndexChange }: DesktopScrollRowPro
 }
 
 function MobileScrollRow({ projects }: FeaturedProjectsProps) {
+  const row = useRef<HTMLDivElement>(null)
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const [atStart, setAtStart] = useState(true)
+  const [atEnd, setAtEnd] = useState(false)
+
+  useLayoutEffect(() => {
+    const el = row.current
+    if (!el) return
+    const update = () => {
+      setAtStart(el.scrollLeft <= 1)
+      setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
+    }
+    const resize = new ResizeObserver(update)
+    resize.observe(el)
+    el.addEventListener('scroll', update, { passive: true })
+    return () => {
+      resize.disconnect()
+      el.removeEventListener('scroll', update)
+    }
+  }, [])
+
+  function move(direction: number) {
+    const el = row.current
+    if (!el || el.children.length < 2) return
+    const step = el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left
+    el.scrollBy({ left: direction * step, behavior: reduced ? 'instant' : 'smooth' })
+  }
+
   return (
-    <div className="flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pt-2 pb-4">
-      {projects.map((project) => (
-        <div key={project.id} data-reveal className="w-[min(82vw,340px)] shrink-0 snap-start">
-          <ProjectCard project={project} />
+    <>
+      <div ref={row} tabIndex={0} role="region" aria-label="Featured projects"
+        className="flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pt-2 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onKeyDown={event => {
+          if (event.target !== event.currentTarget || !['ArrowLeft','ArrowRight'].includes(event.key)) return
+          event.preventDefault()
+          move(event.key === 'ArrowRight' ? 1 : -1)
+        }}>
+        {projects.map((project) => (
+          <div key={project.id} data-reveal className="w-[min(82vw,340px)] shrink-0 snap-start">
+            <ProjectCard project={project} />
+          </div>
+        ))}
+      </div>
+      {!(atStart && atEnd) && (
+        <div className="flex justify-end gap-2 px-6">
+          {[-1, 1].map(dir => (
+            <button key={dir} type="button" disabled={dir < 0 ? atStart : atEnd}
+              aria-label={dir < 0 ? 'Previous featured project' : 'Next featured project'}
+              className="size-11 cursor-pointer rounded-full border border-border bg-bg-elevated text-xl text-text hover:border-accent disabled:cursor-default disabled:opacity-40"
+              onClick={() => move(dir)}>
+              {dir < 0 ? '←' : '→'}
+            </button>
+          ))}
         </div>
-      ))}
-    </div>
+      )}
+    </>
   )
 }
 
@@ -101,25 +145,30 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   // having on mobile too — only reduced-motion users skip it entirely.
   const showBackground = !prefersReducedMotion
   const [activeIndex, setActiveIndex] = useState(0)
+  const active = useRef(0)
+  const changePanel = useCallback((index: number) => {
+    if (index === active.current) return
+    active.current = index
+    setActiveIndex(index)
+  }, [])
 
   return (
     <section
       ref={rootRef}
       data-theme={showBackground ? 'dark' : undefined}
-      className={`relative overflow-hidden ${useScrollPin ? 'flex min-h-screen flex-col justify-center py-24' : 'py-24'}`}
+      className={`relative overflow-clip ${useScrollPin ? 'flex min-h-screen flex-col justify-center py-24' : 'py-24'}`}
     >
       {showBackground && (
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <CrossfadeBackground
-            images={useScrollPin ? projects.map((p) => p.image) : [AMBIENT_BACKGROUND_IMAGE]}
-            fallbacks={panelBackgrounds}
-            activeIndex={useScrollPin ? activeIndex : 0}
-          />
-          {/* CrossfadeBackground's own overlay is tuned for bottom-anchored
-              panel text (ProjectPanel) — it's nearly transparent at the top.
-              This section's heading sits at the top, so it needs its own
-              flat darkening on top of that or the photo fights with it. */}
-          <div className="absolute inset-0 bg-bg/65" />
+          {/* Limit blended image layers to one viewport, even across a long pin. */}
+          <div className={useScrollPin ? 'sticky top-0 h-screen' : 'absolute inset-0'}>
+            <CrossfadeBackground
+              images={useScrollPin ? projects.map((p) => p.image) : [AMBIENT_BACKGROUND_IMAGE]}
+              fallbacks={panelBackgrounds}
+              activeIndex={useScrollPin ? activeIndex : 0}
+            />
+            <div className="absolute inset-0 bg-bg/65" />
+          </div>
         </div>
       )}
 
@@ -138,7 +187,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
       <div className="relative mt-6">
         {useScrollPin ? (
           <Container>
-            <DesktopScrollRow projects={projects} onActiveIndexChange={setActiveIndex} />
+            <DesktopScrollRow projects={projects} onActiveIndexChange={changePanel} />
           </Container>
         ) : (
           <MobileScrollRow projects={projects} />

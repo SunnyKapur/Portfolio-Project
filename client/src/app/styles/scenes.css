@@ -74,6 +74,10 @@
   text-align:center; color:white; background:radial-gradient(circle,#171035 8%,#060411 48%,#030209);
 }
 .gateway { position:absolute; width:min(70vh,76vw); aspect-ratio:1; transform:scale(calc(1 + var(--open)*3.8)); opacity:calc(1 - var(--open)); }
+@media (prefers-reduced-motion:no-preference) and (min-height:461px) {
+  #portal:not(.motion-paused) :is(.gateway,.portal-story img) { will-change:transform; }
+  #portal:not(.motion-paused) .portal-story { will-change:clip-path; }
+}
 .gateway-dial { position:absolute; inset:0; border-radius:50%; border:2px solid #dac8ff;
   box-shadow:0 0 6px #fff, 0 0 30px #7745fc, 0 0 90px #6c2afaad, inset 0 0 40px #7032ff;
 }

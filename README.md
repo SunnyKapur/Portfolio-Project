@@ -71,7 +71,7 @@ The [Home marquee](client/src/pages/home/HomeSections.tsx) uses a selection of n
 - The build prerenders the Home hero. The remaining Home sections load separately after the browser gets a frame to paint the hero. Redux and the contact store load with the contact page.
 - Home and About preload the AVIF portrait with a JPEG fallback. The site serves Bricolage Grotesque for headings and DM Sans for body text locally, uses responsive WebP versions of the [Earth backdrop](https://images.unsplash.com/photo-1451187580459-43490279c0fa) and pauses ambient effects offscreen.
 - Project cards and hand images start loading near the viewport. Each of the six [illustrative covers](client/public/images/projects) has three local WebP sizes. When replacing a cover, keep `<id>-480.webp`, `<id>-960.webp` and `<id>.webp` (1774 px) in sync with [the image helper](client/src/entities/project/lib/projectImage.ts). Check the card, full-screen showcase and wide detail banner crops.
-- Scrolling uses native browser input. GSAP still controls the pinned project showcases and hand animation.
+- Scrolling uses native browser input. GSAP controls the pinned project showcases. The [hand animation](client/src/widgets/convergence/ui/ConvergenceSection.tsx) measures image geometry on resize and uses one scroll calculation for both fingertips. Move the pointer near the arc to bend it, or tap to replay the sparks. The light stops drawing offscreen.
 - Visible showcases fetch the current backdrop and its immediate neighbours. The header updates only when its visible state changes, and the hand animation shares one set of measurements per layout refresh.
 - The contact form uses the browser’s `fetch` API and clears its fields on a successful response. Field-level validation errors preserve the draft.
 
@@ -89,7 +89,7 @@ On [About](client/src/pages/about/AboutPage.tsx), two [SVG light waves](client/s
 
 | Project | Slide entrance | Cover effect | Duration |
 | --- | --- | --- | ---: |
-| GramSabha News CMS | Paper roll | Paper burn with rising ash | 1.58 s |
+| GramSabha News CMS | Paper roll | Paper burn with rising ash | 2.24 s |
 | HariShanti | Lens opening | Ink spreading along an uneven edge | 1.37 s |
 | Personal Twilio Dialer | Waveform bars | Portal zoom with accelerating stars | 1.28 s |
 | Live Cricket | Diagonal sweep | Expanding ripples with fading reflections | 1.49 s |
@@ -98,7 +98,7 @@ On [About](client/src/pages/about/AboutPage.tsx), two [SVG light waves](client/s
 
 At 320 × 600 CSS pixels or larger, scroll vertically or swipe horizontally on [Projects](http://localhost:5173/projects). The arrows, progress markers and left/right keys inside the showcase also navigate projects. Open **Index** for direct links and press Escape to return to the trigger. Shorter or narrower viewports use cards. Reduced motion switches to cards and disables cover playback.
 
-Home pins the featured row only when the viewport is at least 768 px wide and 680 px tall and motion is enabled. Other layouts use a horizontally scrollable row. The Home and About statistics adapt to the width of their column. The waves below the HighLeap figures are decorative.
+Home pins the featured row only when the viewport is at least 768 px wide and 680 px tall and motion is enabled. Other layouts use a horizontally scrollable row with swipe, previous and next buttons, and arrow keys when the row has focus. Card effects wait for scrolling to settle before building their animation frames. The Home and About statistics adapt to the width of their column. The waves below the HighLeap figures are decorative.
 
 For a responsive release check, open every sitemap route at phone, landscape, tablet and desktop sizes. Check the Home marquee, mobile menu, About skills grid, project controls and Contact fields for clipping. Test navigation with reduced motion enabled. Keep contact checks read-only.
 
@@ -200,6 +200,9 @@ The [Vite SEO plugin](client/seo-plugin.ts) builds a separate HTML head for each
 The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the browser can display them before React loads. React hydrates this markup on Home, renders the other routes on the client and updates metadata during navigation. Keep browser-only effects and random values out of the initial prerender. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
 
 ### Release checks on 1 January 2027
+
+- The scrolling audit covered the six featured cards, the hand scene, the performance story and the three star shapes. GramSabha's paper burn now runs in a [worker](client/src/shared/motion/burn.worker.ts) on supported browsers. Local Chromium verified initial playback, cleanup and hover replay with and without the worker. The star field initializes near the viewport.
+- The root, client and server dependency audits reported zero known vulnerabilities. Some long tasks remained on cold page loads. These local measurements depend on the machine and do not establish production performance.
 
 - The motion update passed 120 local Chromium layout checks. The first timed run flagged possible overlap on Projects at 390 and 768 px. A repeat check after the slide entrance measured 32 and 48 px of clearance respectively between the text and controls.
 - Motion checks covered sustained hover and reassembly on all five particle words, touch and reduced motion, all three star shapes and all six project cover effects. Moving across the About portrait at 125% device scale kept at least 2 CSS pixels of photo beyond the crop on each edge. Home retained its original tilt, zoom and shine.

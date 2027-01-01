@@ -1,8 +1,7 @@
 // A fixed ignition map keeps the charred edge moving through the same
 // paper fibres on every frame. Only the flames and floating ash flicker.
-export function paperBurn(ctx: CanvasRenderingContext2D, photo: HTMLCanvasElement, origin: { x: number; y: number }) {
-  const { width: w, height: h } = photo
-  const pixels = photo.getContext('2d')!.getImageData(0, 0, w, h).data
+export function paperBurn(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, source: ImageData, origin: { x: number; y: number }) {
+  const { width: w, height: h, data: pixels } = source
   const frame = ctx.createImageData(w, h)
   const output = frame.data
   const size = Math.min(w, h)

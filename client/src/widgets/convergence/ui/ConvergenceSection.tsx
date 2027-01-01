@@ -1,32 +1,12 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useNearViewport } from '@/shared/lib/hooks/useNearViewport'
-import gsap from 'gsap'
-import { useScrollTrigger } from '@/shared/lib/hooks/useScrollTrigger'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 import { Container } from '@/shared/ui/Container'
 import { useScrollReveal } from '@/shared/lib/hooks/useScrollReveal'
+import { createContactLight } from './contactLight'
 
-// Two real hand renders (self-hosted in public/images, already lit in the
-// site's own violet on a pure-black backdrop) instead of one flattened
-// photo — each is its own element so it can slide in independently on
-// scroll. Compositing against the section's own background is handled by
-// color-matching (see the pre-processing note below), not blend modes.
-// The `<img>`s below DO carry `mix-blend-mode: lighten`, needed for a real
-// reason: when the fingertips come close, the two rectangular image boxes overlap, and
-// without lighten the later one in the DOM (the robot hand) is a fully
-// opaque bitmap that paints straight over the last stretch of the human
-// hand's fingertip instead of letting it show through. But a blend mode
-// composites against EVERYTHING beneath it in the same stacking context —
-// not just its intended sibling — and by default that reaches straight
-// through the box's own transparent gaps to the section's ambient glow
-// blob several ancestors up, washing the hand out wherever the glow is
-// brighter than the hand's own pixels there. `isolate` on the box below
-// is what fixes that: it opens a new stacking context so the two images
-// only ever blend against each other, and the resulting composited pair
-// is then painted normally (not blended) against whatever's behind the
-// box. Confirmed by screenshot: without `isolate`, the human hand's
-// fingertip rendered as a flat, detail-less translucent wash near the
-// spark instead of a normal lit hand.
+// The two JPEG backgrounds match the section. Trim the leading black pixels
+// on the robot layer so it cannot cover the other fingertip at full extension.
 const HUMAN_HAND_IMAGE = '/images/hand-human.jpg'
 const ROBOT_HAND_IMAGE = '/images/hand-robot.jpg'
 
@@ -40,7 +20,7 @@ const ROBOT_TIP_Y_FRACTION = 184 / 1286
 // height attributes below) — needed to size the rendered images by a
 // *width* cap, not just a height guess. Human's is the wider of the two.
 const HUMAN_ASPECT = 1920 / 1263
-// Leaves a little room on either side of the spark's 12px white core.
+// Keep both fingers visible around the light.
 const TIP_GAP_PX = 16
 // Cap the rendered hand size in both wide and narrow viewports.
 const MAX_IMAGE_WIDTH_FRACTION = 0.56
@@ -119,15 +99,11 @@ const CONNECTED_SKILLS = [
 
 export function ConvergenceSection() {
   const handsBoxRef = useRef<HTMLDivElement>(null)
-  const loadHands = useNearViewport(handsBoxRef)
-  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const trigger = useScrollTrigger(loadHands && !prefersReducedMotion)
-  const staticScene = prefersReducedMotion || trigger === 'failed'
-  const sceneReady = loadHands && (staticScene || trigger === 'ready')
+  const sceneReady = useNearViewport(handsBoxRef)
+  const staticScene = useMediaQuery('(prefers-reduced-motion: reduce)')
   const leftRef = useRef<HTMLImageElement>(null)
   const rightRef = useRef<HTMLImageElement>(null)
-  const sparkRef = useRef<HTMLDivElement>(null)
-  const burstRef = useRef<HTMLDivElement>(null)
+  const sparkRef = useRef<HTMLCanvasElement>(null)
   const fillRef = useRef<HTMLDivElement>(null)
   const skillsRef = useScrollReveal<HTMLDivElement>()
 
@@ -137,116 +113,82 @@ export function ConvergenceSection() {
     const left = leftRef.current
     const right = rightRef.current
     const spark = sparkRef.current
-    const burst = burstRef.current
     const fill = fillRef.current
     const skillsRow = skillsRef.current
-    if (!handsBox || !left || !right || !spark || !burst || !fill || !skillsRow) return
+    if (!handsBox || !left || !right || !spark || !fill || !skillsRow) return
+    const light = createContactLight(spark, handsBox, staticScene)
 
-    // Share one set of measurements across every tween in the scene.
-    const measureScene = () => {
-      const { width, height } = handsBox.getBoundingClientRect()
-      const heightFromWidthCap = (MAX_IMAGE_WIDTH_FRACTION * width) / HUMAN_ASPECT
-      const heightFromHeightCap = MAX_IMAGE_HEIGHT_FRACTION * height
-      const heightPx = Math.min(heightFromWidthCap, heightFromHeightCap)
-      gsap.set([left, right], { height: heightPx })
+    // Size both images on resize using the aspect ratios available before decode.
+    let frame = 0
+    let offset = 0
+    let closedX = 0
+    let previous = -1
+    const clamp = (value: number) => Math.max(0, Math.min(1, value))
+    const paint = () => {
+      frame = 0
+      const viewport = window.innerHeight
+      const top = handsBox.getBoundingClientRect().top
+      const rowTop = skillsRow.getBoundingClientRect().top
+      const progress = staticScene ? 1 : clamp((.85 - top / viewport) / .65)
+      const line = staticScene ? 1 : clamp((.9 - rowTop / viewport) / .45)
+      fill.style.transform = `scaleX(${line})`
+      if (progress === previous) return
+      previous = progress
 
-      // Translation leaves the image dimensions intact, even during a refresh.
-      const leftRect = left.getBoundingClientRect()
-      const rightRect = right.getBoundingClientRect()
-      const leftTip = HUMAN_TIP_X_FRACTION * leftRect.width
-      const rightTip = width - rightRect.width + ROBOT_TIP_X_FRACTION * rightRect.width
-      const closeEach = (rightTip - leftTip - TIP_GAP_PX) / 2
-
-      const leftTipY = height - leftRect.height + HUMAN_TIP_Y_FRACTION * leftRect.height
-      const rightTipY = height - rightRect.height + ROBOT_TIP_Y_FRACTION * rightRect.height
-      const levelEach = (leftTipY - rightTipY) / 2
-
-      return {
-        leftClosedX: closeEach,
-        rightClosedX: -closeEach,
-        leftLevelY: -levelEach,
-        rightLevelY: levelEach,
-        entranceOffset: ENTRANCE_OFFSET_FRACTION * width,
-        touchX: `${((leftTip + rightTip) / 2 / width) * 100}%`,
-        touchY: `${((leftTipY + rightTipY) / 2 / height) * 100}%`,
-      }
+      // A single progress value keeps the arc attached even when scrolling backwards.
+      const remaining = (1 - progress) ** 2
+      const travel = offset * remaining
+      const x = closedX - travel
+      left.style.transform = `translate3d(${x}px,0,0)`
+      right.style.transform = `translate3d(${-x}px,0,0)`
+      left.style.opacity = right.style.opacity = String(1 - .6 * remaining)
+      const charge = clamp(1 - travel / Math.max(1, Math.min(60, offset * .3)))
+      spark.style.opacity = String(charge)
+      light?.update(TIP_GAP_PX + 2 * travel, charge)
     }
-
-    const ctx = gsap.context(() => {
-      if (staticScene) {
-        const placeStaticScene = () => {
-          const scene = measureScene()
-          gsap.set(left, { x: scene.leftClosedX, y: scene.leftLevelY, opacity: 1 })
-          gsap.set(right, { x: scene.rightClosedX, y: scene.rightLevelY, opacity: 1 })
-          gsap.set(spark, { left: scene.touchX, top: scene.touchY, opacity: 1, scale: 1 })
-        }
-        placeStaticScene()
-        gsap.set(burst, { opacity: 0 })
-        gsap.set(fill, { scaleX: 1 })
-        const observer = new ResizeObserver(placeStaticScene)
-        observer.observe(handsBox)
-        return () => observer.disconnect()
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+    const measure = () => {
+      const { width, height } = handsBox.getBoundingClientRect()
+      const h = Math.min(MAX_IMAGE_WIDTH_FRACTION * width / HUMAN_ASPECT, MAX_IMAGE_HEIGHT_FRACTION * height)
+      const leftTip = HUMAN_TIP_X_FRACTION * h * HUMAN_ASPECT
+      const rightTip = width - (1 - ROBOT_TIP_X_FRACTION) * h * (1920 / 1286)
+      const level = (HUMAN_TIP_Y_FRACTION - ROBOT_TIP_Y_FRACTION) * h / 2
+      offset = ENTRANCE_OFFSET_FRACTION * width
+      closedX = (rightTip - leftTip - TIP_GAP_PX) / 2
+      left.style.height = right.style.height = h + 'px'
+      handsBox.style.setProperty('--hand-top', (height - h + Math.abs(level)) + 'px')
+      left.style.bottom = level + 'px'
+      right.style.bottom = -level + 'px'
+      spark.style.left = (leftTip + rightTip) / 2 + 'px'
+      spark.style.top = height - h + HUMAN_TIP_Y_FRACTION * h - level + 'px'
+      previous = -1
+      schedule()
+    }
+    const resize = new ResizeObserver(measure)
+    resize.observe(handsBox)
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        window.addEventListener('scroll', schedule, { passive: true })
+        schedule()
+      } else {
+        window.removeEventListener('scroll', schedule)
       }
-
-      let scene = measureScene()
-      gsap.set([left, right], { opacity: 0.4 })
-      gsap.set(spark, { opacity: 0, scale: 0.5 })
-      gsap.set(burst, { opacity: 0, scale: 0.4 })
-      gsap.set(fill, { scaleX: 0 })
-
-      const handsTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: handsBox,
-          start: 'top 85%',
-          end: 'top 20%',
-          scrub: true,
-          invalidateOnRefresh: true,
-          onRefreshInit: () => {
-            scene = measureScene()
-          },
-        },
-      })
-      // The hands travel across the full timeline. A scroll back into the
-      // active range immediately separates them, even from the closed pose.
-      handsTl
-        .fromTo(
-          left,
-          {
-            x: () => scene.leftClosedX - scene.entranceOffset,
-            y: () => scene.leftLevelY,
-          },
-          { x: () => scene.leftClosedX, y: () => scene.leftLevelY, opacity: 1, ease: 'none', duration: 1 },
-          0,
-        )
-        .fromTo(
-          right,
-          {
-            x: () => scene.rightClosedX + scene.entranceOffset,
-            y: () => scene.rightLevelY,
-          },
-          { x: () => scene.rightClosedX, y: () => scene.rightLevelY, opacity: 1, ease: 'none', duration: 1 },
-          0,
-        )
-        .set([spark, burst], { left: () => scene.touchX, top: () => scene.touchY }, 0)
-        .to(spark, { opacity: 1, scale: 1, ease: 'none', duration: 0.08 }, 0.92)
-        .to(burst, { opacity: 1, scale: 1, ease: 'none', duration: 0.05 }, 0.91)
-        .to(burst, { opacity: 0, ease: 'none', duration: 0.04 }, 0.96)
-
-      // The skill-connector fill has its own trigger — it fills as that
-      // row scrolls into view, independent of the hands above it.
-      gsap.to(fill, {
-        scaleX: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: skillsRow,
-          start: 'top 90%',
-          end: 'top 45%',
-          scrub: 1,
-        },
-      })
-    }, handsBox)
-
-    return () => ctx.revert()
+    }, { rootMargin: '160px' })
+    if (!staticScene) {
+      observer.observe(handsBox.parentElement!)
+      window.addEventListener('resize', schedule)
+    }
+    measure()
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      resize.disconnect()
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('scroll', schedule)
+      light?.dispose()
+    }
   }, [skillsRef, sceneReady, staticScene])
 
   return (
@@ -275,7 +217,10 @@ export function ConvergenceSection() {
           seam because "black" and "the page's actual near-black" aren't
           the same color. Every layer here now shares one literal color,
           so there's no boundary left to seam at all. */}
-      <div ref={handsBoxRef} style={{ visibility: sceneReady ? 'visible' : 'hidden' }} className="relative isolate mt-14 h-[min(85vh,65vw)] min-h-60 w-full overflow-hidden bg-bg lg:min-h-120">
+      <div ref={handsBoxRef} style={{ visibility: sceneReady ? 'visible' : 'hidden' }}
+        className="relative isolate mt-14 h-[min(85vh,65vw)] min-h-60 w-full overflow-hidden bg-bg lg:min-h-120
+          before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-[calc(var(--hand-top)+60px)]
+          before:bg-[linear-gradient(to_bottom,var(--color-bg)_var(--hand-top),transparent)]">
         {/* The scene measurement sets both image heights. The vertical offsets
             align the fingertips within those equally tall frames. */}
         {/* The image's own top edge — where it starts against the box's
@@ -285,76 +230,43 @@ export function ConvergenceSection() {
             fill (compression/scaling introduces a hair of difference a
             single hard cutoff makes obvious). A soft mask fade at the
             top turns that into a gradual blend instead of a line. */}
-        {/* Explicit width/height (the source JPEGs' real intrinsic size) —
-            without them the browser has no aspect ratio to size `w-auto`
-            against until the lazy-loaded image data actually arrives, so
-            it renders at 0 width for a moment. The fingertip-touch math in
-            the effect above reads this element's rendered width the
-            instant the component mounts; a 0-width read there froze the
-            "closed" offset at a meaningless value (half the box width)
-            forever, since nothing re-triggered the measurement once the
-            image finished loading. */}
+        {/* Keep these intrinsic sizes in sync with the fingertip measurements. */}
         <img
           ref={leftRef}
-          src={loadHands ? HUMAN_HAND_IMAGE : undefined}
+          src={sceneReady ? HUMAN_HAND_IMAGE : undefined}
           alt=""
           aria-hidden
           loading="lazy"
           decoding="async"
           width={1920}
           height={1263}
-          className="absolute bottom-0 left-0 w-auto max-w-none mix-blend-lighten"
-          style={{ maskImage: 'linear-gradient(to bottom, transparent, black 60px)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 60px)' }}
+          className="absolute bottom-0 left-0 w-auto max-w-none"
         />
         <img
           ref={rightRef}
-          src={loadHands ? ROBOT_HAND_IMAGE : undefined}
+          src={sceneReady ? ROBOT_HAND_IMAGE : undefined}
           alt=""
           aria-hidden
           loading="lazy"
           decoding="async"
           width={1920}
           height={1286}
-          className="absolute bottom-0 right-0 w-auto max-w-none mix-blend-lighten"
-          style={{ maskImage: 'linear-gradient(to bottom, transparent, black 60px)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 60px)' }}
+          className="absolute bottom-0 right-0 w-auto max-w-none"
+          style={{ clipPath: `inset(0 0 0 max(0px, calc(${ROBOT_TIP_X_FRACTION * 100}% - 6px)))` }}
         />
-        {/* left/top here are just a pre-JS fallback (useLayoutEffect
-            overwrites them before paint) — the real position is computed
-            from the measured fingertip midpoint, see measureScene
-            in the effect above. A flat guess here previously sat visibly
-            off the actual touch point once the hands closed the real
-            gap instead of stopping ~300px short of it. */}
-        <div
+        {/* The light stays centred on the measured fingertip midpoint. */}
+        <canvas
           ref={sparkRef}
           aria-hidden
-          className="pointer-events-none absolute flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:h-48 sm:w-48"
+          className="pointer-events-none absolute z-20 aspect-[5/3] w-[clamp(300px,44vw,560px)] -translate-x-1/2 -translate-y-1/2 mix-blend-screen"
           style={{ left: '50%', top: '55%' }}
-        >
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{ background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 65%)', filter: 'blur(18px)' }}
-          />
-          <div className="relative h-3 w-3 rounded-full bg-white shadow-[0_0_24px_8px_var(--color-accent)]" />
-        </div>
-        {/* A light spreading outward right at the moment the fingers get
-            close — a quick expanding/fading ring layered on top of the
-            steady spark glow above, not just a fade-in. */}
-        <div
-          ref={burstRef}
-          aria-hidden
-          className="pointer-events-none absolute h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-72 sm:w-72"
-          style={{
-            left: '50%',
-            top: '55%',
-            background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 70%)',
-            filter: 'blur(22px)',
-          }}
         />
       </div>
 
       <Container className="relative">
         <div aria-hidden className="pointer-events-none absolute -inset-y-12 inset-x-0 -z-10 flex items-center justify-center overflow-hidden [mask-image:linear-gradient(transparent,black_35%,black_65%,transparent)]">
-          <div className="h-96 w-full max-w-3xl rounded-full bg-accent-deep opacity-20 blur-3xl" />
+          <div className="h-96 w-full max-w-4xl opacity-20"
+            style={{ background: 'radial-gradient(ellipse closest-side, var(--color-accent-deep) 15%, transparent)' }} />
           <div
             className="absolute inset-0 opacity-[0.07]"
             style={{
@@ -368,7 +280,7 @@ export function ConvergenceSection() {
 
         <div ref={skillsRef} className="relative mx-auto mt-24 max-w-4xl">
           <div aria-hidden className="absolute inset-x-[12.5%] top-6 -z-10 h-px overflow-hidden rounded-full bg-border sm:top-9">
-            <div ref={fillRef} className="h-full w-full origin-left bg-accent-deep" />
+            <div ref={fillRef} className="h-full w-full origin-left bg-accent-deep motion-safe:transition-transform motion-safe:duration-300" />
           </div>
           <div className="grid grid-cols-4 items-start gap-2 sm:gap-4">
             {CONNECTED_SKILLS.map((skill) => (

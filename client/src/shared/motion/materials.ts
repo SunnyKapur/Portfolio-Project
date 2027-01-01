@@ -150,16 +150,17 @@ function dissolve(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
       ink.lineTo(origin.x + Math.cos(a)*edge, origin.y + Math.sin(a)*edge)
     }
     ink.closePath()
-    ink.fill()
     for (const drop of drops) {
       const age = (r - drop.r) / h
       if (age < -0.24 || age > 0.16) continue
       const x = origin.x + Math.cos(drop.a) * drop.r
       const y = origin.y + Math.sin(drop.a) * drop.r
-      ink.beginPath()
-      ink.arc(x, y, drop.size * clamp(1 + age * 4.2) ** 2, 0, tau)
-      ink.fill()
+      const radius = drop.size * clamp(1 + age * 4.2) ** 2
+      ink.moveTo(x + radius, y)
+      ink.arc(x, y, radius, 0, tau)
     }
+    // Blur the combined silhouette once instead of blurring every drop.
+    ink.fill()
     ctx.drawImage(mask, 0, 0)
   }
 }
@@ -204,36 +205,74 @@ function portal(ctx: Context, photo: HTMLCanvasElement, origin: Point) {
   }
 }
 
-export function playMaterial(canvas: HTMLCanvasElement, image: HTMLImageElement, effect: Material, x: number, y: number, duration = 1550) {
+function playBurn(ctx: Context, source: ImageData, origin: Point, duration: number) {
+  const worker = new Worker(new URL('./burn.worker.ts', import.meta.url), { type: 'module' })
+  let frame = 0
+  let start = 0
+  const stop = () => {
+    worker.terminate()
+    cancelAnimationFrame(frame)
+    ctx.clearRect(0, 0, source.width, source.height)
+  }
+  worker.onerror = stop
+  worker.onmessage = ({ data }: MessageEvent<ImageBitmap>) => {
+    start ||= performance.now()
+    ctx.clearRect(0, 0, data.width, data.height)
+    ctx.drawImage(data, 0, 0)
+    data.close()
+    frame = requestAnimationFrame(now => {
+      const progress = Math.max(0, (now - start) / duration)
+      if (progress >= 1 || document.hidden) stop()
+      else worker.postMessage(progress)
+    })
+  }
+  worker.postMessage({ source, origin }, [source.data.buffer])
+  return stop
+}
+
+export function playMaterial(canvas: HTMLCanvasElement, image: HTMLImageElement, effect: Material, x: number, y: number, duration: number, card: boolean) {
   const ctx = canvas.getContext('2d')
   if (!ctx || !image.naturalWidth || !canvas.clientWidth || !canvas.clientHeight) return
   const photo = document.createElement('canvas')
   const aspect = canvas.clientHeight / canvas.clientWidth
-  const limit = effect === 'Pond ripple' ? 700 : effect === 'Paper burn' ? 800 : 1200
+  const limit = card ? 440 : effect === 'Pond ripple' ? 700 : effect === 'Paper burn' ? 800 : 1200
   const w = photo.width = canvas.width = Math.round(Math.min(limit, limit / Math.sqrt(2 * aspect), canvas.clientWidth * devicePixelRatio))
   const h = photo.height = canvas.height = Math.round(w * aspect)
   const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight)
   const sw = image.naturalWidth * scale, sh = image.naturalHeight * scale
-  photo.getContext('2d')!.drawImage(image, (w - sw) / 2, (h - sh) / 2, sw, sh)
+  const readsPixels = effect === 'Pond ripple' || effect === 'Paper burn'
+  const brush = photo.getContext('2d', { willReadFrequently: readsPixels })!
+  brush.drawImage(image, (w - sw) / 2, (h - sh) / 2, sw, sh)
   const origin = { x: w * x, y: h * y }
+  if (effect === 'Paper burn' && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
+    try {
+      return playBurn(ctx, brush.getImageData(0, 0, w, h), origin, duration)
+    } catch {
+      // Restricted browser contexts may block worker creation.
+    }
+  }
   const render = effect === 'Pond ripple' ? ripple(ctx, photo, origin)
     : effect === 'Silk wave' ? silk(ctx, photo, origin)
     : effect === 'Glass shatter' ? glass(ctx, photo, origin)
     : effect === 'Portal zoom' ? portal(ctx, photo, origin)
-    : effect === 'Paper burn' ? paperBurn(ctx, photo, origin)
+    : effect === 'Paper burn' ? paperBurn(ctx, brush.getImageData(0, 0, w, h), origin)
     : dissolve(ctx, photo, origin)
-  if (effect === 'Paper burn') duration *= 1.42
   const start = performance.now()
   let frame = 0
+  let last = -Infinity
   const stop = () => {
     cancelAnimationFrame(frame)
     ctx.clearRect(0, 0, w, h)
   }
   function draw() {
-    const progress = clamp((performance.now() - start) / duration)
+    const now = performance.now()
+    const progress = clamp((now - start) / duration)
     if (progress >= 1 || !ctx || document.hidden) return stop()
-    ctx.clearRect(0, 0, w, h)
-    render(progress)
+    if (!card || now - last >= 31) {
+      last = now
+      if (!readsPixels) ctx.clearRect(0, 0, w, h)
+      render(progress)
+    }
     frame = requestAnimationFrame(draw)
   }
   draw()
