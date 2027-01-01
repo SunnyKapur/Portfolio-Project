@@ -65,16 +65,19 @@ export function HeroSection() {
       <HeroBackdrop />
       <div
         aria-hidden
-        className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-128 w-128 -translate-y-1/2 rounded-full bg-accent-deep opacity-20 blur-3xl"
+        className="animate-float-blob pointer-events-none absolute right-0 top-1/2 h-128 w-128 -translate-y-1/2 rounded-full bg-accent-deep opacity-10 blur-3xl"
       />
       <div aria-hidden className="sunset"><div className="sunset-disc" /></div>
       <HeroCurve />
 
       <Container className="relative grid items-center gap-y-9 sm:gap-y-11 md:grid-cols-[1.22fr_0.78fr] md:gap-x-10 lg:gap-x-14">
         <div className="hero-copy">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-text-muted sm:text-sm">
+          <p className="flex items-center gap-3 text-sm font-medium text-text-muted">
             <span aria-hidden className="h-px w-6 shrink-0 bg-accent" />
-            {siteConfig.name} · {siteConfig.role}
+            <span className="flex flex-col gap-1 min-[440px]:flex-row min-[440px]:gap-3">
+              <span className="text-text">{siteConfig.name}</span>
+              <span className="min-[440px]:border-l min-[440px]:border-white/25 min-[440px]:pl-3">{siteConfig.role}</span>
+            </span>
           </p>
 
           <h1
@@ -84,7 +87,9 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-6 max-w-lg text-pretty text-base leading-relaxed text-text-muted sm:text-lg">
-            I build React interfaces, Node.js APIs, and Flutter apps, and take them from the first prototype to production.
+            I built the publishing tools for{' '}
+            <Link to="/projects/gramsabha-news-cms" className="whitespace-nowrap text-text underline decoration-violet-300/60 underline-offset-4 hover:decoration-violet-200">GramSabha News</Link>{' '}
+            with React and Node.js. I also build mobile apps with Flutter.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-2 min-[370px]:gap-5">

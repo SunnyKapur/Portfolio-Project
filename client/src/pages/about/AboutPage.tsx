@@ -123,7 +123,7 @@ export function AboutPage() {
 
             <div className="mt-8">
               <MagneticButton href={siteConfig.resumeUrl} download={siteConfig.resumeFilename}>
-                Download resume
+                Download résumé
               </MagneticButton>
             </div>
           </div>
@@ -147,7 +147,7 @@ export function AboutPage() {
 
       <Section id="skills" className="bio-skills">
         <p className="scene-label">Skills</p>
-        <h2 className="scene-title">What I <em>build with.</em></h2>
+        <h2 className="scene-title">Tools I <em>use.</em></h2>
         <div ref={skills} onPointerMove={reduced ? undefined : followLight} className="skills-light mt-8">
           <SkillsGrid />
         </div>
@@ -157,8 +157,8 @@ export function AboutPage() {
         <Starfield />
         <div className="invite-horizon" aria-hidden />
         <div className="invite-copy">
-          <p className="scene-label">Got a project in mind?</p>
-          <h2>Let’s build something <em>worth shipping.</em></h2>
+          <p className="scene-label">Work with me</p>
+          <h2>What are you <em>working on?</em></h2>
           <MagneticButton href="/contact">Start a conversation <span aria-hidden>↗</span></MagneticButton>
         </div>
       </Section>

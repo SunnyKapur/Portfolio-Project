@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/shared/lib/hooks/useMediaQuery'
 
 const tau = Math.PI * 2
 const shapes = ['Knot', 'Galaxy', 'Globe']
+
+function shapeAtScrollPosition(canvas: HTMLCanvasElement) {
+  const box = canvas.getBoundingClientRect()
+  const progress = (window.innerHeight - box.top) / (window.innerHeight + box.height)
+  return progress < .36 ? 0 : progress < .62 ? 1 : 2
+}
 
 // Stable point identities let the same stars travel between shapes.
 function points(count: number) {
@@ -27,10 +33,19 @@ export function ParticlePlay() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [active, setActive] = useState(0)
   const selected = useRef(0)
+  const scrollShape = useRef(-1)
   const redraw = useRef<(() => void) | null>(null)
 
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const pointer = useRef({ x: -2, y: -2, burst: 0 })
+  const choose = useCallback((index: number) => {
+    if (selected.current === index) return
+    selected.current = index
+    setActive(index)
+    pointer.current.burst = .24
+    redraw.current?.()
+  }, [])
+
   useEffect(() => {
     const el = canvas.current
     const ctx = el?.getContext('2d')
@@ -95,14 +110,11 @@ export function ParticlePlay() {
     resize.observe(el)
     redraw.current = reduced ? refresh : null
     // Keep a manual choice until scrolling crosses the next shape boundary.
-    let scrollShape = -1
     function morph() {
       if (!el || reduced) return
-      const box = el.getBoundingClientRect()
-      const progress = (window.innerHeight - box.top) / (window.innerHeight + box.height)
-      const next = progress < .36 ? 0 : progress < .62 ? 1 : 2
-      if (next === scrollShape) return
-      scrollShape = next
+      const next = shapeAtScrollPosition(el)
+      if (next === scrollShape.current) return
+      scrollShape.current = next
       choose(next)
     }
     return () => {
@@ -112,14 +124,14 @@ export function ParticlePlay() {
       observer.disconnect()
       window.removeEventListener('scroll', morph)
     }
-  },[reduced])
-  function choose(index: number) {
-    if (selected.current === index) return
-    selected.current = index
-    setActive(index)
-    pointer.current.burst = .24
-    redraw.current?.()
+  }, [choose, reduced])
+
+  function selectShape(index: number) {
+    // A queued intersection callback can run after a click that brought the canvas into view.
+    if (canvas.current) scrollShape.current = shapeAtScrollPosition(canvas.current)
+    choose(index)
   }
+
   return <section id="particles" className="particle-play" data-theme="dark">
     <div>
       <p className="scene-label">Interactive playground</p>
@@ -127,7 +139,7 @@ export function ParticlePlay() {
       <p>{reduced ? 'Choose a shape to see it drawn in stars.' : 'Scroll or choose a shape. Move through the stars to scatter them.'}</p>
       <div className="star-options" role="group" aria-label="Star shape">
         {shapes.map((shape, index) => (
-          <button key={shape} type="button" aria-pressed={active === index} onClick={() => choose(index)}>
+          <button key={shape} type="button" aria-pressed={active === index} onClick={() => selectShape(index)}>
             {shape}
           </button>
         ))}

@@ -4,9 +4,9 @@ Sunny Kapur’s full-stack developer portfolio. It showcases selected web projec
 
 [Live portfolio](https://www.sunnykapur.online/) · [About and skills](https://www.sunnykapur.online/about) · [Download résumé](https://www.sunnykapur.online/resume.pdf) · [API health check](https://www.sunnykapur.online/api/health)
 
-**Résumé and portfolio update · 31 December 2026**
+**Portfolio update · 1 January 2027**
 
-The [portfolio](https://www.sunnykapur.online/) includes selectable star shapes on Home, an illustrated skills grid on About and six distinct [project cover effects](https://www.sunnykapur.online/projects). See the [release checks](#release-checks-on-31-december-2026) for responsive testing and performance results.
+Open **Index** in the [Projects showcase](https://www.sunnykapur.online/projects) to jump directly to any of the six projects. [GramSabha](https://www.sunnykapur.online/projects/gramsabha-news-cms) and [Live Cricket](https://www.sunnykapur.online/projects/live-cricket-score) include performance figures alongside the engineering work. These figures describe those projects. See the [release checks](#release-checks-on-1-january-2027) for portfolio testing.
 
 **Activation pending** — [Signed visitor identification](#contact-rate-limiting-behind-vercel) passed local tests. Deploying the code without the shared secret keeps the existing socket-based rate limit in place.
 
@@ -17,10 +17,10 @@ A live contact form test reached Gmail on 19 December 2026. The matching Atlas d
 | Route | Page |
 | --- | --- |
 | `/` | Particle hero, skills marquee, featured projects, GramSabha performance story, interactive stars, hand animation, work process and About teaser |
-| `/projects` | Scroll and swipe showcase with a card list for short screens and reduced motion |
-| `/projects/:id` | Animated banner, description, technology tags, available external links and a Next project preview |
+| `/projects` | Scroll and swipe showcase with a keyboard-accessible project index. Short screens and reduced motion use a card list. |
+| `/projects/:id` | Animated banner, position in the project list, technology tags, available metrics, technical notes, external links and a Next project preview |
 | `/about` | Profile, experience timeline, skills with project examples, and résumé download |
-| `/contact` | Animated paper plane, contact links and a form with validation and delivery feedback |
+| `/contact` | Contact links, Copy email with a manual fallback, and a form with validation and delivery feedback |
 | Unmatched paths | A 404 page with a link back to Home |
 
 - The Home header, project cards, About layout, and contact form adapt to desktop and mobile. Project card descriptions, tags, and actions remain visible without hover.
@@ -29,11 +29,11 @@ A live contact form test reached Gmail on 19 December 2026. The matching Atlas d
 - Refreshing any page plays a 1.4-second [reload animation](client/src/widgets/preloader/ui/ReloadIntro.tsx). The handwritten S draws above the name as a violet horizon rises. The counter and progress bar share one GSAP tween from `000` to `100`. First visits, in-app navigation and reduced-motion sessions skip the animation.
 - Home and About show **2+ years of experience**. The downloadable résumé uses the name **Sunny Kapur** and the same experience figure.
 - The handwritten S monogram appears in the header, browser tab and Apple touch icon. Home and About use the same workspace portrait, with cropped thumbnails in the About teaser and footer. The hero portrait tilts, zooms and catches light on hover when motion is enabled.
-- About includes an [experience timeline](https://www.sunnykapur.online/about#experience) and [nine skill categories](https://www.sunnykapur.online/about#skills). The first three cards link to project examples. The other six use [inline SVG illustrations](client/src/widgets/skills-grid/ui/SkillArt.tsx). The contact invitation replaces the standard footer invitation on About only.
+- About includes an [experience timeline](https://www.sunnykapur.online/about#experience) and [nine skill categories](https://www.sunnykapur.online/about#skills). The first three cards link to project examples. The other six use [inline SVG illustrations](client/src/widgets/skills-grid/ui/SkillArt.tsx). About has its own contact invitation. Contact goes directly from the form to the footer links.
 - Next.js, GSAP and Framer Motion appear in the Home marquee, About skills and résumé. The portfolio itself runs on React and Vite.
 - Education appears only in the résumé. The PDF header has independent GitHub, Portfolio and LinkedIn links. Portfolio opens the canonical HTTPS site.
 - The two-page résumé lists GramSabha, HariShanti and [Personal Twilio Dialer](https://twillio-caller-application.vercel.app/). The dialer replaces Live Cricket only in the PDF. Live Cricket remains in the portfolio.
-- The [About page](https://www.sunnykapur.online/about) and local studio download the PDF as `Sunny-Kapur-Resume-2026-12-31.pdf`. Replace `client/public/resume.pdf` for the next revision. Update the URL version and filename in [site settings](client/src/shared/config/site.ts) and the PDF display filename in [Vercel headers](client/vercel.json). The server filename takes precedence over the download attribute. Keep the public path `/resume.pdf` stable for existing links.
+- The [About page](https://www.sunnykapur.online/about), mobile menu, footer and local studio download the PDF as `Sunny-Kapur-Resume-2026-12-31.pdf`. Replace `client/public/resume.pdf` for the next revision. Update the URL version and filename in [site settings](client/src/shared/config/site.ts) and the PDF display filename in [Vercel headers](client/vercel.json). The server filename takes precedence over the download attribute. Keep the public path `/resume.pdf` stable for existing links.
 - Home and Projects share the same order — GramSabha, HariShanti, Personal Twilio Dialer, Live Cricket Score & Commentary, BidArena and Sher Tax. Twilio has a live demo. Cricket and Sher Tax have detail pages only.
 - BidArena retains the repository name and route ID `bidnaam`. Its [detail page](https://www.sunnykapur.online/projects/bidnaam) explains concurrent bid processing. The dashboard, profile, watchlist and replay views use mock data.
 - [Personal Twilio Dialer](https://www.sunnykapur.online/projects/personal-twilio-dialer) explains browser calling with WebRTC and the Twilio Voice SDK. International destinations depend on the account’s dialing permissions.
@@ -92,7 +92,9 @@ On [About](client/src/pages/about/AboutPage.tsx), two [SVG light waves](client/s
 | BidArena | Card slide | Glass Shatter |
 | Sher Tax | Centre unfold | Silk Wave |
 
-At 320 × 600 CSS pixels or larger, scroll vertically or swipe horizontally on [Projects](http://localhost:5173/projects). The arrows, progress markers and left/right keys inside the showcase also navigate projects. Shorter or narrower viewports use cards. Reduced motion switches to cards and disables cover playback.
+At 320 × 600 CSS pixels or larger, scroll vertically or swipe horizontally on [Projects](http://localhost:5173/projects). The arrows, progress markers and left/right keys inside the showcase also navigate projects. Open **Index** for direct links and press Escape to return to the trigger. Shorter or narrower viewports use cards. Reduced motion switches to cards and disables cover playback.
+
+Home pins the featured row only when the viewport is at least 768 px wide and 680 px tall and motion is enabled. Other layouts use a horizontally scrollable row. The Home and About statistics adapt to the width of their column. The waves below the HighLeap figures are decorative.
 
 For a responsive release check, open every sitemap route at phone, landscape, tablet and desktop sizes. Check the Home marquee, mobile menu, About skills grid, project controls and Contact fields for clipping. Test navigation with reduced motion enabled. Keep contact checks read-only.
 
@@ -192,6 +194,13 @@ On 21 December 2026, online npm audits reported zero known vulnerabilities in th
 The [Vite SEO plugin](client/seo-plugin.ts) builds a separate HTML head for each public route, plus `sitemap.xml` and `robots.txt`. New projects inherit a sitemap entry and preview from their ID, title and summary. For other new pages, update the [React router](client/src/app/router/index.tsx), [page metadata](client/src/shared/config/seo.ts) and [Vercel rewrites](client/vercel.json). Keep the API rewrite first.
 
 The build [prerenders the Home layout and hero](client/src/prerender.tsx) so the browser can display them before React loads. React hydrates this markup on Home, renders the other routes on the client and updates metadata during navigation. Keep browser-only effects and random values out of the initial prerender. When replacing the portrait, update both `client/public/avatar.avif` and the JPEG fallback `client/public/avatar.jpg` used in social previews.
+
+### Release checks on 1 January 2027
+
+- Client lint, the client and server builds and all four server tests passed locally. No live contact message was sent.
+- Chromium checked the ten sitemap routes at 320 × 600, 360 × 800, 375 × 667, 390 × 844, 768 × 1024, 844 × 390, 960 × 600, 1024 × 768, 1280 × 720 and 1440 × 900. Repeating all routes with reduced motion at 390 × 844 and 1440 × 900 brought the total to 120 checks. These were simulated viewports.
+- The review caught a tablet statistics label overflowing its column and a scroll callback overriding a manual star selection. The statistics now use container queries. Choosing a star shape records the current scroll position before the next visibility callback.
+- Interaction checks covered the mobile menu, résumé download, About anchors, project index and slide controls. Copy email was tested with a simulated clipboard for both success and denied access.
 
 ### Release checks on 31 December 2026
 

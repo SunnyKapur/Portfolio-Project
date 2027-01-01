@@ -15,8 +15,8 @@ export function useMagnetic<T extends HTMLElement>(strength = 0.35) {
 
     gsap.to(el, {
       overwrite: 'auto',
-      x: relX * strength,
-      y: relY * strength,
+      x: Math.max(-4, Math.min(4, relX * strength)),
+      y: Math.max(-3, Math.min(3, relY * strength)),
       duration: 0.6,
       ease: 'power3.out',
     })
@@ -25,7 +25,7 @@ export function useMagnetic<T extends HTMLElement>(strength = 0.35) {
   const onMouseLeave = () => {
     const el = ref.current
     if (!el) return
-    gsap.to(el, { overwrite: 'auto', x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' })
+    gsap.to(el, { overwrite: 'auto', x: 0, y: 0, duration: 0.3, ease: 'power3.out' })
   }
 
   return { ref, onMouseMove, onMouseLeave }

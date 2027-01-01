@@ -11,6 +11,8 @@ export function RootLayout() {
   const { pathname, hash } = useLocation()
   const isHome = pathname === '/'
   const isAbout = pathname === '/about' || pathname === '/about/'
+  const isContact = pathname === '/contact' || pathname === '/contact/'
+  const isProjects = pathname === '/projects' || pathname === '/projects/'
   const previous = useRef(pathname)
   const veil = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -58,12 +60,12 @@ export function RootLayout() {
           fixes. These breakpoint heights carry a safety margin above the
           measured worst case at each tier. */}
       {isHome && <HomeBackdrop />}
-      <Header onDarkBackdrop={isHome || isAbout || pathname === '/contact' || pathname === '/projects'} />
+      <Header onDarkBackdrop={isHome || isAbout || isContact || isProjects} />
       <div ref={veil} aria-hidden className="silk-page" />
       <main id="main-content" className="flex-1">
         <Outlet />
       </main>
-      <Footer showInvitation={!isAbout} />
+      <Footer showInvitation={!isAbout && !isContact} />
     </div>
   )
 }

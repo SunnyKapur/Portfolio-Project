@@ -8,21 +8,21 @@ export const processSteps: ProcessStep[] = [
   {
     number: '01',
     title: 'Discover',
-    description: 'Understand the goal, the users, and the constraints before writing a single line of code.',
+    description: 'I start by asking who will use the app, what they need to do and where they get stuck.',
   },
   {
     number: '02',
     title: 'Design',
-    description: 'Architecture, data flow, and UI direction — planned so the build phase has no surprises.',
+    description: 'I sketch the main screens and map how data moves between the interface and the API.',
   },
   {
     number: '03',
     title: 'Build',
-    description: 'Clean, typed, tested code shipped in small increments — feature by feature, not one giant drop.',
+    description: 'I build one feature at a time and test what happens when a request fails or a field is missing.',
   },
   {
     number: '04',
     title: 'Launch',
-    description: 'Deployed, monitored, and handed off with docs — done means live, not just "works on my machine".',
+    description: 'I deploy the app, check the main user flows in production and document how to release updates.',
   },
 ]

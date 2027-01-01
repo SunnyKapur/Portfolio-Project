@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import gsap from 'gsap'
-import { navItems } from '@/shared/config/site'
+import { navItems, siteConfig } from '@/shared/config/site'
 
 interface MobileMenuProps {
   open: boolean
@@ -72,6 +72,10 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           </NavLink>
         ))}
       </nav>
+      <a data-mobile-link href={siteConfig.resumeUrl} download={siteConfig.resumeFilename}
+        onClick={onClose} className="mt-8 inline-flex min-h-12 items-center gap-3 border-t border-border px-4 pt-3 text-base font-medium text-accent-deep">
+        Download résumé <span aria-hidden>↓</span>
+      </a>
     </dialog>
   )
 }

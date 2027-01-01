@@ -4,10 +4,11 @@
 
 - The public site is https://www.sunnykapur.online/. BigRock handles registration, Vercel handles DNS and the React/Vite frontend, and Render hosts the Express API. See [README.md](README.md) for deployment settings and pending work.
 - The contact form posts to `/api/contact`. Vercel forwards API requests to Render. The server saves the message to MongoDB Atlas before requesting a Resend notification. Inbox delivery was confirmed on 19 December 2026. The matching Atlas document has not been independently inspected.
-- Show visual changes locally first. For new imagery, compare the proposed covers with the existing ones before replacing them. Wait for owner approval before pushing to `main`, which deploys the frontend through Vercel.
+- Keep work inside this portfolio repository. Show visual changes together in one local desktop/mobile comparison. For new imagery, compare proposed covers with existing ones before replacing them. Wait for owner approval before committing or pushing to `main`, which deploys the frontend through Vercel. Approval for one release does not cover future releases.
 
 ## Release and next steps
 
+- See the [1 January 2027 review](README.md#release-checks-on-1-january-2027) for the responsive portfolio update. Keep local comparison screenshots, alternate logo studies and temporary browser scripts out of Git and production.
 - On 31 December 2026 the [release checks](README.md#release-checks-on-31-december-2026) for `df31bad` (frontend) and `da4fb5c` (server) covered 60 simulated layouts, local performance, lint, both builds and four server tests. The Resend 6.51.2 upgrade removed the affected domutils chain. All three npm audits passed. Confirm installed versions separately in Render logs.
 - On 30 December 2026, `a20b0e5` restored the Home shape controls and refreshed the About portrait. Local lint, builds, three server tests and 60 Chromium route and viewport checks passed. See [release checks](README.md#release-checks-on-30-december-2026).
 - On 30 December 2026, `b66ef13` shipped the [responsive motion update](README.md#motion-and-responsive-layouts). Chromium checked ten routes at six simulated viewport sizes. All ten production routes and 49 files matched the build. The earlier performance figures apply to `c3bafc9`.
@@ -22,6 +23,10 @@
 
 ## Content decisions
 
+- Preserve the original Home heading, two rows of rounded skill badges, green “Where idea meets code.” heading and description, Home About teaser, About introduction and “Let’s build something worth shipping.” footer invitation. Keep the general Discover, Design, Build and Launch steps with violet labels and dividers. Contact omits the extra invitation.
+- Keep the HighLeap timeline results on dark ink with lavender symbols and decorative SVG waves. Check the separate Home/About stats at tablet widths, especially 768 px. Their typography depends on available column width.
+- Use [project data](client/src/entities/project/api/projects.data.ts) for shared highlights, optional metrics and technical notes. Keep direct links to all six detail pages in the showcase Index, plus the short-screen and reduced-motion card fallback. Home pins featured cards only from 768 × 680 px with motion enabled.
+- The mobile menu, footer and About share the dated résumé download. Keep the Copy email fallback on Contact when clipboard access is unavailable. The original handwritten S and six existing skill illustrations remain selected.
 - Keep the [About timeline and skill cards](client/src/pages/about/AboutPage.tsx) and the single About contact invitation. Three cards show project photos and six use inline SVGs. Check the `#experience` and `#skills` anchors when editing route scrolling.
 - Use BidArena as the public brand and keep `bidnaam` as the route and image ID. Dashboard, profile, watchlist and replay use mock data. Twilio dialing depends on account permissions. Preserve the project-specific technical notes on detail pages.
 - Keep the Knot, Galaxy and Globe buttons in Home’s [Shape the stars](client/src/pages/home/ParticlePlay.tsx) section alongside scroll controls. Preserve manual selection with reduced motion. On About, keep the original portrait, [SVG light waves](client/src/pages/about/PortraitWaves.tsx), pointer tilt and static reduced-motion fallback.

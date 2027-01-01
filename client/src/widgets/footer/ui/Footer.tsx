@@ -54,7 +54,8 @@ export function Footer({ showInvitation = true }: { showInvitation?: boolean }) 
           <AvatarThumbnail alt="" className="size-10 ring-1 ring-violet-300 ring-offset-2 ring-offset-bg" />
           © {hydrated && new Date().getFullYear()} {siteConfig.name}
         </span>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+          <a href={siteConfig.resumeUrl} download={siteConfig.resumeFilename} className="text-text-muted hover:text-text hover:underline">Résumé</a>
           {socialLinks.map((social) => (
             <SocialLink key={social.label} {...social} />
           ))}

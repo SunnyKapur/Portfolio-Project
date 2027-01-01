@@ -19,7 +19,7 @@ export function ProjectCard({ project, heading: Heading = 'h3' }: ProjectCardPro
   const extraTagCount = project.tags.length - visibleTags.length
 
   return (
-    <article className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-bg-elevated shadow-(--shadow-soft) transition-colors hover:border-accent focus-within:border-accent">
+    <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-bg-elevated shadow-(--shadow-soft) transition-colors hover:border-accent focus-within:border-accent">
       {project.image && (
         <div ref={imageRef} className="relative aspect-[2/1] overflow-hidden bg-surface">
           {loadImage && <MaterialCover
@@ -32,21 +32,21 @@ export function ProjectCard({ project, heading: Heading = 'h3' }: ProjectCardPro
       )}
       <div className="flex grow flex-col p-5 sm:p-6">
         <Heading className="text-xl font-semibold leading-tight tracking-tight text-text">{project.title}</Heading>
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-text-muted">{project.description}</p>
+        <p className="mt-2 text-pretty text-sm leading-relaxed text-text-muted">{project.highlight}</p>
         <div className="mt-auto pt-5">
           <ul aria-label="Technologies" className="flex flex-wrap gap-1.5">
             {visibleTags.map((tag) => (
-              <li key={tag} className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-text-muted">
+              <li key={tag} className="rounded-md bg-surface px-2.5 py-1 text-xs text-text-muted">
                 {tag}
               </li>
             ))}
             {extraTagCount > 0 && (
-              <li className="rounded-full border border-border px-3 py-1 text-xs text-text-muted">+{extraTagCount}</li>
+              <li className="px-1 py-1 text-xs text-text-muted">+{extraTagCount}</li>
             )}
           </ul>
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-4 text-sm">
-            <Link to={`/projects/${project.id}`} aria-label={`View details for ${project.title}`} className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-text hover:text-accent">
-              View details <span aria-hidden>↗</span>
+            <Link to={`/projects/${project.id}`} aria-label={`View details for ${project.title}`} className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-text hover:underline underline-offset-4">
+              View details <span aria-hidden>→</span>
             </Link>
             {project.liveUrl && (
               <a href={project.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-text-muted hover:underline">

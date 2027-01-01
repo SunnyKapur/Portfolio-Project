@@ -16,7 +16,7 @@ export function Header({ onDarkBackdrop = false }: { onDarkBackdrop?: boolean })
     <>
       <header
         data-theme={onDarkBackdrop && !scrolled ? 'dark' : undefined}
-        className={`sticky top-4 z-50 transition-transform duration-500 ${hidden ? '-translate-y-[calc(100%+2rem)]' : 'translate-y-0'}`}
+        className={`sticky top-4 z-50 motion-safe:transition-transform duration-500 has-[:focus-visible]:translate-y-0 ${hidden ? '-translate-y-[calc(100%+2rem)]' : 'translate-y-0'}`}
       >
         <Container>
           <div

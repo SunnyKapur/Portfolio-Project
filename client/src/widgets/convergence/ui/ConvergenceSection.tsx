@@ -69,7 +69,7 @@ const CONNECTED_SKILLS = [
   },
   {
     label: 'Backend',
-    description: 'Node.js APIs and data modeling built to hold up under load.',
+    description: 'Node.js APIs, MongoDB and real-time updates with Socket.IO.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" className="h-7 w-7">
         <rect x="2.5" y="3.5" width="19" height="6" rx="1.6" stroke="currentColor" strokeWidth={1.6} />
@@ -83,7 +83,7 @@ const CONNECTED_SKILLS = [
   },
   {
     label: 'DevOps',
-    description: 'CI/CD, Docker, and cloud deploys that just work.',
+    description: 'Docker containers and deployments with GitHub Actions.',
     icon: (
       // The infinity loop is the standard DevOps symbol — reads instantly
       // instead of needing a caption, unlike a generic cloud glyph would.
@@ -100,7 +100,7 @@ const CONNECTED_SKILLS = [
   },
   {
     label: 'AI & Tools',
-    description: 'LLMs and vector search, built with — not just talked about.',
+    description: 'Language models and vector search.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" className="h-7 w-7">
         <path
@@ -250,11 +250,7 @@ export function ConvergenceSection() {
   }, [skillsRef, sceneReady, staticScene])
 
   return (
-    <section data-theme="dark" className="relative overflow-hidden py-28">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-bg">
-        <div className="absolute left-1/2 top-1/2 h-144 w-xl -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-deep opacity-25 blur-3xl" />
-      </div>
-
+    <section data-theme="dark" className="relative isolate overflow-hidden bg-bg py-28">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm uppercase tracking-[0.3em] text-text-muted">One developer, every skill</p>
@@ -279,7 +275,7 @@ export function ConvergenceSection() {
           seam because "black" and "the page's actual near-black" aren't
           the same color. Every layer here now shares one literal color,
           so there's no boundary left to seam at all. */}
-      <div ref={handsBoxRef} style={{ visibility: sceneReady ? 'visible' : 'hidden' }} className="relative isolate mt-14 h-[85vh] min-h-120 w-full overflow-hidden bg-bg">
+      <div ref={handsBoxRef} style={{ visibility: sceneReady ? 'visible' : 'hidden' }} className="relative isolate mt-14 h-[min(85vh,65vw)] min-h-60 w-full overflow-hidden bg-bg lg:min-h-120">
         {/* The scene measurement sets both image heights. The vertical offsets
             align the fingertips within those equally tall frames. */}
         {/* The image's own top edge — where it starts against the box's
@@ -357,13 +353,7 @@ export function ConvergenceSection() {
       </div>
 
       <Container className="relative">
-        {/* This row used to sit on flat black — the section's one ambient
-            glow lives up near the heading, long scrolled past by here.
-            Its own glow + a faint dot-grid (a circuit-board texture,
-            self-drawn so there's no external asset to source) gives it
-            the same atmosphere as the rest of the page instead of
-            reading as a plain, undecorated list. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute -inset-y-12 inset-x-0 -z-10 flex items-center justify-center overflow-hidden [mask-image:linear-gradient(transparent,black_35%,black_65%,transparent)]">
           <div className="h-96 w-full max-w-3xl rounded-full bg-accent-deep opacity-20 blur-3xl" />
           <div
             className="absolute inset-0 opacity-[0.07]"
@@ -383,13 +373,13 @@ export function ConvergenceSection() {
           <div className="grid grid-cols-4 items-start gap-2 sm:gap-4">
             {CONNECTED_SKILLS.map((skill) => (
               <div key={skill.label} data-reveal className="flex min-w-0 flex-col items-center gap-3 text-center sm:gap-4">
-                <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-accent-deep text-white shadow-[0_0_28px_-6px_var(--color-accent)] sm:size-18 sm:rounded-2xl">
+                <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-surface text-violet-200 sm:size-18 sm:rounded-2xl">
                   {/* A soft top-left highlight so the badge reads as a
                       glossy, lit surface instead of a flat color swatch. */}
                   <span
                     aria-hidden
                     className="pointer-events-none absolute inset-0"
-                    style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.35), transparent 55%)' }}
+                    style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.09), transparent 55%)' }}
                   />
                   <span className="relative">{skill.icon}</span>
                 </span>

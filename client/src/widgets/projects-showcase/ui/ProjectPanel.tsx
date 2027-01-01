@@ -12,15 +12,6 @@ interface ProjectPanelProps {
   loadCover: boolean
 }
 
-const highlights: Record<string, string> = {
-  'gramsabha-news-cms': 'A newsroom CMS and reader site. I cut Largest Contentful Paint from 13s to 3.8s.',
-  'harishanti-medical-college': 'A college admissions portal with validated applications and automated API tests.',
-  'personal-twilio-dialer': 'Call international numbers from your browser with the Twilio Voice SDK.',
-  'live-cricket-score': 'Live scores and ball-by-ball commentary for over 200 fans at once.',
-  bidnaam: 'Live auctions with real-time chat, a shared countdown and server-validated bids.',
-  'sher-tax': 'A tax app built with React and Vite.',
-}
-
 export function ProjectPanel({ project, index, active, previewReady, loadCover }: ProjectPanelProps) {
   return (
     <article className="project-slide" inert={!active} aria-label={project.title}>
@@ -33,7 +24,7 @@ export function ProjectPanel({ project, index, active, previewReady, loadCover }
       </div>
       <div className="slide-copy">
         <h2><Link to={'/projects/' + project.id}>{project.title}</Link></h2>
-        <p>{highlights[project.id] ?? project.description}</p>
+        <p>{project.highlight}</p>
         <ul aria-label="Technologies">
           {project.tags.map(tag => <li key={tag}>{tag}</li>)}
         </ul>

@@ -30,12 +30,12 @@ export function MagneticNavLink({ item }: MagneticNavLinkProps) {
               overflow-hidden), since a font's descender extends well
               below its cap-height and 1.1em wasn't enough room for it. */}
           <span className="relative block h-[1.35em] overflow-hidden">
-            <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">
+            <span className="block motion-safe:transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-full motion-reduce:group-hover:underline">
               {item.label}
             </span>
             <span
               aria-hidden
-              className="absolute left-0 top-full block text-accent transition-transform duration-300 ease-out group-hover:-translate-y-full"
+              className="absolute left-0 top-full block text-accent motion-safe:transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-full"
             >
               {item.label}
             </span>

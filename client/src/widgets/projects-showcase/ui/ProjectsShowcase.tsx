@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ProjectIndex } from './ProjectIndex'
 import { ProjectPanel } from './ProjectPanel'
 import { ProgressDots } from './ProgressDots'
 import { projectTransition } from '../lib/projectTransition'
@@ -79,13 +80,14 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
       style={{ height: (100 + last * 76) + 'svh' }}>
       <div ref={stage} className="project-stage showcase-light" onPointerMove={followLight}
         onKeyDown={event => {
-          if (event.altKey || event.metaKey || event.ctrlKey) return
+          if ((event.target as Element).closest('dialog') || event.altKey || event.metaKey || event.ctrlKey) return
           if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
             event.preventDefault()
             select(active + (event.key === 'ArrowRight' ? 1 : -1))
           }
         }}
         onTouchStart={event => {
+          if ((event.target as Element).closest('dialog')) return
           const finger = event.touches[0]
           touch.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null
         }}
@@ -101,6 +103,7 @@ export function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
             select(active + Math.sign(dx))
           }
         }}>
+        <ProjectIndex projects={projects} />
         <h1>Projects <span>{String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span></h1>
         <div className="sr-only" aria-live="polite">{projects[active].title}</div>
         {projects.map((project, index) => (

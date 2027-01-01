@@ -93,7 +93,7 @@ function MobileScrollRow({ projects }: FeaturedProjectsProps) {
 
 export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const rootRef = useScrollReveal<HTMLElement>()
-  const isDesktop = useMediaQuery('(min-width: 768px)')
+  const isDesktop = useMediaQuery('(min-width: 768px) and (min-height: 680px)')
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const useScrollPin = isDesktop && !prefersReducedMotion
   // The horizontal scroll-jack pin is desktop-only (bad UX on touch), but
@@ -119,14 +119,14 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
               panel text (ProjectPanel) — it's nearly transparent at the top.
               This section's heading sits at the top, so it needs its own
               flat darkening on top of that or the photo fights with it. */}
-          <div className="absolute inset-0 bg-bg/45" />
+          <div className="absolute inset-0 bg-bg/65" />
         </div>
       )}
 
       <Container>
         <div data-reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-text-muted">Selected work</p>
+            <p className="text-sm font-medium text-text-muted">Web applications</p>
             <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] text-text sm:text-5xl">Featured projects</h2>
           </div>
           <Link to="/projects" className="inline-flex min-h-11 items-center rounded-full border border-border bg-bg-elevated px-4 text-sm font-medium text-text transition-colors hover:border-accent">
@@ -135,7 +135,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
         </div>
       </Container>
 
-      <div className="relative mt-10">
+      <div className="relative mt-6">
         {useScrollPin ? (
           <Container>
             <DesktopScrollRow projects={projects} onActiveIndexChange={setActiveIndex} />
